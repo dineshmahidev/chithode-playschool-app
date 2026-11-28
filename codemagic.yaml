@@ -1,7 +1,7 @@
 workflows:
   react-native-expo-android-debug:
     name: React Native Expo Android (Test APK, debug signed)
-    max_build_duration: 60
+    max_build_duration: 90
     instance_type: mac_mini_m1
     environment:
       groups:

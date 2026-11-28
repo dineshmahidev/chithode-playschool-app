@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { 
-  View, Text, TouchableOpacity, ScrollView, ActivityIndicator, 
-  Image, Dimensions, Modal, Animated, Easing, RefreshControl
+  View, Text, TouchableOpacity, ScrollView, ActivityIndicator,  Dimensions, Modal, Animated, Easing, RefreshControl
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -105,11 +104,6 @@ export default function MyAttendanceScreen({ navigation }: any) {
         <LinearGradient
           colors={isDark ? ['#3d1d2b', colors.backgroundHex] : ['#FDF2F8', '#FFFFFF']}
           className="absolute inset-0"
-        />
-        <Image 
-          source={require('../../assets/images/playschool_actions.png')} 
-          style={{ width: '100%', height: '100%', opacity: isDark ? 0.05 : 0.1, transform: [{ scale: 1.5 }, { translateY: -40 }] }}
-          resizeMode="cover"
         />
       </View>
 

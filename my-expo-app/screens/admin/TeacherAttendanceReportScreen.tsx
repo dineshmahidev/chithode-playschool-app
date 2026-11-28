@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
-import { View, Text, TouchableOpacity, Alert, Image, Dimensions, ActivityIndicator, FlatList, ScrollView, Modal } from 'react-native';
+import { View, Text, TouchableOpacity, Alert, Dimensions, ActivityIndicator, FlatList, ScrollView, Modal } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useAuth } from '../../contexts/AuthContext';
 import { useTheme } from '../../contexts/ThemeContext';
@@ -129,11 +129,6 @@ export default function TeacherAttendanceReportScreen({ navigation }: TeacherAtt
         <LinearGradient
           colors={isDark ? ['#831843', colors.backgroundHex] : ['#FDF2F8', '#FFFFFF']}
           className="absolute inset-0"
-        />
-        <Image 
-          source={require('../../assets/images/playschool_actions.png')} 
-          style={{ width: '100%', height: '100%', opacity: isDark ? 0.05 : 0.1, transform: [{ scale: 1.2 }, { translateY: -20 }] }}
-          resizeMode="cover"
         />
       </View>
 

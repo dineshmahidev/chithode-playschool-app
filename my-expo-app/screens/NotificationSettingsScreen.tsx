@@ -1,5 +1,5 @@
 import React, { useState, useRef } from 'react';
-import { View, Text, TouchableOpacity, ScrollView, Animated, Switch, ActivityIndicator, Alert, Image, Dimensions } from 'react-native';
+import { View, Text, TouchableOpacity, ScrollView, Animated, Switch, ActivityIndicator, Alert, Dimensions } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '../contexts/AuthContext';
@@ -110,19 +110,6 @@ export default function NotificationSettingsScreen({ navigation }: any) {
         <LinearGradient
             colors={[theme === 'dark' ? '#2D1B24' : '#FFF1F2', theme === 'dark' ? '#1c1c14' : '#FFFFFF']}
             className="absolute inset-0"
-        />
-        <Image 
-            source={require('../assets/images/playschool_account.png')} 
-            style={{ 
-                width: width * 1.5, 
-                height: width * 1.5, 
-                opacity: theme === 'dark' ? 0.05 : 0.1, 
-                position: 'absolute',
-                top: -100,
-                right: -width * 0.4,
-                transform: [{ rotate: '-15deg' }]
-            }}
-            resizeMode="contain"
         />
         
         {/* Soft Glows */}

@@ -1,7 +1,7 @@
 import React, { useState, memo, useCallback, useMemo, useEffect } from 'react';
 import {
   View, Text, ScrollView, TouchableOpacity, TextInput,
-  Alert, FlatList, Platform, ActivityIndicator, Image, Modal,
+  Alert, FlatList, Platform, ActivityIndicator, Modal,
   KeyboardAvoidingView
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -25,11 +25,6 @@ const ScreenHeader = ({ navigation, theme, colors }: { navigation: any, theme: s
         <LinearGradient
             colors={[theme === 'dark' ? '#831843' : '#FDF2F8', theme === 'dark' ? '#1c1c14' : '#FFFFFF']}
             className="absolute inset-0"
-        />
-        <Image 
-            source={require('../../assets/images/playschool_actions.png')} 
-            style={{ width: '100%', height: '100%', opacity: theme === 'dark' ? 0.08 : 0.15, transform: [{ scale: 1.5 }, { translateY: -40 }] }}
-            resizeMode="cover"
         />
     </View>
     

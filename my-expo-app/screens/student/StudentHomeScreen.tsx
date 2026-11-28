@@ -328,11 +328,6 @@ export default function StudentHomeScreen({ navigation }: StudentHomeScreenProps
               colors={[theme === 'dark' ? '#3d1d2b' : '#FDF2F8', theme === 'dark' ? '#1c1c14' : '#FFFFFF']}
               className="absolute inset-0"
           />
-          <Image 
-              source={require('../../assets/images/playschool_3d.png')} 
-              style={{ width: '100%', height: '100%', opacity: theme === 'dark' ? 0.15 : 0.25, transform: [{ scale: 1.2 }, { translateY: -20 }] }}
-              resizeMode="cover"
-          />
           {/* Soft pink overlap glow */}
           <View className="absolute -top-20 -left-20 w-64 h-64 bg-brand-pink/10 rounded-full blur-3xl" />
           

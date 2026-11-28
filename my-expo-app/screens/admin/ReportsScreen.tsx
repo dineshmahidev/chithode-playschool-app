@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, ActivityIndicator, RefreshControl, Image, Dimensions } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, ActivityIndicator, RefreshControl, Dimensions } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useTheme } from '../../contexts/ThemeContext';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -57,11 +57,6 @@ export default function ReportsScreen({ navigation }: ReportsScreenProps) {
         <LinearGradient
             colors={[theme === 'dark' ? '#831843' : '#FDF2F8', theme === 'dark' ? '#1c1c14' : '#FFFFFF']}
             className="absolute inset-0"
-        />
-        <Image 
-            source={require('../../assets/images/playschool_3d.png')} 
-            style={{ width: '100%', height: '100%', opacity: theme === 'dark' ? 0.1 : 0.15, transform: [{ scale: 1.4 }, { translateY: -40 }] }}
-            resizeMode="cover"
         />
       </View>
 

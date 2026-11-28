@@ -287,11 +287,6 @@ export default function TeacherHomeScreen({ navigation }: TeacherHomeScreenProps
                 colors={[theme === 'dark' ? '#831843' : '#FDF2F8', theme === 'dark' ? '#1c1c14' : '#FFFFFF']}
                 className="absolute inset-0"
             />
-            <Image 
-                source={require('../../assets/images/playschool_3d.png')} 
-                style={{ width: '100%', height: '100%', opacity: theme === 'dark' ? 0.15 : 0.25, transform: [{ scale: 1.3 }, { translateY: -30 }] }}
-                resizeMode="cover"
-            />
             <View className="absolute -top-20 -left-20 w-80 h-80 bg-brand-pink/10 rounded-full blur-3xl" />
             
             <LinearGradient

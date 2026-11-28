@@ -404,11 +404,6 @@ const UserFormModal = memo(({ visible, onClose, onSubmit, isSubmitting, theme, i
                 colors={[theme === 'dark' ? '#831843' : '#FDF2F8', theme === 'dark' ? '#1c1c14' : '#FFFFFF']}
                 className="absolute inset-0"
             />
-            <Image 
-                source={require('../../assets/images/playschool_actions.png')} 
-                style={{ width: '100%', height: '100%', opacity: theme === 'dark' ? 0.08 : 0.15, transform: [{ scale: 1.2 }, { translateY: -20 }] }}
-                resizeMode="cover"
-            />
           </View>
 
           {/* Header */}
@@ -839,11 +834,6 @@ export default function UserManagementScreen({ navigation }: UserManagementScree
         <LinearGradient
             colors={[theme === 'dark' ? '#831843' : '#FEF2F2', colors.backgroundHex]}
             className="absolute inset-0"
-        />
-        <Image 
-            source={require('../../assets/images/playschool_actions.png')} 
-            style={{ width: '100%', height: '100%', opacity: theme === 'dark' ? 0.08 : 0.12, transform: [{ scale: 1.7 }, { translateY: -20 }] }}
-            resizeMode="cover"
         />
         {/* Fading Edge Mask */}
         <LinearGradient

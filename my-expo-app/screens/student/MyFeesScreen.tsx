@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import {
-  View, Text, ScrollView, TouchableOpacity, Image,
-  ActivityIndicator, Alert, Modal, Platform
+  View, Text, ScrollView, TouchableOpacity, ActivityIndicator, Alert, Modal, Platform
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -218,11 +217,6 @@ export default function MyFeesScreen({ navigation }: any) {
         <LinearGradient
           colors={[appTheme === 'dark' ? '#831843' : '#FEF2F2', colors.backgroundHex]}
           className="absolute inset-0"
-        />
-        <Image 
-          source={require('../../assets/images/playschool_actions.png')} 
-          style={{ width: '100%', height: '100%', opacity: appTheme === 'dark' ? 0.08 : 0.12, transform: [{ scale: 1.7 }, { translateY: -20 }] }}
-          resizeMode="cover"
         />
         {/* Fading Edge Mask */}
         <LinearGradient

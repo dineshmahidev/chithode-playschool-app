@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { View, Text, TouchableOpacity, ScrollView, ActivityIndicator, Image, FlatList, Modal, RefreshControl } from 'react-native';
+import { View, Text, TouchableOpacity, ScrollView, ActivityIndicator, FlatList, Modal, RefreshControl } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useAuth } from '../../contexts/AuthContext';
 import { useTheme } from '../../contexts/ThemeContext';
@@ -146,11 +146,6 @@ export default function AttendanceScreen({ navigation }: any) {
         <LinearGradient
           colors={isDark ? ['#831843', colors.backgroundHex] : ['#FDF2F8', colors.backgroundHex]}
           className="absolute inset-0"
-        />
-        <Image 
-          source={require('../../assets/images/playschool_actions.png')} 
-          style={{ width: '100%', height: '100%', opacity: isDark ? 0.08 : 0.15, transform: [{ scale: 1.6 }, { translateY: -20 }] }}
-          resizeMode="cover"
         />
         {/* Fading Edge Mask */}
         <LinearGradient

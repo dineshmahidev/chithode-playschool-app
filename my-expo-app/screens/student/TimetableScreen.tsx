@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import {
   View, Text, ScrollView, TouchableOpacity, Alert, Modal,
   ActivityIndicator, TextInput, KeyboardAvoidingView, Platform,
-  FlatList, Image, Animated, Easing
+  FlatList, Animated, Easing
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -235,11 +235,6 @@ export default function TimetableScreen({ navigation }: any) {
         <LinearGradient
           colors={isDark ? ['#831843', colors.backgroundHex] : ['#FDF2F8', colors.backgroundHex]}
           className="absolute inset-0"
-        />
-        <Image 
-          source={require('../../assets/images/playschool_actions.png')} 
-          style={{ width: '100%', height: '100%', opacity: isDark ? 0.08 : 0.15, transform: [{ scale: 1.8 }, { translateY: -20 }] }}
-          resizeMode="cover"
         />
         {/* Fading Edge Mask */}
         <LinearGradient

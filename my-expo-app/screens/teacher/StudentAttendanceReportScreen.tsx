@@ -94,11 +94,6 @@ export default function StudentAttendanceReportScreen({ navigation }: any) {
           colors={isDark ? ['#831843', colors.backgroundHex] : ['#FDF2F8', '#FFFFFF']}
           className="absolute inset-0"
         />
-        <Image 
-          source={require('../../assets/images/playschool_actions.png')} 
-          style={{ width: '100%', height: '100%', opacity: isDark ? 0.05 : 0.1, transform: [{ scale: 1.5 }, { translateY: -40 }] }}
-          resizeMode="cover"
-        />
       </View>
 
       <View className="flex-1">

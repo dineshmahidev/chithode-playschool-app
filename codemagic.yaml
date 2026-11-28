@@ -51,9 +51,20 @@ workflows:
             -Pandroid.injected.signing.key.alias=androiddebugkey \
             -Pandroid.injected.signing.key.password=android \
             --no-daemon --stacktrace
+      - name: Verify APK output
+        script: |
+          echo "APK files actually produced:"
+          find . -name "*.apk" -type f 2>/dev/null | sed 's/^/  /'
+          if [ -z "$(find . -name '*.apk' -type f 2>/dev/null)" ]; then
+            echo "ERROR: the Gradle build ran but no .apk was produced. Check the Build Test APKs log above."
+            exit 1
+          fi
     artifacts:
-      - my-expo-app/android/app/build/outputs/apk/debug/*.apk
-      - my-expo-app/android/app/build/outputs/apk/release/*.apk
+      # Paths are resolved from the working directory (my-expo-app).
+      - android/app/build/outputs/apk/debug/*.apk
+      - android/app/build/outputs/apk/release/*.apk
+      # Safety net in case paths are resolved from the clone root instead.
+      - "**/build/outputs/apk/**/*.apk"
     publishing:
       email:
         recipients:

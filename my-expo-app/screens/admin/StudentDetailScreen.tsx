@@ -1,9 +1,27 @@
 import React from 'react';
-import { View, Text, ScrollView, TouchableOpacity, Image, Linking, Alert, RefreshControl } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, Image, Linking, Alert, RefreshControl, Modal, ActivityIndicator, Platform } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
+import { captureRef } from 'react-native-view-shot';
+import * as Print from 'expo-print';
+import * as Sharing from 'expo-sharing';
+import * as FileSystem from 'expo-file-system/legacy';
 import { useAuth } from '../../contexts/AuthContext';
 import { useTheme } from '../../contexts/ThemeContext';
 import { SafeAreaView } from 'react-native-safe-area-context';
+
+// ID card is printed at the standard CR80 card size (85.6mm x 54mm).
+const ID_CARD_WIDTH = 330;
+const ID_CARD_HEIGHT = Math.round(ID_CARD_WIDTH / (85.6 / 54));
+
+const idCardField = (label: string, value?: string) => (
+  <View style={{ marginTop: 6 }}>
+    <Text style={{ fontSize: 6.5, letterSpacing: 1.2, fontWeight: '900', color: '#9CA3AF' }}>{label}</Text>
+    <Text numberOfLines={1} style={{ fontSize: 11, fontWeight: '800', color: '#111827', marginTop: 1 }}>
+      {value && value.trim() ? value : '—'}
+    </Text>
+  </View>
+);
 
 interface NavigationProps {
   navigate: (screen: string, params?: any) => void;
@@ -20,6 +38,9 @@ export default function StudentDetailScreen({ navigation, route }: StudentDetail
   const { colors, theme } = useTheme();
   const { studentId } = route.params;
   const [refreshing, setRefreshing] = React.useState(false);
+  const [showIdCard, setShowIdCard] = React.useState(false);
+  const [isGeneratingCard, setIsGeneratingCard] = React.useState(false);
+  const idCardRef = React.useRef<View>(null);
 
   const onRefresh = React.useCallback(async () => {
     setRefreshing(true);
@@ -135,6 +156,58 @@ export default function StudentDetailScreen({ navigation, route }: StudentDetail
     </View>
   );
 
+  const emergencyContact = student.guardianPhone || student.fatherPhone || student.motherPhone || student.phone;
+
+  const handleDownloadIdCard = async () => {
+    if (isGeneratingCard) return;
+    try {
+      setIsGeneratingCard(true);
+
+      // Capture the rendered card so the logo and photo are printed exactly as shown,
+      // instead of depending on remote images loading inside a print WebView.
+      const base64 = await captureRef(idCardRef, { format: 'png', quality: 1, result: 'base64' });
+
+      const html = `
+        <html>
+          <head>
+            <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+            <style>
+              @page { size: 85.6mm 54mm; margin: 0; }
+              html, body { margin: 0; padding: 0; }
+              img { width: 85.6mm; height: 54mm; display: block; }
+            </style>
+          </head>
+          <body><img src="data:image/png;base64,${base64}" /></body>
+        </html>
+      `;
+
+      const { uri } = await Print.printToFileAsync({ html });
+
+      const safeName = (student.name || 'Student').replace(/[^a-z0-9]/gi, '_').replace(/_+/g, '_');
+      const finalUri = `${FileSystem.cacheDirectory}ID_Card_${safeName}.pdf`;
+
+      try {
+        await FileSystem.deleteAsync(finalUri, { idempotent: true });
+        await FileSystem.moveAsync({ from: uri, to: finalUri });
+      } catch (fileErr) {
+        console.error('ID card file operation error:', fileErr);
+        await Sharing.shareAsync(uri, { UTI: 'com.adobe.pdf', mimeType: 'application/pdf' });
+        return;
+      }
+
+      await Sharing.shareAsync(finalUri, {
+        UTI: 'com.adobe.pdf',
+        mimeType: 'application/pdf',
+        dialogTitle: `Save ID Card: ${student.name}`,
+      });
+    } catch (err: any) {
+      console.error('ID Card Error:', err);
+      Alert.alert('ID Card Error', `Could not create the ID card: ${err?.message || 'Unknown error'}`);
+    } finally {
+      setIsGeneratingCard(false);
+    }
+  };
+
   return (
     <SafeAreaView className={`flex-1 ${colors.background}`}>
       <ScrollView 
@@ -241,6 +314,15 @@ export default function StudentDetailScreen({ navigation, route }: StudentDetail
                  </View>
               </View>
             </View>
+
+            {/* ID Card download (FB-13) */}
+            <TouchableOpacity
+              onPress={() => setShowIdCard(true)}
+              className={`mt-6 w-full flex-row items-center justify-center py-5 rounded-[28px] border-2 shadow-lg ${theme === 'dark' ? 'bg-brand-pink/10 border-brand-pink/30' : 'bg-white border-brand-pink/30'}`}
+            >
+              <MaterialCommunityIcons name="card-account-details-outline" size={22} color="#F472B6" />
+              <Text className="text-brand-pink font-black uppercase tracking-[2px] text-xs ml-3">Download ID Card</Text>
+            </TouchableOpacity>
           </View>
         </View>
 
@@ -289,6 +371,90 @@ export default function StudentDetailScreen({ navigation, route }: StudentDetail
         </View>
         <View className="h-32" />
       </ScrollView>
+
+      {/* ── ID Card preview & download (FB-13) ── */}
+      <Modal visible={showIdCard} transparent animationType="fade" onRequestClose={() => setShowIdCard(false)}>
+        <View className="flex-1 bg-black/85 items-center justify-center px-6">
+          <View ref={idCardRef} collapsable={false} style={{ width: ID_CARD_WIDTH, height: ID_CARD_HEIGHT, borderRadius: 16, overflow: 'hidden', backgroundColor: '#FFFFFF' }}>
+            {/* Branding header */}
+            <LinearGradient
+              colors={['#F472B6', '#EC4899']}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={{ height: 54, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 10 }}
+            >
+              <View style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+                <Image source={require('../../assets/images/chk_logo_4.png')} style={{ width: 30, height: 30 }} resizeMode="contain" />
+              </View>
+              <View style={{ flex: 1, marginLeft: 8 }}>
+                <Text numberOfLines={1} style={{ color: '#FFFFFF', fontWeight: '900', fontSize: 13 }}>Chithode Happy Kids</Text>
+                <Text numberOfLines={1} style={{ color: '#FDF2F8', fontWeight: '800', fontSize: 6.5, letterSpacing: 1.1, marginTop: 1 }}>
+                  PLAY SCHOOL • DAYCARE • CHITHODE
+                </Text>
+              </View>
+              <Text style={{ color: '#FFFFFF', fontWeight: '900', fontSize: 9, letterSpacing: 1.5 }}>ID</Text>
+            </LinearGradient>
+
+            {/* Photo + details */}
+            <View style={{ flex: 1, flexDirection: 'row', padding: 9 }}>
+              <View style={{ width: 74, borderRadius: 10, overflow: 'hidden', backgroundColor: '#FCE7F3', alignItems: 'center', justifyContent: 'center' }}>
+                {student.avatar ? (
+                  <Image source={{ uri: student.avatar }} style={{ width: '100%', height: '100%' }} resizeMode="cover" />
+                ) : (
+                  <MaterialCommunityIcons name="account" size={52} color="#F472B6" />
+                )}
+              </View>
+              <View style={{ flex: 1, marginLeft: 10, justifyContent: 'center' }}>
+                <Text numberOfLines={1} style={{ fontSize: 15, fontWeight: '900', color: '#111827', letterSpacing: -0.3 }}>
+                  {student.name}
+                </Text>
+                <View style={{ flexDirection: 'row' }}>
+                  <View style={{ flex: 1 }}>{idCardField('CLASS', student.category)}</View>
+                  <View style={{ flex: 1 }}>{idCardField('ADMISSION NO', student.studentId)}</View>
+                </View>
+                {idCardField('EMERGENCY CONTACT', emergencyContact)}
+              </View>
+            </View>
+
+            {/* Footer */}
+            <View style={{ height: 26, backgroundColor: '#FDF2F8', borderTopWidth: 1, borderTopColor: '#FBCFE8', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 10 }}>
+              <Text numberOfLines={1} style={{ fontSize: 6.5, fontWeight: '900', letterSpacing: 1, color: '#BE185D' }}>
+                CHITHODE, ERODE
+              </Text>
+              <Text style={{ fontSize: 6.5, fontWeight: '900', letterSpacing: 1, color: '#BE185D' }}>
+                STUDENT IDENTITY CARD
+              </Text>
+            </View>
+          </View>
+
+          <View className="flex-row items-center mt-8 gap-3">
+            <TouchableOpacity
+              onPress={() => setShowIdCard(false)}
+              className={`px-6 h-12 rounded-2xl items-center justify-center border ${theme === 'dark' ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'}`}
+            >
+              <Text className={`font-black uppercase text-xs tracking-widest ${colors.text}`}>Close</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              onPress={handleDownloadIdCard}
+              disabled={isGeneratingCard}
+              className="bg-brand-pink px-8 h-12 rounded-2xl items-center justify-center flex-row shadow-lg"
+            >
+              {isGeneratingCard ? (
+                <ActivityIndicator color="white" />
+              ) : (
+                <>
+                  <MaterialCommunityIcons name="download" size={18} color="white" />
+                  <Text className="text-white font-black uppercase text-xs tracking-widest ml-2">Download</Text>
+                </>
+              )}
+            </TouchableOpacity>
+          </View>
+
+          <Text className="text-white/50 text-[10px] font-bold mt-4 text-center">
+            {Platform.OS === 'android' ? 'Saved as a PDF via the share sheet' : 'Exported as a PDF'}
+          </Text>
+        </View>
+      </Modal>
     </SafeAreaView>
   );
 }

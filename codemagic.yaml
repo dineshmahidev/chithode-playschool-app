@@ -63,10 +63,10 @@ workflows:
             exit 1
           fi
     artifacts:
-      # Paths are resolved from the working directory (my-expo-app).
+      # Debug APK only - nothing else is collected or emailed.
       - android/app/build/outputs/apk/debug/*.apk
-      # Safety net in case paths are resolved from the clone root instead.
-      - "**/build/outputs/apk/**/*.apk"
+      # Same file, matched from the clone root in case paths resolve from there.
+      - "**/build/outputs/apk/debug/*.apk"
     publishing:
       email:
         recipients:

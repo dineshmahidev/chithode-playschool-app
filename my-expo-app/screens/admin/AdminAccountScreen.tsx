@@ -52,7 +52,7 @@ export default function AdminAccountScreen({ navigation }: AdminAccountScreenPro
       title: 'App Settings',
       subtitle: 'Configure app preferences',
       icon: 'cog-outline',
-      iconColor: '#6366F1', // Indigo
+      iconColor: '#F472B6', // Indigo
       bgColor: 'rgba(99, 102, 241, 0.15)',
     },
     {
@@ -87,7 +87,7 @@ export default function AdminAccountScreen({ navigation }: AdminAccountScreenPro
       {/* ── Background Gradient & 3D Illustration ── */}
       <View className="absolute top-0 left-0 right-0 h-[500px] overflow-hidden">
         <LinearGradient
-            colors={[theme === 'dark' ? '#1e3a8a' : '#FDF2F8', theme === 'dark' ? '#1c1c14' : '#FFFFFF']}
+            colors={[theme === 'dark' ? '#831843' : '#FDF2F8', theme === 'dark' ? '#1c1c14' : '#FFFFFF']}
             className="absolute inset-0"
         />
         <Image 

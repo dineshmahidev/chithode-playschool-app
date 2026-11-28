@@ -1,4 +1,64 @@
 workflows:
+  react-native-expo-android-debug:
+    name: React Native Expo Android (Test APK, debug signed)
+    max_build_duration: 60
+    instance_type: mac_mini_m1
+    environment:
+      groups:
+        - firebase
+      node: 20
+      java: 17
+      vars:
+        # Point the bundled app at the local Laravel backend (same Wi-Fi as the phone).
+        # Remove this line to fall back to https://app.chithodehappykids.com/api
+        EXPO_PUBLIC_USE_LOCAL_BACKEND: "true"
+    working_directory: my-expo-app
+    scripts:
+      - name: Install dependencies
+        script: npm install
+      - name: Cleanup
+        script: |
+          rm -rf android
+      - name: Create google-services.json
+        script: |
+          echo $GOOGLE_SERVICES_JSON | base64 --decode > google-services.json
+          # Verify the file was created and isn't empty
+          if [ ! -s google-services.json ]; then
+            echo "ERROR: google-services.json is empty or was not created. Check your Codemagic Environment Variables!"
+            exit 1
+          fi
+      - name: Expo Prebuild
+        script: npx expo prebuild --platform android --clean
+      - name: Build Test APKs
+        script: |
+          export NODE_OPTIONS="--max-old-space-size=8192"
+          cd android
+          chmod +x gradlew
+          echo "org.gradle.jvmargs=-Xmx4096m" >> gradle.properties
+
+          # Debug-signed keystore used for the installable test APK
+          mkdir -p $HOME/.android
+          keytool -genkeypair -v -keystore $HOME/.android/debug.keystore \
+            -storepass android -keypass android -alias androiddebugkey \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=Android Debug,O=Android,C=US" > /dev/null 2>&1 || true
+
+          # assembleDebug: true debug build, loads JS from Metro (adb reverse needed)
+          # assembleRelease: JS bundled inside the APK, signed with the debug key -> installs anywhere
+          ./gradlew assembleDebug assembleRelease \
+            -Pandroid.injected.signing.store.file=$HOME/.android/debug.keystore \
+            -Pandroid.injected.signing.store.password=android \
+            -Pandroid.injected.signing.key.alias=androiddebugkey \
+            -Pandroid.injected.signing.key.password=android \
+            --no-daemon --stacktrace
+    artifacts:
+      - my-expo-app/android/app/build/outputs/apk/debug/*.apk
+      - my-expo-app/android/app/build/outputs/apk/release/*.apk
+    publishing:
+      email:
+        recipients:
+          - dineshwebdev2003@gmail.com
+
   react-native-expo-android:
     name: React Native Expo Android
     max_build_duration: 60

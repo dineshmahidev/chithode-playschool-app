@@ -152,7 +152,7 @@ export default function PostActivityScreen({ navigation }: PostActivityScreenPro
           {/* ── Background Gradient & 3D Illustration ── */}
           <View className="absolute top-0 left-0 right-0 h-[400px] overflow-hidden">
             <LinearGradient
-                colors={[theme === 'dark' ? '#1e1b4b' : '#FDF2F8', theme === 'dark' ? '#1c1c14' : '#FFFFFF']}
+                colors={[theme === 'dark' ? '#831843' : '#FDF2F8', theme === 'dark' ? '#1c1c14' : '#FFFFFF']}
                 className="absolute inset-0"
             />
             <Image 
@@ -329,11 +329,11 @@ export default function PostActivityScreen({ navigation }: PostActivityScreenPro
                         style={{ elevation: 12 }}
                     >
                         <LinearGradient
-                            colors={mediaType === 'video' && mediaUrl ? ['#3B82F6', '#1E40AF'] : (theme === 'dark' ? ['#1e1e1e', '#111827'] : ['#FFFFFF', '#F9FAFB'])}
+                            colors={mediaType === 'video' && mediaUrl ? ['#F472B6', '#DB2777'] : (theme === 'dark' ? ['#1e1e1e', '#111827'] : ['#FFFFFF', '#F9FAFB'])}
                             className={`p-6 h-44 justify-between border ${theme === 'dark' ? 'border-white/5' : 'border-gray-50'}`}
                         >
                             <View className={`${mediaType === 'video' && mediaUrl ? 'bg-white/20' : 'bg-blue-500/10'} self-start p-4 rounded-2xl`}>
-                                <MaterialCommunityIcons name="video-plus-outline" size={28} color={mediaType === 'video' && mediaUrl ? '#FFF' : '#3B82F6'} />
+                                <MaterialCommunityIcons name="video-plus-outline" size={28} color={mediaType === 'video' && mediaUrl ? '#FFF' : '#F472B6'} />
                             </View>
                             <View>
                                 <Text className={`${mediaType === 'video' && mediaUrl ? 'text-white' : colors.text} text-xl font-black tracking-tighter`}>Add Video</Text>

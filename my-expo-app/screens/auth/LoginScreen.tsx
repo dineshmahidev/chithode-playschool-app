@@ -1,11 +1,13 @@
 import React, { useEffect, useState } from 'react';
-import { Text, View, TextInput, TouchableOpacity, Dimensions, Alert, Image, KeyboardAvoidingView, Platform, Modal, Linking, Keyboard } from 'react-native';
+import { Text, View, TextInput, TouchableOpacity, Dimensions, Alert, Image, KeyboardAvoidingView, Platform, Modal, Linking, Keyboard, ScrollView } from 'react-native';
 import Animated, { useSharedValue, useAnimatedStyle, withTiming, Easing, interpolate } from 'react-native-reanimated';
 import { StatusBar } from 'expo-status-bar';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useAuth } from '../../contexts/AuthContext';
 import { useTheme } from '../../contexts/ThemeContext';
 import PremiumPopup from '../../components/PremiumPopup';
+import DateTimePicker from '@react-native-community/datetimepicker';
+import api from '../../services/api';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import 'react-native-reanimated';
@@ -24,6 +26,10 @@ export default function LoginScreen({ onLogin, onOpenPrivacy }: LoginScreenProps
   const [showPassword, setShowPassword] = React.useState(false);
   const [isLoading, setIsLoading] = React.useState(false);
   const [showRecoverModal, setShowRecoverModal] = useState(false);
+  const [recoverForm, setRecoverForm] = useState({ username: '', dob: null as Date | null, password: '', confirm: '' });
+  const [recoverError, setRecoverError] = useState('');
+  const [isResetting, setIsResetting] = useState(false);
+  const [showDobPicker, setShowDobPicker] = useState(false);
   const [statusModal, setStatusModal] = useState({ visible: false, title: '', message: '', type: 'error' as 'success' | 'error' | 'info' | 'action' });
   const { login } = useAuth();
   const { theme, toggleTheme } = useTheme();
@@ -70,6 +76,46 @@ export default function LoginScreen({ onLogin, onOpenPrivacy }: LoginScreenProps
     transform: [{ translateY: headerTranslateY.value }],
     pointerEvents: headerOpacity.value < 0.5 ? 'none' : 'auto'
   }));
+
+  const formatDob = (date: Date) =>
+    `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+
+  const handleResetPassword = async () => {
+    setRecoverError('');
+    const name = recoverForm.username.trim();
+
+    if (!name) { setRecoverError('Enter your username.'); return; }
+    if (!recoverForm.dob) { setRecoverError('Select your date of birth.'); return; }
+    if (recoverForm.password.length < 6) { setRecoverError('New password must be at least 6 characters.'); return; }
+    if (recoverForm.password !== recoverForm.confirm) { setRecoverError('The two passwords do not match.'); return; }
+
+    setIsResetting(true);
+    try {
+      await api.post('/password/reset', {
+        username: name,
+        date_of_birth: formatDob(recoverForm.dob),
+        password: recoverForm.password,
+        password_confirmation: recoverForm.confirm,
+      });
+      setShowRecoverModal(false);
+      setRecoverForm({ username: '', dob: null, password: '', confirm: '' });
+      setStatusModal({
+        visible: true,
+        title: 'Password Reset 🎉',
+        message: 'Your password has been updated. Please sign in with your new password.',
+        type: 'success',
+      });
+    } catch (error: any) {
+      const serverMessage = error?.response?.data?.message;
+      setRecoverError(
+        typeof serverMessage === 'string'
+          ? serverMessage
+          : 'Could not reset the password. Please check your details or contact the school office.'
+      );
+    } finally {
+      setIsResetting(false);
+    }
+  };
 
   const handleLogin = async () => {
     if (!username || !password) {
@@ -423,16 +469,117 @@ export default function LoginScreen({ onLogin, onOpenPrivacy }: LoginScreenProps
         </View>
       </KeyboardAvoidingView>
 
-      <PremiumPopup
+      <Modal
         visible={showRecoverModal}
-        onClose={() => setShowRecoverModal(false)}
-        title="Reset Password"
-        message="Oops! Forgot your keys? 🎈 Please contact our school office directly to securely reset the password for your kid."
-        type="info"
-        icon="phone-message"
-        buttonText="Call School Office"
-        onButtonPress={handleCallOffice}
-      />
+        transparent
+        animationType="fade"
+        onRequestClose={() => setShowRecoverModal(false)}
+      >
+        <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'center', paddingHorizontal: 20 }}>
+          <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+            <View style={{ backgroundColor: isDark ? '#1A1A1A' : '#FFFFFF', borderRadius: 32, padding: 24, maxHeight: height * 0.85 }}>
+              <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
+                  <Text style={{ fontSize: 22, fontWeight: '900', color: isDark ? '#FFFFFF' : '#1A202C' }}>Reset Password</Text>
+                  <TouchableOpacity onPress={() => setShowRecoverModal(false)} style={{ padding: 6 }}>
+                    <MaterialCommunityIcons name="close" size={22} color={isDark ? '#888888' : '#94A3B8'} />
+                  </TouchableOpacity>
+                </View>
+                <Text style={{ fontSize: 12, fontWeight: '600', color: isDark ? '#777777' : '#94A3B8', marginBottom: 20, lineHeight: 18 }}>
+                  Confirm your identity with your username and date of birth, then set a new password.
+                </Text>
+
+                <Text style={{ fontSize: 10, fontWeight: '900', letterSpacing: 1, color: '#94A3B8', marginBottom: 6 }}>USERNAME</Text>
+                <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: isDark ? '#262626' : '#F9FBFE', borderRadius: 16, paddingHorizontal: 14, paddingVertical: 12, borderWidth: 1, borderColor: isDark ? 'rgba(255,255,255,0.06)' : '#EDF2F7', marginBottom: 14 }}>
+                  <MaterialCommunityIcons name="account-outline" size={18} color={brandPink} />
+                  <TextInput
+                    style={{ flex: 1, marginLeft: 10, fontWeight: '600', color: isDark ? '#FFFFFF' : '#1A202C', fontSize: 15, paddingVertical: Platform.OS === 'ios' ? 0 : 4 }}
+                    placeholder="Your username"
+                    placeholderTextColor={isDark ? '#555555' : '#A0AEC0'}
+                    autoCapitalize="none"
+                    value={recoverForm.username}
+                    onChangeText={(v) => setRecoverForm({ ...recoverForm, username: v })}
+                  />
+                </View>
+
+                <Text style={{ fontSize: 10, fontWeight: '900', letterSpacing: 1, color: '#94A3B8', marginBottom: 6 }}>DATE OF BIRTH</Text>
+                <TouchableOpacity
+                  onPress={() => setShowDobPicker(true)}
+                  style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: isDark ? '#262626' : '#F9FBFE', borderRadius: 16, paddingHorizontal: 14, paddingVertical: 16, borderWidth: 1, borderColor: isDark ? 'rgba(255,255,255,0.06)' : '#EDF2F7', marginBottom: 14 }}
+                >
+                  <MaterialCommunityIcons name="calendar-outline" size={18} color={brandPink} />
+                  <Text style={{ flex: 1, marginLeft: 10, fontWeight: '600', fontSize: 15, color: recoverForm.dob ? (isDark ? '#FFFFFF' : '#1A202C') : (isDark ? '#555555' : '#A0AEC0') }}>
+                    {recoverForm.dob ? recoverForm.dob.toLocaleDateString('en-GB') : 'Select date of birth'}
+                  </Text>
+                  <MaterialCommunityIcons name="chevron-down" size={20} color={isDark ? '#555555' : '#CBD5E0'} />
+                </TouchableOpacity>
+                {showDobPicker && (
+                  <DateTimePicker
+                    value={recoverForm.dob || new Date(2015, 0, 1)}
+                    mode="date"
+                    display={Platform.OS === 'ios' ? 'spinner' : 'default'}
+                    maximumDate={new Date()}
+                    onChange={(event, selected) => {
+                      if (Platform.OS !== 'ios') setShowDobPicker(false);
+                      if (event.type === 'dismissed') return;
+                      if (selected) setRecoverForm({ ...recoverForm, dob: selected });
+                    }}
+                  />
+                )}
+
+                <Text style={{ fontSize: 10, fontWeight: '900', letterSpacing: 1, color: '#94A3B8', marginBottom: 6, marginTop: 6 }}>NEW PASSWORD</Text>
+                <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: isDark ? '#262626' : '#F9FBFE', borderRadius: 16, paddingHorizontal: 14, paddingVertical: 12, borderWidth: 1, borderColor: isDark ? 'rgba(255,255,255,0.06)' : '#EDF2F7', marginBottom: 14 }}>
+                  <MaterialCommunityIcons name="lock-outline" size={18} color={brandPink} />
+                  <TextInput
+                    style={{ flex: 1, marginLeft: 10, fontWeight: '600', color: isDark ? '#FFFFFF' : '#1A202C', fontSize: 15, paddingVertical: Platform.OS === 'ios' ? 0 : 4 }}
+                    placeholder="At least 6 characters"
+                    placeholderTextColor={isDark ? '#555555' : '#A0AEC0'}
+                    secureTextEntry
+                    value={recoverForm.password}
+                    onChangeText={(v) => setRecoverForm({ ...recoverForm, password: v })}
+                  />
+                </View>
+
+                <Text style={{ fontSize: 10, fontWeight: '900', letterSpacing: 1, color: '#94A3B8', marginBottom: 6 }}>CONFIRM NEW PASSWORD</Text>
+                <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: isDark ? '#262626' : '#F9FBFE', borderRadius: 16, paddingHorizontal: 14, paddingVertical: 12, borderWidth: 1, borderColor: isDark ? 'rgba(255,255,255,0.06)' : '#EDF2F7' }}>
+                  <MaterialCommunityIcons name="lock-check-outline" size={18} color={brandPink} />
+                  <TextInput
+                    style={{ flex: 1, marginLeft: 10, fontWeight: '600', color: isDark ? '#FFFFFF' : '#1A202C', fontSize: 15, paddingVertical: Platform.OS === 'ios' ? 0 : 4 }}
+                    placeholder="Repeat new password"
+                    placeholderTextColor={isDark ? '#555555' : '#A0AEC0'}
+                    secureTextEntry
+                    value={recoverForm.confirm}
+                    onChangeText={(v) => setRecoverForm({ ...recoverForm, confirm: v })}
+                  />
+                </View>
+
+                {!!recoverError && (
+                  <Text style={{ color: '#EF4444', fontSize: 12, fontWeight: '700', marginTop: 12 }}>{recoverError}</Text>
+                )}
+
+                <TouchableOpacity onPress={handleResetPassword} disabled={isResetting} style={{ marginTop: 20 }}>
+                  <LinearGradient
+                    colors={[brandPink, '#EC4899']}
+                    start={{ x: 0, y: 0 }}
+                    end={{ x: 1, y: 0 }}
+                    style={{ borderRadius: 18, paddingVertical: 15, alignItems: 'center', justifyContent: 'center' }}
+                  >
+                    <Text style={{ color: 'white', fontWeight: '900', fontSize: 15, letterSpacing: 0.5 }}>
+                      {isResetting ? 'UPDATING...' : 'SET NEW PASSWORD'}
+                    </Text>
+                  </LinearGradient>
+                </TouchableOpacity>
+
+                <TouchableOpacity onPress={handleCallOffice} style={{ alignItems: 'center', marginTop: 16 }}>
+                  <Text style={{ color: isDark ? '#777777' : '#94A3B8', fontSize: 12, fontWeight: '700' }}>
+                    No date of birth on record? Call the school office
+                  </Text>
+                </TouchableOpacity>
+              </ScrollView>
+            </View>
+          </KeyboardAvoidingView>
+        </View>
+      </Modal>
 
       <PremiumPopup
         visible={statusModal.visible}

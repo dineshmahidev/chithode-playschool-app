@@ -236,7 +236,7 @@ const FeeEditorModal = memo(({ visible, onClose, item, onSave, colors, theme, st
             {/* ── Background Gradient & 3D Illustration ── */}
             <View className="absolute top-0 left-0 right-0 h-[450px] overflow-hidden">
                 <LinearGradient
-                    colors={[theme === 'dark' ? '#1e1b4b' : '#FDF2F8', theme === 'dark' ? '#1c1c14' : '#FFFFFF']}
+                    colors={[theme === 'dark' ? '#831843' : '#FDF2F8', theme === 'dark' ? '#1c1c14' : '#FFFFFF']}
                     className="absolute inset-0"
                 />
                 <Image 
@@ -393,10 +393,30 @@ const FeeEditorModal = memo(({ visible, onClose, item, onSave, colors, theme, st
   );
 });
 
+const PAYMENT_MODES = ['Cash', 'GPay', 'UPI', 'Bank', 'Cheque'];
+
 const StatusToggleModal = memo(({ visible, onClose, item, onConfirm, colors, theme }: any) => {
+  const [amount, setAmount] = useState('');
+  const [payerName, setPayerName] = useState('');
+  const [paymentMode, setPaymentMode] = useState<string>('Cash');
+
+  // Pre-fill with the billed amount every time the popup opens
+  useEffect(() => {
+    if (visible && item) {
+      setAmount(String(Number(item.amount) || ''));
+      setPayerName(item.payer_name || '');
+      setPaymentMode(item.payment_mode || 'Cash');
+    }
+  }, [visible, item?.id]);
+
   if (!item) return null;
   const targetStatus = item.status === 'paid' ? 'unpaid' : 'paid';
   const color = targetStatus === 'paid' ? '#10B981' : '#EF4444';
+
+  const billedAmount = Number(item.amount) || 0;
+  const receivedAmount = Number(amount);
+  const isAmountValid = amount.trim() !== '' && !isNaN(receivedAmount) && receivedAmount > 0;
+  const isPartial = targetStatus === 'paid' && isAmountValid && receivedAmount < billedAmount;
   
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
@@ -421,15 +441,82 @@ const StatusToggleModal = memo(({ visible, onClose, item, onConfirm, colors, the
           <Text className={`text-2xl font-black ${colors.text} text-center tracking-tighter mb-2`}>
             Update Payment Status
           </Text>
-          <Text className={`${colors.textTertiary} text-center font-bold px-4 mb-8 leading-5`}>
-            Are you sure you want to mark this ₹{item.amount.toLocaleString()} record as <Text style={{ color }}>{targetStatus.toUpperCase()}</Text>?
+          <Text className={`${colors.textTertiary} text-center font-bold px-4 mb-6 leading-5`}>
+            {targetStatus === 'paid'
+              ? 'Confirm the amount received and mark this record as PAID?'
+              : <>Are you sure you want to mark this ₹{billedAmount.toLocaleString()} record as <Text style={{ color }}>UNPAID</Text>?</>}
           </Text>
+
+          {targetStatus === 'paid' && (
+            <View className="w-full mb-8">
+              <Text className={`text-[10px] font-black uppercase tracking-[2px] ${colors.textTertiary} mb-2 ml-1`}>Amount received (₹)</Text>
+              <View 
+                className={`flex-row items-center rounded-[24px] border-2 px-5 ${isAmountValid ? 'border-green-500/40' : 'border-red-500/60'} ${theme === 'dark' ? 'bg-gray-800' : 'bg-gray-50'}`}
+              >
+                <Text className={`text-lg font-black ${colors.text} mr-1`}>₹</Text>
+                <TextInput
+                  value={amount}
+                  onChangeText={(t) => setAmount(t.replace(/[^0-9.]/g, ''))}
+                  keyboardType="decimal-pad"
+                  placeholder={String(billedAmount)}
+                  placeholderTextColor="#9CA3AF"
+                  className={`flex-1 py-4 text-xl font-black ${colors.text}`}
+                />
+              </View>
+              <View className="flex-row items-center justify-between mt-2 px-1">
+                <Text className={`text-[10px] font-bold uppercase tracking-widest ${colors.textTertiary}`}>
+                  Billed: ₹{billedAmount.toLocaleString()}
+                </Text>
+                {isPartial && (
+                  <Text className="text-[10px] font-black uppercase tracking-widest text-amber-500">
+                    Partial payment
+                  </Text>
+                )}
+              </View>
+              {!isAmountValid && (
+                <Text className="text-[10px] font-black text-red-500 mt-2 ml-1">Enter an amount greater than 0</Text>
+              )}
+
+              <Text className={`text-[10px] font-black uppercase tracking-[2px] ${colors.textTertiary} mb-2 ml-1 mt-4`}>Paid by</Text>
+              <View className={`flex-row items-center rounded-[24px] border-2 px-5 border-gray-200 dark:border-white/10 ${theme === 'dark' ? 'bg-gray-800' : 'bg-gray-50'}`}>
+                <MaterialCommunityIcons name="account-tie" size={18} color="#9CA3AF" />
+                <TextInput
+                  value={payerName}
+                  onChangeText={setPayerName}
+                  placeholder="Payer name (optional)"
+                  placeholderTextColor="#9CA3AF"
+                  className={`flex-1 py-4 ml-2 font-bold ${colors.text}`}
+                />
+              </View>
+
+              <Text className={`text-[10px] font-black uppercase tracking-[2px] ${colors.textTertiary} mb-2 ml-1 mt-4`}>Mode of payment</Text>
+              <View className="flex-row flex-wrap gap-2">
+                {PAYMENT_MODES.map((mode) => (
+                  <TouchableOpacity
+                    key={mode}
+                    onPress={() => setPaymentMode(mode)}
+                    className={`px-4 py-2.5 rounded-2xl border-2 ${paymentMode === mode ? 'bg-brand-pink border-brand-pink' : (theme === 'dark' ? 'border-white/10 bg-gray-800' : 'border-gray-200 bg-gray-50')}`}
+                  >
+                    <Text className={`text-[10px] font-black uppercase tracking-widest ${paymentMode === mode ? 'text-white' : (theme === 'dark' ? 'text-gray-400' : 'text-gray-500')}`}>
+                      {mode}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            </View>
+          )}
 
           {/* Action Buttons */}
           <View className="w-full gap-4">
             <TouchableOpacity 
-              onPress={() => onConfirm(item)}
-              style={{ backgroundColor: color }}
+              onPress={() => onConfirm({
+                ...item,
+                amount: targetStatus === 'paid' ? receivedAmount : billedAmount,
+                payer_name: targetStatus === 'paid' ? (payerName.trim() || null) : item.payer_name,
+                payment_mode: targetStatus === 'paid' ? paymentMode : item.payment_mode,
+              })}
+              disabled={targetStatus === 'paid' && !isAmountValid}
+              style={{ backgroundColor: color, opacity: targetStatus === 'paid' && !isAmountValid ? 0.5 : 1 }}
               className="py-6 rounded-[28px] items-center justify-center shadow-xl flex-row"
             >
               <MaterialCommunityIcons name="shield-check-outline" size={24} color="white" />
@@ -452,6 +539,17 @@ const StatusToggleModal = memo(({ visible, onClose, item, onConfirm, colors, the
 const InvoicePopupModal = memo(({ visible, onClose, payment, colors, theme, student, onDownload }: any) => {
   if (!payment) return null;
   const invoiceNo = `HK-${new Date(payment.paid_at || payment.date).getFullYear()}${payment.id.toString().replace(/[^0-9]/g, '').slice(-4).padStart(4, '0')}`;
+
+  // Paper details: billed / paid / balance and the period the fee covers
+  const billedAmount = Number(payment.amount) || 0;
+  const paidAmount = Number(payment.paid_amount) || billedAmount;
+  const balanceAmount = Math.max(billedAmount - paidAmount, 0);
+  const feePeriod = (() => {
+    const source = payment.date || payment.paid_at;
+    const parsed = source ? new Date(source) : new Date();
+    if (isNaN(parsed.getTime())) return '—';
+    return parsed.toLocaleDateString('en-GB', { month: 'short', year: 'numeric' });
+  })();
 
   const formatDateLocal = (dateString: string | undefined) => {
     if (!dateString) return 'N/A';
@@ -477,8 +575,9 @@ const InvoicePopupModal = memo(({ visible, onClose, payment, colors, theme, stud
                   <MaterialCommunityIcons name="school" size={24} color="#EC4899" />
                 </View>
                 <View>
-                  <Text className="text-white text-xl font-black">HappyKids</Text>
-                  <Text className="text-white/80 text-xs font-bold uppercase tracking-widest">Official Invoice</Text>
+                  <Text className="text-white text-xl font-black">CHITHODE HAPPYKIDS</Text>
+                  <Text className="text-white/80 text-xs font-bold uppercase tracking-widest">Official Fee Receipt</Text>
+                  <Text className="text-white/70 text-[9px] font-bold mt-1">Chithode, Erode | +91 97877 51430</Text>
                 </View>
               </View>
               <TouchableOpacity onPress={onClose} className="bg-white/20 w-10 h-10 rounded-full items-center justify-center">
@@ -520,31 +619,71 @@ const InvoicePopupModal = memo(({ visible, onClose, payment, colors, theme, stud
                 <Text className={`text-sm ${colors.textSecondary} uppercase font-bold tracking-wider mb-2`}>Payer Information</Text>
                 <View className={`${theme === 'dark' ? 'bg-gray-800' : 'bg-gray-50'} rounded-2xl p-4 border border-gray-100 dark:border-white/5`}>
                   <View className="flex-row items-center mb-2">
-                    <MaterialCommunityIcons name="account-tie" size={18} color="#3B82F6" />
+                    <MaterialCommunityIcons name="account-tie" size={18} color="#F472B6" />
                     <Text className={`${colors.textSecondary} text-xs font-bold ml-2`}>Payer Name:</Text>
-                    <Text className={`${colors.text} font-bold ml-2`}>{(payment as any).parent_name || (payment as any).father_name || '---'}</Text>
+                    <Text className={`${colors.text} font-bold ml-2`}>{payment.payer_name || (payment as any).parent_name || (payment as any).father_name || '---'}</Text>
                   </View>
                   <View className="flex-row items-center">
                     <MaterialCommunityIcons name="phone" size={18} color="#10B981" />
                     <Text className={`${colors.textSecondary} text-xs font-bold ml-2`}>Contact Phone:</Text>
                     <Text className={`${colors.textSecondary} ml-2 font-bold`}>{(payment as any).phone || '---'}</Text>
                   </View>
+                  <View className="flex-row items-center mt-2">
+                    <MaterialCommunityIcons name="cash-multiple" size={18} color="#F59E0B" />
+                    <Text className={`${colors.textSecondary} text-xs font-bold ml-2`}>Mode:</Text>
+                    <Text className={`${colors.text} font-bold ml-2`}>{payment.payment_mode || '---'}</Text>
+                  </View>
                 </View>
              </View>
 
-             <View className="mb-8">
-                <Text className={`text-[10px] font-black uppercase tracking-[3px] ${colors.textTertiary} mb-3 ml-1 opacity-60`}>Fee Information</Text>
-                <View className={`${theme === 'dark' ? 'bg-gray-800' : 'bg-gray-50'} rounded-2xl p-5 border border-gray-100 dark:border-white/5 flex-row items-center justify-between`}>
-                  <View>
-                    <Text className={`font-black uppercase text-[11px] tracking-widest ${colors.textTertiary}`}>{payment.type}</Text>
-                    <Text className={`font-black text-2xl ${colors.text} tracking-tighter mt-1`}>₹{payment.amount?.toLocaleString()}</Text>
-                    <Text className={`text-[10px] font-bold text-brand-pink mt-1 uppercase tracking-widest`}>
-                       Due: {formatDateLocal(payment.due_date)}
+             <View className="mb-6">
+                <Text className={`text-[10px] font-black uppercase tracking-[3px] ${colors.textTertiary} mb-3 ml-1 opacity-60`}>Fee Break-up</Text>
+                <View className={`${theme === 'dark' ? 'bg-gray-800' : 'bg-gray-50'} rounded-2xl p-5 border border-gray-100 dark:border-white/5`}>
+                  {/* Table head */}
+                  <View className={`flex-row pb-2 mb-1 border-b ${theme === 'dark' ? 'border-white/10' : 'border-gray-200'}`}>
+                    <Text className={`flex-1 text-[9px] font-black uppercase tracking-widest ${colors.textTertiary}`}>Description</Text>
+                    <Text className={`w-20 text-center text-[9px] font-black uppercase tracking-widest ${colors.textTertiary}`}>Period</Text>
+                    <Text className={`w-20 text-right text-[9px] font-black uppercase tracking-widest ${colors.textTertiary}`}>Amount</Text>
+                  </View>
+
+                  {/* Fee line */}
+                  <View className={`flex-row items-center py-3 border-b border-dashed ${theme === 'dark' ? 'border-white/10' : 'border-gray-200'}`}>
+                    <Text className={`flex-1 font-bold text-xs ${colors.text}`} numberOfLines={1}>{payment.type}</Text>
+                    <Text className={`w-20 text-center text-[10px] font-bold ${colors.textSecondary}`}>{feePeriod}</Text>
+                    <Text className={`w-20 text-right font-black text-xs ${colors.text}`}>₹{billedAmount.toLocaleString('en-IN')}</Text>
+                  </View>
+
+                  {/* Totals */}
+                  <View className="flex-row justify-between mt-3">
+                    <Text className={`text-[10px] font-black uppercase tracking-widest ${colors.textTertiary}`}>Total Billed</Text>
+                    <Text className={`text-xs font-black ${colors.text}`}>₹{billedAmount.toLocaleString('en-IN')}</Text>
+                  </View>
+                  <View className="flex-row justify-between mt-2">
+                    <Text className={`text-[10px] font-black uppercase tracking-widest ${colors.textTertiary}`}>Amount Paid</Text>
+                    <Text className="text-xs font-black text-green-600">₹{paidAmount.toLocaleString('en-IN')}</Text>
+                  </View>
+                  <View className="flex-row justify-between mt-2">
+                    <Text className={`text-[10px] font-black uppercase tracking-widest ${colors.textTertiary}`}>Balance Due</Text>
+                    <Text className={`text-xs font-black ${balanceAmount > 0 ? 'text-red-500' : (theme === 'dark' ? 'text-white' : 'text-gray-900')}`}>
+                      ₹{balanceAmount.toLocaleString('en-IN')}
                     </Text>
                   </View>
-                  <View className="bg-green-500/20 px-4 py-2 rounded-xl">
-                    <Text className="text-green-600 font-extrabold text-[10px] uppercase tracking-widest">Cleared</Text>
+                  <View className="flex-row justify-between mt-3 pt-3 border-t border-dashed border-gray-200 dark:border-white/10">
+                    <Text className={`text-[10px] font-bold ${colors.textTertiary}`}>Due Date</Text>
+                    <Text className={`text-[10px] font-bold ${colors.textSecondary}`}>{formatDateLocal(payment.due_date)}</Text>
                   </View>
+                </View>
+             </View>
+
+             {/* Paper footer: received-by line and paid stamp */}
+             <View className="flex-row items-end justify-between mb-6">
+                <View>
+                  <Text className={`text-[9px] font-black uppercase tracking-widest ${colors.textTertiary}`}>Received by</Text>
+                  <View className={`mt-8 w-32 border-b ${theme === 'dark' ? 'border-white/25' : 'border-gray-300'}`} />
+                  <Text className={`text-[8px] font-bold mt-1 ${colors.textTertiary}`}>Authorised Signatory</Text>
+                </View>
+                <View className="bg-green-500/15 px-4 py-2 rounded-xl border-2 border-green-500/40">
+                  <Text className="text-green-600 font-black text-[10px] uppercase tracking-widest">Paid</Text>
                 </View>
              </View>
 
@@ -564,7 +703,7 @@ const InvoicePopupModal = memo(({ visible, onClose, payment, colors, theme, stud
 
 export default function FeesManagementScreen({ navigation }: any) {
   const { colors, theme } = useTheme();
-  const { users, fees, transactions, refreshFees, addTransaction, updateTransaction, fetchData, updateUser } = useAuth();
+  const { users, fees, transactions, refreshFees, addTransaction, updateTransaction, deleteTransaction, fetchData, updateUser } = useAuth();
   const insets = useSafeAreaInsets();
   const [refreshing, setRefreshing] = useState(false);
 
@@ -644,11 +783,15 @@ export default function FeesManagementScreen({ navigation }: any) {
           </div>
           <div class="row" style="margin-top: 20px;">
             <span class="label">Payer Name</span>
-            <span class="value">${(item as any).parent_name || (item as any).father_name || '---'}</span>
+            <span class="value">${(item as any).payer_name || (item as any).parent_name || (item as any).father_name || '---'}</span>
           </div>
           <div class="row">
             <span class="label">Contact Phone</span>
             <span class="value">${(item as any).phone || '---'}</span>
+          </div>
+          <div class="row">
+            <span class="label">Payment Mode</span>
+            <span class="value">${(item as any).payment_mode || '---'}</span>
           </div>
         </div>
 
@@ -952,11 +1095,17 @@ export default function FeesManagementScreen({ navigation }: any) {
           status: targetStatus,
           date: new Date().toISOString().split('T')[0], // Use today's date for new record
           due_date: item.due_date,
-          paid_at: targetStatus === 'paid' ? new Date().toISOString().replace('T', ' ').substring(0, 19) : null
+          paid_at: targetStatus === 'paid' ? new Date().toISOString().replace('T', ' ').substring(0, 19) : null,
+          payer_name: item.payer_name || null,
+          payment_mode: item.payment_mode || null
         };
         await api.post('/fees', payload);
       } else {
-        await api.post(`/fees/${item.id}/toggle-status`);
+        await api.post(`/fees/${item.id}/toggle-status`, {
+          amount: item.amount,
+          payer_name: item.payer_name || null,
+          payment_mode: item.payment_mode || null,
+        });
       }
 
       // Automatically post to income ledger if marked as paid
@@ -1110,7 +1259,7 @@ export default function FeesManagementScreen({ navigation }: any) {
       {/* ── Background Header Illustration ── */}
       <View className="absolute top-0 left-0 right-0 h-[450px] overflow-hidden">
           <LinearGradient
-              colors={[theme === 'dark' ? '#1e1b4b' : '#FDF2F8', theme === 'dark' ? '#1c1c14' : '#FFFFFF']}
+              colors={[theme === 'dark' ? '#831843' : '#FDF2F8', theme === 'dark' ? '#1c1c14' : '#FFFFFF']}
               className="absolute inset-0"
           />
           <Image 
@@ -1156,7 +1305,7 @@ export default function FeesManagementScreen({ navigation }: any) {
           <SummaryCard label="COLLECTED" value={`₹${stats.paid.toLocaleString()}`} icon="check-decagram-outline" color="#10B981" colors={colors} theme={theme} />
           <SummaryCard label="OVERDUE" value={`₹${stats.overdue.toLocaleString()}`} icon="clock-alert-outline" color="#EF4444" colors={colors} theme={theme} />
           <SummaryCard label="PENDING" value={`₹${stats.pending.toLocaleString()}`} icon="alert-circle-outline" color="#F59E0B" colors={colors} theme={theme} />
-          <SummaryCard label="TOTAL RECORDS" value={stats.count} icon="file-document-outline" color="#3B82F6" colors={colors} theme={theme} />
+          <SummaryCard label="TOTAL RECORDS" value={stats.count} icon="file-document-outline" color="#F472B6" colors={colors} theme={theme} />
         </ScrollView>
       </View>
 

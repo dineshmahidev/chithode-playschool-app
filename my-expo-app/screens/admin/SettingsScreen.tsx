@@ -192,7 +192,7 @@ export default function SettingsScreen({ navigation }: SettingsScreenProps) {
         >
           <View className="flex-row items-center">
             <View className="bg-blue-500/10 p-3 rounded-2xl mr-4">
-              <MaterialCommunityIcons name="help-circle" size={24} color="#3B82F6" />
+              <MaterialCommunityIcons name="help-circle" size={24} color="#F472B6" />
             </View>
             <Text className={`font-bold ${colors.text} text-base`}>Help & Support</Text>
           </View>

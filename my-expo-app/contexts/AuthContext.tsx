@@ -23,6 +23,7 @@ export interface User {
   fatherPhone?: string;
   motherPhone?: string;
   parentName?: string; 
+  guardianRelation?: string;
   guardianPhone?: string;
   bloodGroup?: string;
   address?: string;
@@ -57,6 +58,8 @@ export interface FeeRecord {
     paid_at?: string;
     paid_amount?: number;
     pending_amount?: number;
+    payer_name?: string;
+    payment_mode?: string;
 }
 
 export interface FeeStructure {
@@ -233,6 +236,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
           paid_at: f.paid_at,
           paid_amount: parseFloat(f.paid_amount) || 0,
           pending_amount: parseFloat(f.pending_amount) || 0,
+          payer_name: f.payer_name || undefined,
+          payment_mode: f.payment_mode || undefined,
         })));
 
       setFeeStructures(resolveArray(feeStructuresRes.data).map((fs: any) => ({
@@ -278,7 +283,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         status: f.status,
         date: f.date,
         due_date: f.due_date,
-        paid_at: f.paid_at
+        paid_at: f.paid_at,
+        payer_name: f.payer_name || undefined,
+        payment_mode: f.payment_mode || undefined
       })));
     } catch (e) {}
   }, []);
@@ -298,6 +305,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     fatherPhone:   u.father_phone,
     motherPhone:   u.mother_phone,
     parentName:    u.parent_name,
+    guardianRelation: u.guardian_relation,
     guardianPhone: u.guardian_phone,
     bloodGroup:    u.blood_group,
     address:       u.address,
@@ -331,6 +339,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     if (data.motherName !== undefined) mapped.mother_name = data.motherName;
     if (data.motherPhone !== undefined) mapped.mother_phone = data.motherPhone;
     if (data.parentName !== undefined) mapped.parent_name = data.parentName;
+    if (data.guardianRelation !== undefined) mapped.guardian_relation = data.guardianRelation;
     if (data.guardianPhone !== undefined) mapped.guardian_phone = data.guardianPhone;
     if (data.bloodGroup !== undefined) mapped.blood_group = data.bloodGroup;
     if (data.avatar !== undefined) {
@@ -349,7 +358,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     // Remove camelCase keys to avoid confusion or validation issues
     const camelKeys = [
       'studentId', 'teacherId', 'fatherName', 'fatherPhone', 
-      'motherName', 'motherPhone', 'parentName', 'guardianPhone', 
+      'motherName', 'motherPhone', 'parentName', 'guardianRelation', 'guardianPhone', 
       'bloodGroup', 'studentPhoto', 'fatherPhoto', 'motherPhoto', 
       'guardianPhoto', 'admissionDate'
     ];

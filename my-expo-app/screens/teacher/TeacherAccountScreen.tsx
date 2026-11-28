@@ -63,7 +63,7 @@ export default function TeacherAccountScreen({ navigation }: TeacherAccountScree
       title: 'App Settings',
       subtitle: 'Configure app preferences',
       icon: 'cog-outline',
-      iconColor: '#6366F1',
+      iconColor: '#F472B6',
       bgColor: theme === 'dark' ? '#1c1e3d' : 'rgba(99, 102, 241, 0.15)',
     },
     {
@@ -109,7 +109,7 @@ export default function TeacherAccountScreen({ navigation }: TeacherAccountScree
       {/* ── Background Gradient & 3D Illustration ── */}
       <View className="absolute top-0 left-0 right-0 h-[500px] overflow-hidden">
         <LinearGradient
-            colors={[theme === 'dark' ? '#1e3a8a' : '#FDF2F8', theme === 'dark' ? '#1c1c14' : '#FFFFFF']}
+            colors={[theme === 'dark' ? '#831843' : '#FDF2F8', theme === 'dark' ? '#1c1c14' : '#FFFFFF']}
             className="absolute inset-0"
         />
         <Image 
@@ -165,7 +165,7 @@ export default function TeacherAccountScreen({ navigation }: TeacherAccountScree
             style={{ elevation: 20 }}
         >
             <LinearGradient
-                colors={theme === 'dark' ? ['#1e1b4b', '#312e81'] : ['#FFFFFF', '#F9FAFB']}
+                colors={theme === 'dark' ? ['#831843', '#500724'] : ['#FFFFFF', '#F9FAFB']}
                 className={`p-8 border ${theme === 'dark' ? 'border-white/10' : 'border-gray-50'}`}
             >
                 <View className="flex-row items-center">

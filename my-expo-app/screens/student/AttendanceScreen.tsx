@@ -131,7 +131,7 @@ export default function AttendanceScreen({ navigation }: any) {
       {item.status === 'present' && (
         <View className="items-end bg-indigo-500/5 px-3 py-1.5 rounded-xl border border-indigo-500/10">
           <View className="flex-row items-center">
-            <MaterialCommunityIcons name="clock-check-outline" size={12} color="#6366F1" />
+            <MaterialCommunityIcons name="clock-check-outline" size={12} color="#F472B6" />
             <Text className="text-indigo-500 text-[10px] font-black ml-1.5">{item.clockIn || '--:--'}</Text>
           </View>
         </View>
@@ -144,7 +144,7 @@ export default function AttendanceScreen({ navigation }: any) {
       {/* ── Background Decoration ── */}
       <View className="absolute top-0 left-0 right-0 h-[450px] overflow-hidden">
         <LinearGradient
-          colors={isDark ? ['#1e1b4b', colors.backgroundHex] : ['#EEF2FF', colors.backgroundHex]}
+          colors={isDark ? ['#831843', colors.backgroundHex] : ['#FDF2F8', colors.backgroundHex]}
           className="absolute inset-0"
         />
         <Image 
@@ -168,7 +168,7 @@ export default function AttendanceScreen({ navigation }: any) {
                  onPress={() => navigation.goBack()}
                  className={`w-12 h-12 rounded-2xl items-center justify-center border mb-6 ${isDark ? 'bg-white/5 border-white/10' : 'bg-white border-indigo-100 shadow-sm'}`}
                >
-                 <MaterialCommunityIcons name="arrow-left" size={24} color={isDark ? '#FFF' : '#6366F1'} />
+                 <MaterialCommunityIcons name="arrow-left" size={24} color={isDark ? '#FFF' : '#F472B6'} />
                </TouchableOpacity>
                <Text className={`text-4xl font-black tracking-tighter ${colors.text}`}>My</Text>
                <Text className="text-2xl font-bold text-brand-pink mt-[-4px]">Attendance ✍️</Text>
@@ -196,7 +196,7 @@ export default function AttendanceScreen({ navigation }: any) {
             <Text className={`text-xl font-black ${colors.text} tracking-tighter`}>{MONTHS[selectedMonth].substring(0,3)} {selectedYear}</Text>
             <View className="flex-row items-center mt-1">
                <Text className="text-[8px] font-black uppercase tracking-[2px] text-indigo-500">Pick Period</Text>
-               <MaterialCommunityIcons name="chevron-down" size={12} color="#6366F1" style={{ marginLeft: 4 }} />
+               <MaterialCommunityIcons name="chevron-down" size={12} color="#F472B6" style={{ marginLeft: 4 }} />
             </View>
           </TouchableOpacity>
         </View>
@@ -204,7 +204,7 @@ export default function AttendanceScreen({ navigation }: any) {
         {/* List Header */}
         <View className="px-8 mb-4 flex-row items-center justify-between">
           <Text className={`font-black ${colors.text} text-xl tracking-tighter uppercase opacity-60 tracking-[2px]`}>Registry</Text>
-          {loading && <ActivityIndicator color="#6366F1" size="small" />}
+          {loading && <ActivityIndicator color="#F472B6" size="small" />}
         </View>
 
         <FlatList
@@ -217,8 +217,8 @@ export default function AttendanceScreen({ navigation }: any) {
               <RefreshControl 
                   refreshing={isRefreshing} 
                   onRefresh={onRefresh}
-                  colors={['#6366F1']}
-                  tintColor={isDark ? '#FFF' : '#6366F1'}
+                  colors={['#F472B6']}
+                  tintColor={isDark ? '#FFF' : '#F472B6'}
               />
           }
           contentContainerStyle={{ paddingBottom: 100 }}

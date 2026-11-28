@@ -108,7 +108,7 @@ export default function TeacherAttendanceReportScreen({ navigation }: TeacherAtt
       {item.status === 'present' && (
         <View className="items-end bg-indigo-500/5 px-3 py-1.5 rounded-xl border border-indigo-500/10">
           <View className="flex-row items-center mb-1">
-            <MaterialCommunityIcons name="login" size={10} color="#6366F1" />
+            <MaterialCommunityIcons name="login" size={10} color="#F472B6" />
             <Text className="text-indigo-500 text-[10px] font-black uppercase ml-1.5">IN: {item.clockIn}</Text>
           </View>
           {item.clockOut && (
@@ -127,7 +127,7 @@ export default function TeacherAttendanceReportScreen({ navigation }: TeacherAtt
       {/* ── Visual Header Background ── */}
       <View className="absolute top-0 left-0 right-0 h-[350px] overflow-hidden">
         <LinearGradient
-          colors={isDark ? ['#1e1b4b', colors.backgroundHex] : ['#EEF2FF', '#FFFFFF']}
+          colors={isDark ? ['#831843', colors.backgroundHex] : ['#FDF2F8', '#FFFFFF']}
           className="absolute inset-0"
         />
         <Image 
@@ -146,7 +146,7 @@ export default function TeacherAttendanceReportScreen({ navigation }: TeacherAtt
                 onPress={() => navigation.goBack()}
                 className={`w-12 h-12 rounded-2xl items-center justify-center border ${isDark ? 'bg-white/5 border-white/10' : 'bg-white border-indigo-500/10 shadow-sm'}`}
               >
-                <MaterialCommunityIcons name="arrow-left" size={24} color={isDark ? '#FFF' : '#6366F1'} />
+                <MaterialCommunityIcons name="arrow-left" size={24} color={isDark ? '#FFF' : '#F472B6'} />
               </TouchableOpacity>
               <Text className={`text-4xl font-black mt-6 tracking-tighter ${colors.text}`}>Teacher</Text>
               <Text className="text-2xl font-bold text-brand-pink mt-[-4px]">Attendance 📊</Text>
@@ -166,7 +166,7 @@ export default function TeacherAttendanceReportScreen({ navigation }: TeacherAtt
           >
             <View className="flex-row items-center">
               <View className="bg-indigo-500/10 w-12 h-12 rounded-[18px] items-center justify-center mr-4">
-                <MaterialCommunityIcons name="account-search-outline" size={26} color="#6366F1" />
+                <MaterialCommunityIcons name="account-search-outline" size={26} color="#F472B6" />
               </View>
               <View>
                 <Text className={`text-[10px] font-black uppercase tracking-[2px] ${colors.textTertiary} mb-0.5`}>Academic Auditor</Text>
@@ -219,7 +219,7 @@ export default function TeacherAttendanceReportScreen({ navigation }: TeacherAtt
 
             <View className="px-8 mb-4 flex-row items-center justify-between">
               <Text className={`font-black ${colors.text} text-xl tracking-tighter uppercase opacity-60 tracking-[2px]`}>Activity Log</Text>
-              {isLoading && <ActivityIndicator color="#6366F1" size="small" />}
+              {isLoading && <ActivityIndicator color="#F472B6" size="small" />}
             </View>
 
             <FlatList
@@ -262,7 +262,7 @@ export default function TeacherAttendanceReportScreen({ navigation }: TeacherAtt
                      className={`p-5 rounded-[24px] mb-3 flex-row items-center border-2 ${selectedTeacher?.id === item.id ? 'bg-indigo-600 border-indigo-600 shadow-lg shadow-indigo-600/30' : (isDark ? 'bg-white/5 border-white/5' : 'bg-gray-50 border-transparent')}`}
                   >
                     <View className={`w-12 h-12 rounded-[14px] items-center justify-center mr-4 ${selectedTeacher?.id === item.id ? 'bg-white/20' : 'bg-indigo-500/10'}`}>
-                      <MaterialCommunityIcons name="account" size={28} color={selectedTeacher?.id === item.id ? 'white' : '#6366F1'} />
+                      <MaterialCommunityIcons name="account" size={28} color={selectedTeacher?.id === item.id ? 'white' : '#F472B6'} />
                     </View>
                     <View className="flex-1">
                       <Text className={`font-black text-lg tracking-tight ${selectedTeacher?.id === item.id ? 'text-white' : colors.text}`}>{item.name}</Text>

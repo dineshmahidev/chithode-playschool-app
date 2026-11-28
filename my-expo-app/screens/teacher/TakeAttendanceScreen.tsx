@@ -345,6 +345,7 @@ export default function TakeAttendanceScreen({ navigation }: TakeAttendanceScree
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [statusModal, setStatusModal] = useState({ visible: false, title: '', message: '', type: 'error' as any });
   const [choiceModal, setChoiceModal] = useState({ visible: false, title: '', message: '', options: [] as any[], iconName: '', accentColor: '' });
+  const [pendingOptionsFor, setPendingOptionsFor] = useState<string | null>(null);
   const insets = useSafeAreaInsets();
 
   const [refreshing, setRefreshing] = useState(false);
@@ -532,11 +533,16 @@ export default function TakeAttendanceScreen({ navigation }: TakeAttendanceScree
         dropped_by_name: newRecord.droppedBy,
         picked_by_name: newRecord.pickedBy
       });
+
+      // After a check-in, surface the options popup once this render settles
+      if (markingType === 'IN') {
+        setPendingOptionsFor(studentId);
+      }
     } catch (error) {
       console.error('Error auto-submitting attendance present:', error);
       setStatusModal({ visible: true, title: 'Error', message: 'Failed to save attendance change.', type: 'error' });
     }
-  }, [markingType, attendanceRecords]); 
+  }, [markingType, attendanceRecords, selectedDate]); 
 
   const handleSubmit = useCallback(async () => {
     if (selectedDate !== getTodayDateString()) {
@@ -608,13 +614,81 @@ export default function TakeAttendanceScreen({ navigation }: TakeAttendanceScree
     });
   }, []);
 
-  const unmarkAttendance = useCallback((studentId: string) => {
+  // Persist an undo to the backend, then mirror it locally
+  const undoAttendance = useCallback(async (studentId: string, action: 'in' | 'out' | 'all') => {
+    const previous = stateRef.current.attendanceRecords[studentId];
+
+    // Optimistic local update
     setAttendanceRecords(prev => {
-      const newRecords = { ...prev };
-      delete newRecords[studentId];
-      return newRecords;
+      const next = { ...prev };
+      if (action === 'out' && next[studentId]) {
+        next[studentId] = {
+          ...next[studentId],
+          outTime: null,
+          pickedBy: undefined,
+          pickedByType: undefined,
+        };
+      } else {
+        delete next[studentId];
+      }
+      return next;
     });
-  }, []);
+
+    try {
+      await api.post('/attendance/undo', {
+        student_id: studentId,
+        date: selectedDate,
+        action,
+      });
+    } catch (error) {
+      console.error('Error undoing attendance:', error);
+      // Roll back so the roster never shows something the server rejected
+      if (previous) {
+        setAttendanceRecords(prev => ({ ...prev, [studentId]: previous }));
+      }
+      setStatusModal({
+        visible: true,
+        title: 'Undo Failed',
+        message: 'Could not undo this attendance. Please try again.',
+        type: 'error',
+      });
+    }
+  }, [selectedDate]);
+
+  // Popup shown after a check-in (client feedback III)
+  const openAttendanceOptions = useCallback((studentId: string) => {
+    setChoiceModal({
+      visible: true,
+      title: 'Attendance Options',
+      message: 'Student marked IN. What would you like to do next?',
+      iconName: 'account-clock',
+      accentColor: '#10B981',
+      options: [
+        {
+          label: 'Mark OUT',
+          icon: 'logout',
+          type: 'destructive',
+          onPress: () => {
+            setMarkingStudentId(studentId);
+            setMarkingType('OUT');
+          },
+        },
+        {
+          label: 'Undo-IN',
+          icon: 'undo',
+          type: 'secondary',
+          onPress: () => undoAttendance(studentId, 'in'),
+        },
+      ],
+    });
+  }, [undoAttendance]);
+
+  // Surface the options popup once a saved check-in has rendered
+  useEffect(() => {
+    if (!pendingOptionsFor) return;
+    openAttendanceOptions(pendingOptionsFor);
+    setPendingOptionsFor(null);
+  }, [pendingOptionsFor, openAttendanceOptions]);
 
   const markAbsent = useCallback((studentId: string) => {
     if (selectedDate !== getTodayDateString()) {
@@ -685,7 +759,7 @@ export default function TakeAttendanceScreen({ navigation }: TakeAttendanceScree
         iconName: 'account-question',
         accentColor: '#EF4444',
         options: [
-          { label: 'Yes, Undo', type: 'destructive', onPress: () => unmarkAttendance(studentId) }
+          { label: 'Yes, Undo', icon: 'undo', type: 'destructive', onPress: () => undoAttendance(studentId, 'all') }
         ]
       });
       return;
@@ -696,39 +770,41 @@ export default function TakeAttendanceScreen({ navigation }: TakeAttendanceScree
       setMarkingStudentId(studentId);
       setMarkingType('IN');
     } else if (!record?.outTime) {
-      // Offer Mark OUT or Undo
+      // Popup 1 — marked IN: Mark OUT (red) / Undo-IN / Cancel
       setChoiceModal({
         visible: true,
         title: 'Attendance Options',
-        message: 'Student is already marked IN. What next?',
+        message: 'Student is marked IN. What would you like to do next?',
         iconName: 'account-clock',
         accentColor: '#10B981',
         options: [
-          { 
-            label: 'Mark OUT', 
-            type: 'primary',
+          {
+            label: 'Mark OUT',
+            icon: 'logout',
+            type: 'destructive',
             onPress: () => {
               setMarkingStudentId(studentId);
               setMarkingType('OUT');
             }
           },
-          { label: 'Undo In-Marking', type: 'destructive', onPress: () => unmarkAttendance(studentId) },
+          { label: 'Undo-IN', icon: 'undo', type: 'secondary', onPress: () => undoAttendance(studentId, 'in') },
         ]
       });
     } else {
-      // Already marked OUT, offer Undo
+      // Popup 2 — attendance complete: Undo-OUT / Undo-ALL / Cancel
       setChoiceModal({
         visible: true,
         title: 'Attendance Complete',
-        message: 'Attendance cycle finished for this student. Undo marking?',
+        message: 'This attendance cycle is finished. What would you like to undo?',
         iconName: 'check-all',
         accentColor: '#F472B6',
         options: [
-          { label: 'Yes, Undo', type: 'destructive', onPress: () => unmarkAttendance(studentId) }
+          { label: 'Undo-OUT', icon: 'logout', type: 'secondary', onPress: () => undoAttendance(studentId, 'out') },
+          { label: 'Undo-ALL', icon: 'undo', type: 'destructive', onPress: () => undoAttendance(studentId, 'all') },
         ]
       });
     }
-  }, [unmarkAttendance]); 
+  }, [undoAttendance]); 
 
   const onMonthlyStudentSelect = useCallback((student: any) => {
     setSelectedStudentForMonthly(student);

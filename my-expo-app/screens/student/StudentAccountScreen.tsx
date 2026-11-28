@@ -71,7 +71,7 @@ export default function StudentAccountScreen({ navigation }: StudentAccountScree
       title: 'About Us',
       subtitle: 'Visit our school website',
       icon: 'information-outline',
-      iconColor: '#3B82F6',
+      iconColor: '#F472B6',
       bgColor: theme === 'dark' ? '#14223d' : 'rgba(59, 130, 246, 0.15)',
     },
   ];
@@ -158,7 +158,7 @@ export default function StudentAccountScreen({ navigation }: StudentAccountScree
           style={{ elevation: 25 }}
         >
           <LinearGradient
-            colors={theme === 'dark' ? ['#701a75', '#4c1d95'] : ['#F472B6', '#DB2777']}
+            colors={theme === 'dark' ? ['#500724', '#831843'] : ['#F472B6', '#DB2777']}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
             className="p-8 relative"

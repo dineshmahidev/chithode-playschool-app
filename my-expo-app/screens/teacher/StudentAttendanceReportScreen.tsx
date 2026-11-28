@@ -91,7 +91,7 @@ export default function StudentAttendanceReportScreen({ navigation }: any) {
       {/* ── Background Decoration ── */}
       <View className="absolute top-0 left-0 right-0 h-[450px] overflow-hidden">
         <LinearGradient
-          colors={isDark ? ['#1e1b4b', colors.backgroundHex] : ['#EEF2FF', '#FFFFFF']}
+          colors={isDark ? ['#831843', colors.backgroundHex] : ['#FDF2F8', '#FFFFFF']}
           className="absolute inset-0"
         />
         <Image 
@@ -110,7 +110,7 @@ export default function StudentAttendanceReportScreen({ navigation }: any) {
                 onPress={() => selectedStudent ? setSelectedStudent(null) : navigation.goBack()}
                 className={`w-12 h-12 rounded-2xl items-center justify-center border mb-6 ${isDark ? 'bg-white/5 border-white/10' : 'bg-white border-indigo-100 shadow-sm'}`}
               >
-                <MaterialCommunityIcons name="arrow-left" size={24} color={isDark ? '#FFF' : '#6366F1'} />
+                <MaterialCommunityIcons name="arrow-left" size={24} color={isDark ? '#FFF' : '#F472B6'} />
               </TouchableOpacity>
               <Text className={`text-4xl font-black tracking-tighter ${colors.text}`}>Roster</Text>
               <Text className="text-2xl font-bold text-brand-pink mt-[-4px]">Analytics 📊</Text>
@@ -147,7 +147,7 @@ export default function StudentAttendanceReportScreen({ navigation }: any) {
                             {item.avatar ? (
                                 <Image source={{ uri: item.avatar }} className="w-full h-full rounded-2xl" resizeMode="cover" />
                             ) : (
-                                <MaterialCommunityIcons name="account-child-outline" size={32} color={isDark ? '#4B5563' : '#6366F1'} />
+                                <MaterialCommunityIcons name="account-child-outline" size={32} color={isDark ? '#4B5563' : '#F472B6'} />
                             )}
                         </View>
                         <View className="flex-1">

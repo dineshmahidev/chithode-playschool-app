@@ -40,7 +40,7 @@ export default function TeacherQuickActionScreen({ navigation }: TeacherQuickAct
       title: 'Student Info',
       subtitle: 'Global directory',
       icon: 'account-group',
-      iconColor: '#3B82F6',
+      iconColor: '#F472B6',
       bgColor: 'rgba(59, 130, 246, 0.15)',
       screen: 'studentList'
     },
@@ -49,7 +49,7 @@ export default function TeacherQuickActionScreen({ navigation }: TeacherQuickAct
       title: 'Duty Log',
       subtitle: 'Work history',
       icon: 'calendar-account',
-      iconColor: '#6366F1',
+      iconColor: '#F472B6',
       bgColor: 'rgba(99, 102, 241, 0.15)',
       screen: 'myAttendance'
     },
@@ -85,7 +85,7 @@ export default function TeacherQuickActionScreen({ navigation }: TeacherQuickAct
       title: 'Timetable',
       subtitle: 'Daily schedule',
       icon: 'calendar-clock',
-      iconColor: '#6366F1',
+      iconColor: '#F472B6',
       bgColor: 'rgba(99, 102, 241, 0.15)',
       screen: 'timetable'
     }
@@ -120,7 +120,7 @@ export default function TeacherQuickActionScreen({ navigation }: TeacherQuickAct
           {/* ── Background Gradient & 3D Illustration ── */}
           <View className="absolute top-0 left-0 right-0 h-[500px] overflow-hidden">
             <LinearGradient
-                colors={[theme === 'dark' ? '#1e3a8a' : '#FDF2F8', theme === 'dark' ? '#1c1c14' : '#FFFFFF']}
+                colors={[theme === 'dark' ? '#831843' : '#FDF2F8', theme === 'dark' ? '#1c1c14' : '#FFFFFF']}
                 className="absolute inset-0"
             />
             <Image 

@@ -1,15 +1,19 @@
 import axios from 'axios';
 
-// Replace with your machine's IP address (found via ipconfig)
-const LOCAL_IP = '10.154.225.139';
-const BASE_DOMAIN = 'app.chithodehappykids.com';
+// Backend running on the development machine (phone must be on the same Wi-Fi)
+// Find the IP with `ipconfig` (IPv4 Address)
+const LOCAL_IP = '10.185.172.139';
+const LOCAL_ROOT = `http://${LOCAL_IP}/chithode-playschool-app-main/school-backend/public`;
+const PROD_ROOT = 'https://app.chithodehappykids.com';
 
-// Toggle this to switch between local and production
-const IS_LOCAL = false; 
+// Build-time overrides (set in codemagic.yaml / EAS):
+//   EXPO_PUBLIC_USE_LOCAL_BACKEND="true"  -> use the machine above
+//   EXPO_PUBLIC_API_URL="http://.../api"   -> exact URL, wins over everything
+const USE_LOCAL = process.env.EXPO_PUBLIC_USE_LOCAL_BACKEND === 'true';
+const API_URL = process.env.EXPO_PUBLIC_API_URL || (USE_LOCAL ? `${LOCAL_ROOT}/api` : `${PROD_ROOT}/api`);
 
-const API_URL = IS_LOCAL 
-  ? `http://${LOCAL_IP}/school/school-backend/public/api`
-  : `https://${BASE_DOMAIN}/api`;
+// Used for storage / media URLs (API_URL without the trailing /api)
+const API_ROOT = API_URL.replace(/\/api\/?$/, '');
 
 
 const api = axios.create({
@@ -44,9 +48,7 @@ export const getMediaUrl = (path: string | undefined): string | undefined => {
   const clean = path.trim().replace(/\\/g, '/').replace(/^\/+/, '');
   
   // Return the path relative to the domain root's storage
-  const baseStorageUrl = IS_LOCAL
-    ? `http://${LOCAL_IP}/school/school-backend/public/storage`
-    : `https://${BASE_DOMAIN}/storage`;
+  const baseStorageUrl = `${API_ROOT}/storage`;
     
   return `${baseStorageUrl}/${clean.replace(/^storage\//i, '')}`;
 };

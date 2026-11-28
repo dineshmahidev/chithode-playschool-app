@@ -89,6 +89,9 @@ const UserForm = memo(({ theme, onSubmit, isSubmitting, initialData, isEdit }: {
     motherName:  initialData?.motherName || '',
     fatherPhone: initialData?.fatherPhone || '',
     motherPhone: initialData?.motherPhone || '',
+    guardianName:   initialData?.parentName || '',
+    guardianRelation: initialData?.guardianRelation || '',
+    guardianPhone:  initialData?.guardianPhone || '',
     category:    (initialData?.category as CategoryType) || 'Playschool',
     email:       initialData?.email       || '',
     phone:       initialData?.phone       || '',
@@ -110,6 +113,9 @@ const UserForm = memo(({ theme, onSubmit, isSubmitting, initialData, isEdit }: {
       motherName:  initialData?.motherName || '',
       fatherPhone: initialData?.fatherPhone || '',
       motherPhone: initialData?.motherPhone || '',
+      guardianName:   initialData?.parentName || '',
+      guardianRelation: initialData?.guardianRelation || '',
+      guardianPhone:  initialData?.guardianPhone || '',
       category:    (initialData?.category as CategoryType) || 'Playschool',
       email:       initialData?.email       || '',
       phone:       initialData?.phone       || '',
@@ -226,6 +232,18 @@ const UserForm = memo(({ theme, onSubmit, isSubmitting, initialData, isEdit }: {
             <TextInput style={inp} placeholder="Mother's Phone" placeholderTextColor="#9CA3AF"
               keyboardType="phone-pad" maxLength={10} value={formData.motherPhone} 
               onChangeText={v => set('motherPhone', v.replace(/[^0-9]/g, '').slice(0, 10))} />
+          </FieldRow>
+
+          <FieldRow icon="account-child-outline" label="Guardian Details (optional)" theme={theme}>
+            <View style={{ flexDirection: 'row', gap: 8, marginBottom: 8 }}>
+              <TextInput style={{ ...inp, flex: 1 }} placeholder="Guardian's Name" placeholderTextColor="#9CA3AF"
+                value={formData.guardianName} onChangeText={v => set('guardianName', v)} />
+              <TextInput style={{ ...inp, flex: 1 }} placeholder="Relationship" placeholderTextColor="#9CA3AF"
+                value={formData.guardianRelation} onChangeText={v => set('guardianRelation', v)} />
+            </View>
+            <TextInput style={inp} placeholder="Guardian's Phone" placeholderTextColor="#9CA3AF"
+              keyboardType="phone-pad" maxLength={10} value={formData.guardianPhone}
+              onChangeText={v => set('guardianPhone', v.replace(/[^0-9]/g, '').slice(0, 10))} />
           </FieldRow>
 
           <FieldRow icon="shape" label="Category" required theme={theme}>
@@ -383,7 +401,7 @@ const UserFormModal = memo(({ visible, onClose, onSubmit, isSubmitting, theme, i
           {/* ── Background Gradient & 3D Illustration ── */}
           <View className="absolute top-0 left-0 right-0 h-[350px] overflow-hidden">
             <LinearGradient
-                colors={[theme === 'dark' ? '#1e1b4b' : '#FDF2F8', theme === 'dark' ? '#1c1c14' : '#FFFFFF']}
+                colors={[theme === 'dark' ? '#831843' : '#FDF2F8', theme === 'dark' ? '#1c1c14' : '#FFFFFF']}
                 className="absolute inset-0"
             />
             <Image 
@@ -653,6 +671,9 @@ export default function UserManagementScreen({ navigation }: UserManagementScree
         mother_name:   formData.role === 'student' ? formData.motherName : undefined,
         father_phone:  formData.role === 'student' ? formData.fatherPhone : undefined,
         mother_phone:  formData.role === 'student' ? formData.motherPhone : undefined,
+        parent_name:      formData.role === 'student' ? formData.guardianName : undefined,
+        guardian_relation: formData.role === 'student' ? formData.guardianRelation : undefined,
+        guardian_phone:   formData.role === 'student' ? formData.guardianPhone : undefined,
         category:      formData.role === 'student' ? formData.category   : undefined,
         fees:          formData.role === 'student' ? formData.fees       : undefined,
         fee_due_day:   formData.role === 'student' ? formData.fee_due_day : undefined,
@@ -709,6 +730,9 @@ export default function UserManagementScreen({ navigation }: UserManagementScree
         mother_name:   formData.role === 'student' ? formData.motherName : undefined,
         father_phone:  formData.role === 'student' ? formData.fatherPhone : undefined,
         mother_phone:  formData.role === 'student' ? formData.motherPhone : undefined,
+        parent_name:      formData.role === 'student' ? formData.guardianName : undefined,
+        guardian_relation: formData.role === 'student' ? formData.guardianRelation : undefined,
+        guardian_phone:   formData.role === 'student' ? formData.guardianPhone : undefined,
         category:      formData.role === 'student' ? formData.category   : undefined,
         fees:          formData.role === 'student' ? formData.fees       : undefined,
         fee_due_day:   formData.role === 'student' ? formData.fee_due_day : undefined,
@@ -800,10 +824,11 @@ export default function UserManagementScreen({ navigation }: UserManagementScree
         (u.email && u.email.toLowerCase().includes(q))
       );
     }
-    return list.sort((a, b) => {
+    // Active members first, inactive at the bottom, then A → Z by name
+    return [...list].sort((a, b) => {
       if (a.status === 'active' && b.status !== 'active') return -1;
       if (a.status !== 'active' && b.status === 'active') return 1;
-      return 0;
+      return (a.name || '').localeCompare(b.name || '', undefined, { sensitivity: 'base' });
     });
   }, [users, filter, search]);
 
@@ -812,7 +837,7 @@ export default function UserManagementScreen({ navigation }: UserManagementScree
       {/* ── Background Header Illustration ── */}
       <View className="absolute top-0 left-0 right-0 h-[450px] overflow-hidden">
         <LinearGradient
-            colors={[theme === 'dark' ? '#4c1d95' : '#FEF2F2', colors.backgroundHex]}
+            colors={[theme === 'dark' ? '#831843' : '#FEF2F2', colors.backgroundHex]}
             className="absolute inset-0"
         />
         <Image 

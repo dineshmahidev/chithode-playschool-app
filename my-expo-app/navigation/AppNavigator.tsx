@@ -49,7 +49,6 @@ import TeacherAttendanceReportScreen from '../screens/admin/TeacherAttendanceRep
 import SplashScreen from '../screens/auth/SplashScreen';
 import PrivacyPolicyScreen from '../screens/auth/PrivacyPolicyScreen';
 import NotificationSettingsScreen from '../screens/NotificationSettingsScreen';
-import ChoiceModal from '../components/ChoiceModal';
 
 type ScreenType = 'login' | 'privacyPolicy' | 'home' | 'quickAction' | 'account' | 'userManagement' | 'feesManagement' | 'announcements' | 'reports' | 'backup' | 'settings' | 'attendance' | 'activityFeed' | 'liveCamera' | 'homework' | 'emergencyContact' | 'myFees' | 'rewards' | 'profile' | 'timetable' | 'postHomework' | 'takeAttendance' | 'postActivity' | 'viewSubmissions' | 'classSchedule' | 'parentMessages' | 'studentList' | 'studentDetail' | 'incomeExpense' | 'myAttendance' | 'studentAttendanceReport' | 'teacherAttendanceReport' | 'notificationSettings';
 
@@ -62,7 +61,6 @@ export default function AppNavigator() {
   const [params, setParams] = useState<any>(null);
   const [isHomeBlinking, setIsHomeBlinking] = useState(false);
   const [isTransitioning, setIsTransitioning] = useState(false);
-  const [showExitModal, setShowExitModal] = useState(false);
 
   const navigate = useCallback((screen: ScreenType, resetOrParams: boolean | any = false, screenParams: any = null) => {
     setCurrentScreen(screen);
@@ -146,26 +144,24 @@ export default function AppNavigator() {
     }
   }, [user, isLoading, currentScreen, navigate]);
 
-  // Handle hardware back button
+  // Handle hardware back button: always return to Home, never close the app
   useEffect(() => {
     const backAction = () => {
-      if (user && !['home', 'quickAction', 'account', 'login'].includes(currentScreen)) {
-        return goBack();
+      // Signed out: swallow the press so the app stays open
+      if (!user) return true;
+
+      // From any inner screen or tab, go straight to Home
+      if (currentScreen !== 'home') {
+        navigate('home', true);
       }
-      if (user && ['home', 'quickAction', 'account'].includes(currentScreen)) {
-        setShowExitModal(true);
-        return true;
-      }
-      if (currentScreen === 'login') {
-        setShowExitModal(true);
-        return true;
-      }
-      return false;
+
+      // At Home: do nothing. The app is only closed from the task switcher.
+      return true;
     };
 
     const backHandler = BackHandler.addEventListener('hardwareBackPress', backAction);
     return () => backHandler.remove();
-  }, [user, currentScreen, goBack]);
+  }, [user, currentScreen, navigate]);
 
   // ── Tab Animation Animations ──
   const homeScale = useRef(new Animated.Value(1)).current;
@@ -359,12 +355,10 @@ export default function AppNavigator() {
                       return 'help';
                     };
 
+                    // One accent colour for every active tab (client: 2–3 colours only)
                     const getTabColor = () => {
                       if (!isActive) return theme === 'dark' ? '#525252' : '#9ca3af';
-                      if (tab === 'home') return '#6366F1';
-                      if (tab === 'quickAction') return '#8B5CF6';
-                      if (tab === 'account') return '#F472B6';
-                      return '#6366F1';
+                      return '#F472B6';
                     };
 
                     const getTabLabel = () => {
@@ -411,23 +405,6 @@ export default function AppNavigator() {
           {renderInnerContent()}
         </View>
       )}
-
-      <ChoiceModal 
-        visible={showExitModal}
-        onClose={() => setShowExitModal(false)}
-        title="Stop for Now? 🛑"
-        message="Are you sure you want to leave the playground? We'll be here when you come back!"
-        iconName="exit-run"
-        accentColor="#EF4444"
-        options={[
-          {
-            label: "Yes, Exit App",
-            icon: "power",
-            type: "destructive",
-            onPress: () => BackHandler.exitApp()
-          }
-        ]}
-      />
     </View>
   );
 }

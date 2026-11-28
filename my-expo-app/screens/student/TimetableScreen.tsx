@@ -53,7 +53,7 @@ const TimeSelector = ({ visible, onClose, onConfirm, initialTime, title }: any) 
       <View className="flex-1 bg-black/80 items-center justify-center px-6">
         <View className="bg-white dark:bg-[#1a1a18] w-full rounded-[45px] p-8 shadow-2xl overflow-hidden border border-white/10">
           <View className="absolute top-0 right-0 opacity-5">
-             <MaterialCommunityIcons name="clock-digital" size={150} color="#6366F1" />
+             <MaterialCommunityIcons name="clock-digital" size={150} color="#F472B6" />
           </View>
           <Text className="text-2xl font-black text-gray-900 dark:text-white mb-8 text-center tracking-tighter">{title}</Text>
           
@@ -233,7 +233,7 @@ export default function TimetableScreen({ navigation }: any) {
       {/* ── Background Decoration ── */}
       <View className="absolute top-0 left-0 right-0 h-[500px] overflow-hidden">
         <LinearGradient
-          colors={isDark ? ['#1e1b4b', colors.backgroundHex] : ['#EEF2FF', colors.backgroundHex]}
+          colors={isDark ? ['#831843', colors.backgroundHex] : ['#FDF2F8', colors.backgroundHex]}
           className="absolute inset-0"
         />
         <Image 
@@ -257,7 +257,7 @@ export default function TimetableScreen({ navigation }: any) {
                  onPress={() => navigation.goBack()}
                  className={`w-12 h-12 rounded-2xl items-center justify-center border mb-6 ${isDark ? 'bg-white/5 border-white/10' : 'bg-white border-indigo-100 shadow-sm'}`}
                >
-                 <MaterialCommunityIcons name="arrow-left" size={24} color={isDark ? '#FFF' : '#6366F1'} />
+                 <MaterialCommunityIcons name="arrow-left" size={24} color={isDark ? '#FFF' : '#F472B6'} />
                </TouchableOpacity>
                <Text className={`text-4xl font-black tracking-tighter ${colors.text}`}>Daily</Text>
                <Text className="text-2xl font-bold text-brand-pink mt-[-4px]">Schedule 📅</Text>
@@ -286,7 +286,7 @@ export default function TimetableScreen({ navigation }: any) {
                </View>
             </View>
             <View className={`w-10 h-10 rounded-xl items-center justify-center ${isDark ? 'bg-white/5' : 'bg-indigo-50'}`}>
-                <MaterialCommunityIcons name="chevron-down" size={24} color={isDark ? '#FFF' : '#6366F1'} />
+                <MaterialCommunityIcons name="chevron-down" size={24} color={isDark ? '#FFF' : '#F472B6'} />
             </View>
           </TouchableOpacity>
         </View>
@@ -296,7 +296,7 @@ export default function TimetableScreen({ navigation }: any) {
             <View className="flex-1 bg-black/80 items-center justify-center px-8">
                 <View className={`${isDark ? 'bg-[#1a1a18]' : 'bg-white'} w-full rounded-[45px] p-8 shadow-2xl overflow-hidden border border-white/10`}>
                     <View className="absolute top-0 right-0 opacity-5">
-                       <MaterialCommunityIcons name="calendar-multiselect" size={150} color="#6366F1" />
+                       <MaterialCommunityIcons name="calendar-multiselect" size={150} color="#F472B6" />
                     </View>
                     
                     <Text className={`text-3xl font-black ${colors.text} text-center mb-8 tracking-tighter`}>Choose Day</Text>
@@ -342,7 +342,7 @@ export default function TimetableScreen({ navigation }: any) {
         <View className="flex-1 px-6">
            {isLoading ? (
                <View className="flex-1 items-center justify-center">
-                   <ActivityIndicator size="large" color="#6366F1" />
+                   <ActivityIndicator size="large" color="#F472B6" />
                </View>
            ) : daySchedule.length === 0 ? (
                <View className="flex-1 items-center justify-center opacity-30 pb-20">
@@ -404,7 +404,7 @@ export default function TimetableScreen({ navigation }: any) {
                                            }}
                                           className="w-10 h-10 bg-indigo-50 dark:bg-white/5 rounded-xl items-center justify-center border border-indigo-100 dark:border-white/10"
                                        >
-                                           <MaterialCommunityIcons name="pencil" size={18} color="#6366F1" />
+                                           <MaterialCommunityIcons name="pencil" size={18} color="#F472B6" />
                                        </TouchableOpacity>
                                        <TouchableOpacity 
                                           onPress={() => handleDelete(item.id)}
@@ -470,7 +470,7 @@ export default function TimetableScreen({ navigation }: any) {
                                        className={`${isDark ? 'bg-black/20 border-white/5' : 'bg-gray-50 border-gray-100'} p-5 rounded-[24px] border-2 flex-row items-center justify-between`}
                                     >
                                        <Text className={`font-black ${colors.text} text-sm`}>{startTime}</Text>
-                                       <MaterialCommunityIcons name="clock-outline" size={18} color="#6366F1" />
+                                       <MaterialCommunityIcons name="clock-outline" size={18} color="#F472B6" />
                                     </TouchableOpacity>
                                 </View>
                                 <View className="flex-1">
@@ -480,7 +480,7 @@ export default function TimetableScreen({ navigation }: any) {
                                        className={`${isDark ? 'bg-black/20 border-white/5' : 'bg-gray-50 border-gray-100'} p-5 rounded-[24px] border-2 flex-row items-center justify-between`}
                                     >
                                        <Text className={`font-black ${colors.text} text-sm`}>{endTime}</Text>
-                                       <MaterialCommunityIcons name="clock-check-outline" size={18} color="#6366F1" />
+                                       <MaterialCommunityIcons name="clock-check-outline" size={18} color="#F472B6" />
                                     </TouchableOpacity>
                                 </View>
                             </View>
@@ -494,7 +494,7 @@ export default function TimetableScreen({ navigation }: any) {
                                             onPress={() => setSelectedIcon(icon)}
                                             className={`w-14 h-14 rounded-2xl items-center justify-center border-2 ${selectedIcon === icon ? 'bg-indigo-600 border-indigo-600' : (isDark ? 'bg-white/5 border-white/10' : 'bg-white border-gray-100')}`}
                                         >
-                                            <MaterialCommunityIcons name={icon as any} size={24} color={selectedIcon === icon ? 'white' : (isDark ? '#FFF' : '#6366F1')} />
+                                            <MaterialCommunityIcons name={icon as any} size={24} color={selectedIcon === icon ? 'white' : (isDark ? '#FFF' : '#F472B6')} />
                                         </TouchableOpacity>
                                     ))}
                                 </ScrollView>

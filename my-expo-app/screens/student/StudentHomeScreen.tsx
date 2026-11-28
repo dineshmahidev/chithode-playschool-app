@@ -388,7 +388,7 @@ export default function StudentHomeScreen({ navigation }: StudentHomeScreenProps
             style={{ elevation: 20 }}
           >
             <LinearGradient
-              colors={theme === 'dark' ? ['#1e1b4b', '#1e293b'] : ['#FFFFFF', '#FDF2F8']}
+              colors={theme === 'dark' ? ['#334155', '#0F172A'] : ['#FFFFFF', '#FDF2F8']}
               className="p-6"
             >
               <View className="flex-row items-center justify-between mb-6">
@@ -481,7 +481,7 @@ export default function StudentHomeScreen({ navigation }: StudentHomeScreenProps
               style={{ elevation: 20 }}
           >
               <LinearGradient
-                  colors={theme === 'dark' ? ['#701a75', '#4c1d95'] : ['#F472B6', '#DB2777']}
+                  colors={theme === 'dark' ? ['#831843', '#500724'] : ['#F472B6', '#DB2777']}
                   start={{ x: 0, y: 0 }}
                   end={{ x: 1, y: 1 }}
                   className="p-7"
@@ -537,7 +537,7 @@ export default function StudentHomeScreen({ navigation }: StudentHomeScreenProps
               style={{ elevation: 12 }}
             >
               <LinearGradient
-                colors={theme === 'dark' ? ['#7c2d12', '#431407'] : ['#FBBF24', '#F59E0B']}
+                colors={theme === 'dark' ? ['#713f12', '#422006'] : ['#FBBF24', '#F59E0B']}
                 className="p-5 h-44 justify-between"
               >
                 <View className="bg-white/30 self-start p-3 rounded-2xl">
@@ -560,7 +560,7 @@ export default function StudentHomeScreen({ navigation }: StudentHomeScreenProps
               style={{ elevation: 12 }}
             >
               <LinearGradient
-                colors={theme === 'dark' ? ['#1e40af', '#1e1b4b'] : ['#3B82F6', '#2563EB']}
+                colors={theme === 'dark' ? ['#831843', '#500724'] : ['#F472B6', '#DB2777']}
                 className="p-5 h-44 justify-between"
               >
                 <View className="bg-white/30 self-start p-3 rounded-2xl">
@@ -598,7 +598,7 @@ export default function StudentHomeScreen({ navigation }: StudentHomeScreenProps
               colors={financialStatus?.isOverdue 
                 ? (theme === 'dark' ? ['#7f1d1d', '#450a0a'] : ['#EF4444', '#991B1B']) 
                 : (financialStatus?.isPending
-                  ? (theme === 'dark' ? ['#7c2d12', '#431407'] : ['#F59E0B', '#D97706'])
+                  ? (theme === 'dark' ? ['#713f12', '#422006'] : ['#F59E0B', '#D97706'])
                   : (theme === 'dark' ? ['#064e3b', '#022c22'] : ['#10B981', '#059669']))
               }
               start={{ x: 0, y: 0 }}

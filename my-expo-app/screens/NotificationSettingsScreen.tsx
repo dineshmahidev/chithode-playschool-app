@@ -210,7 +210,7 @@ export default function NotificationSettingsScreen({ navigation }: any) {
             value={settings.attendance}
             onToggle={() => toggleSetting('attendance')}
             disabled={!settings.enabled}
-            bgIcon="#6366F1"
+            bgIcon="#F472B6"
           />
 
           <SettingItem

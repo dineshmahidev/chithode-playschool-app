@@ -284,7 +284,7 @@ export default function TeacherHomeScreen({ navigation }: TeacherHomeScreenProps
           {/* ── Background Gradient & 3D Illustration ── */}
           <View className="absolute top-0 left-0 right-0 h-[500px] overflow-hidden">
             <LinearGradient
-                colors={[theme === 'dark' ? '#1e3a8a' : '#FDF2F8', theme === 'dark' ? '#1c1c14' : '#FFFFFF']}
+                colors={[theme === 'dark' ? '#831843' : '#FDF2F8', theme === 'dark' ? '#1c1c14' : '#FFFFFF']}
                 className="absolute inset-0"
             />
             <Image 
@@ -350,7 +350,7 @@ export default function TeacherHomeScreen({ navigation }: TeacherHomeScreenProps
               style={{ elevation: 15 }}
             >
               <LinearGradient
-                  colors={theme === 'dark' ? ['#1e40af', '#1e1b4b'] : ['#FBBF24', '#D97706']}
+                  colors={theme === 'dark' ? ['#713f12', '#422006'] : ['#FBBF24', '#D97706']}
                   className="p-6 h-40 justify-between"
               >
                 <View className="flex-row justify-between items-start">
@@ -376,7 +376,7 @@ export default function TeacherHomeScreen({ navigation }: TeacherHomeScreenProps
               style={{ elevation: 15 }}
             >
               <LinearGradient
-                  colors={theme === 'dark' ? ['#701a75', '#4a044e'] : ['#F472B6', '#BE185D']}
+                  colors={theme === 'dark' ? ['#831843', '#500724'] : ['#F472B6', '#BE185D']}
                   className="p-6 h-40 justify-between"
               >
                 <View className="flex-row justify-between items-start">
@@ -412,7 +412,7 @@ export default function TeacherHomeScreen({ navigation }: TeacherHomeScreenProps
               style={{ elevation: 20 }}
             >
               <LinearGradient
-                  colors={theme === 'dark' ? ['#312e81', '#1e1b4b'] : ['#6366F1', '#4F46E5']}
+                  colors={theme === 'dark' ? ['#334155', '#0F172A'] : ['#475569', '#1E293B']}
                   start={{ x: 0, y: 0 }}
                   end={{ x: 1, y: 1 }}
                   className="p-7"
@@ -570,7 +570,7 @@ export default function TeacherHomeScreen({ navigation }: TeacherHomeScreenProps
         >
           {selectedNotice?.date && (
             <View className="bg-blue-50/50 dark:bg-blue-500/10 self-center px-4 py-1.5 rounded-full border border-blue-100 dark:border-blue-500/20 mb-4 flex-row items-center">
-              <MaterialCommunityIcons name="calendar-clock" size={12} color="#3B82F6" />
+              <MaterialCommunityIcons name="calendar-clock" size={12} color="#F472B6" />
               <Text className="text-blue-500 text-[10px] font-black uppercase tracking-widest ml-2">{selectedNotice.date}</Text>
             </View>
           )}

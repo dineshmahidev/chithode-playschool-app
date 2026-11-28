@@ -23,7 +23,7 @@ const ScreenHeader = ({ navigation, theme, colors }: { navigation: any, theme: s
   <View className="mb-8">
     <View className="absolute top-0 left-0 right-0 h-[450px] overflow-hidden">
         <LinearGradient
-            colors={[theme === 'dark' ? '#1e1b4b' : '#FDF2F8', theme === 'dark' ? '#1c1c14' : '#FFFFFF']}
+            colors={[theme === 'dark' ? '#831843' : '#FDF2F8', theme === 'dark' ? '#1c1c14' : '#FFFFFF']}
             className="absolute inset-0"
         />
         <Image 
@@ -579,9 +579,9 @@ export default function IncomeExpenseScreen({ navigation }: IncomeExpenseScreenP
              <div style="font-size:10px; font-weight:900; color:#991b1b; text-transform:uppercase; letter-spacing:2px;">Total Expense</div>
              <div style="font-size:24px; font-weight:900; color:#7f1d1d; margin-top:8px;">₹${totalExpense.toLocaleString()}</div>
           </div>
-          <div style="background:#eff6ff; padding:24px; border-radius:16px; border:1px solid #bfdbfe; text-align:center;">
-             <div style="font-size:10px; font-weight:900; color:#1e40af; text-transform:uppercase; letter-spacing:2px;">Net Balance</div>
-             <div style="font-size:24px; font-weight:900; color:#1e3a8a; margin-top:8px;">₹${net.toLocaleString()}</div>
+          <div style="background:#FDF2F8; padding:24px; border-radius:16px; border:1px solid #FBCFE8; text-align:center;">
+             <div style="font-size:10px; font-weight:900; color:#DB2777; text-transform:uppercase; letter-spacing:2px;">Net Balance</div>
+             <div style="font-size:24px; font-weight:900; color:#BE185D; margin-top:8px;">₹${net.toLocaleString()}</div>
           </div>
         </div>
         <table style="width:100%; border-collapse:collapse; margin-top:40px;">

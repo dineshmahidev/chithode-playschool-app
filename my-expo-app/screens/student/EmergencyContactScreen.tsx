@@ -38,6 +38,17 @@ export default function EmergencyContactScreen({ navigation }: EmergencyContactS
       icon: 'account-heart',
       color: 'bg-pink-500',
     },
+    // Optional guardian, shown only when the school office has recorded one
+    ...(user?.guardianPhone || user?.parentName
+      ? [{
+          id: 'guardian',
+          name: user?.parentName || 'Guardian',
+          relation: user?.guardianRelation || 'Guardian',
+          phone: user?.guardianPhone || '',
+          icon: 'account-child',
+          color: 'bg-brand-pink',
+        }]
+      : []),
     {
       id: 'correspondent',
       name: 'Correspondent',

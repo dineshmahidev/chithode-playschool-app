@@ -156,7 +156,7 @@ export default function MyFeesScreen({ navigation }: any) {
             >
               <View className="flex-row items-center">
                 <View className="bg-indigo-500/10 w-12 h-12 rounded-[18px] items-center justify-center mr-4">
-                  <MaterialCommunityIcons name="layers-triple-outline" size={24} color="#6366F1" />
+                  <MaterialCommunityIcons name="layers-triple-outline" size={24} color="#F472B6" />
                 </View>
                 <View>
                   <Text className={`font-black ${colors.text} text-sm tracking-tight`}>{fs.name}</Text>
@@ -216,7 +216,7 @@ export default function MyFeesScreen({ navigation }: any) {
       {/* ── Background Header Illustration ── */}
       <View className="absolute top-0 left-0 right-0 h-[450px] overflow-hidden">
         <LinearGradient
-          colors={[appTheme === 'dark' ? '#4c1d95' : '#FEF2F2', colors.backgroundHex]}
+          colors={[appTheme === 'dark' ? '#831843' : '#FEF2F2', colors.backgroundHex]}
           className="absolute inset-0"
         />
         <Image 

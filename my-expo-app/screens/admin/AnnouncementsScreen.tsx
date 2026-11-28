@@ -5,6 +5,7 @@ import {
   KeyboardAvoidingView, Platform, StatusBar,
 } from 'react-native';
 import PremiumPopup from '../../components/PremiumPopup';
+import DateTimePicker from '@react-native-community/datetimepicker';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 import { useAuth, Announcement } from '../../contexts/AuthContext';
@@ -19,6 +20,15 @@ interface AnnouncementsScreenProps {
   navigation: NavigationProps;
 }
 
+// Calendar helpers for the event date ─────────────────────────────────────────
+const toYmd = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+const safeParseDate = (value: string) => {
+  const parsed = new Date(value);
+  return isNaN(parsed.getTime()) ? new Date() : parsed;
+};
+
 // ─── Isolated form — state lives here, never in parent ───────────────────────
 const AddAnnouncementForm = memo(({
   theme, colors, userName, onClose, onSubmit, isSubmitting,
@@ -31,6 +41,7 @@ const AddAnnouncementForm = memo(({
   const [image,   setImage]   = useState('');
   const [date,    setDate]    = useState(new Date().toISOString().split('T')[0]);
   const [target,  setTarget]  = useState<'all' | 'student' | 'teacher'>('all');
+  const [showDatePicker, setShowDatePicker] = useState(false);
 
   const pickImage = useCallback(async () => {
     try {
@@ -148,7 +159,7 @@ const AddAnnouncementForm = memo(({
           }}>
             Event Date *
           </Text>
-          <View style={{ ...inputStyle, marginBottom: 18, flexDirection: 'row', alignItems: 'center', borderWidth: 1.5, borderRadius: 16, paddingHorizontal: 16, paddingVertical: 14, backgroundColor: theme === 'dark' ? '#1e1e1c' : '#F9FAFB', borderColor: theme === 'dark' ? '#3a3a38' : '#E5E7EB' }}>
+          <View style={{ ...inputStyle, marginBottom: showDatePicker ? 10 : 18, flexDirection: 'row', alignItems: 'center', borderWidth: 1.5, borderRadius: 16, paddingHorizontal: 16, paddingVertical: 14, backgroundColor: theme === 'dark' ? '#1e1e1c' : '#F9FAFB', borderColor: theme === 'dark' ? '#3a3a38' : '#E5E7EB' }}>
             <MaterialCommunityIcons name="calendar-clock" size={20} color="#F472B6" style={{ marginRight: 10 }} />
             <TextInput
               style={{ flex: 1, color: theme === 'dark' ? '#fff' : '#111', fontWeight: '700', fontSize: 15 }}
@@ -157,7 +168,24 @@ const AddAnnouncementForm = memo(({
               value={date}
               onChangeText={setDate}
             />
+            <TouchableOpacity onPress={() => setShowDatePicker(true)} style={{ padding: 4 }}>
+              <MaterialCommunityIcons name="calendar-month-outline" size={20} color="#F472B6" />
+            </TouchableOpacity>
           </View>
+          {showDatePicker && (
+            <View style={{ marginBottom: 18 }}>
+              <DateTimePicker
+                value={safeParseDate(date)}
+                mode="date"
+                display={Platform.OS === 'ios' ? 'spinner' : 'default'}
+                onChange={(event, selected) => {
+                  if (Platform.OS !== 'ios') setShowDatePicker(false);
+                  if (event.type === 'dismissed') return;
+                  if (selected) setDate(toYmd(selected));
+                }}
+              />
+            </View>
+          )}
 
           {/* ── Headline ── */}
           <Text style={{

@@ -86,6 +86,10 @@ export default function ProfileScreen({ navigation, route }: ProfileScreenProps)
   const studentId = route?.params?.studentId;
   const targetUser = studentId ? users.find(u => u.id === studentId) : user;
 
+  // Students may update contact details, but never their own name or username —
+  // those are maintained by the school office (client feedback IX).
+  const canEditIdentity = user?.role === 'admin' || user?.role === 'teacher';
+
   // ── Unified Financial Status Logic ──
   const financialSummary = React.useMemo(() => {
     if (!targetUser || targetUser.role !== 'student') return null;
@@ -134,6 +138,7 @@ export default function ProfileScreen({ navigation, route }: ProfileScreenProps)
   const [motherName, setMotherName] = useState('');
   const [motherPhone, setMotherPhone] = useState('');
   const [guardianName, setGuardianName] = useState('');
+  const [guardianRelation, setGuardianRelation] = useState('');
   const [guardianPhone, setGuardianPhone] = useState('');
   const [bloodGroup, setBloodGroup] = useState('');
   const [address, setAddress] = useState('');
@@ -161,6 +166,7 @@ export default function ProfileScreen({ navigation, route }: ProfileScreenProps)
       setMotherName(targetUser.motherName || '');
       setMotherPhone(targetUser.motherPhone || '');
       setGuardianName(targetUser.parentName || '');
+      setGuardianRelation(targetUser.guardianRelation || '');
       setGuardianPhone(targetUser.guardianPhone || '');
       setBloodGroup(targetUser.bloodGroup || '');
       setAddress(targetUser.address || '');
@@ -188,12 +194,13 @@ export default function ProfileScreen({ navigation, route }: ProfileScreenProps)
     }
 
     const updatedData: Partial<User> = {
-      name,
+      name: canEditIdentity ? name : (targetUser?.name || name),
       fatherName,
       fatherPhone,
       motherName,
       motherPhone,
       parentName: guardianName,
+      guardianRelation,
       guardianPhone,
       bloodGroup,
       address,
@@ -450,6 +457,7 @@ export default function ProfileScreen({ navigation, route }: ProfileScreenProps)
                      {renderDetailItem("Mother's Name", targetUser?.motherName, 'face-woman')}
                      {renderDetailItem("Mother's Contact", targetUser?.motherPhone, 'phone')}
                      {renderDetailItem("Guardian Name", targetUser?.parentName, 'account-group')}
+                     {renderDetailItem("Guardian Relation", targetUser?.guardianRelation, 'account-supervisor')}
                      {renderDetailItem("Guardian Contact", targetUser?.guardianPhone, 'phone-check')}
                    </View>
 
@@ -472,7 +480,21 @@ export default function ProfileScreen({ navigation, route }: ProfileScreenProps)
                        <View className="items-center mb-8">
                          {renderPhotoCard('Account Profile', avatar, setAvatar)}
                        </View>
-                       {renderInputField('Student Name', name, setName, 'account', 'Full Name')}
+                       {canEditIdentity ? (
+                         renderInputField('Student Name', name, setName, 'account', 'Full Name')
+                       ) : (
+                         <View className="mb-6">
+                           <Text className={`text-xs font-black uppercase tracking-widest ${colors.textTertiary} mb-2 ml-1`}>Student Name</Text>
+                           <View className={`flex-row items-center ${theme === 'dark' ? 'bg-[#3e3e34]/60' : 'bg-gray-100'} rounded-2xl px-5 h-14 border ${colors.border}`}>
+                             <MaterialCommunityIcons name="account" size={20} color={colors.textTertiary} />
+                             <Text className={`flex-1 ml-3 font-bold ${colors.text}`} numberOfLines={1}>{name || '—'}</Text>
+                             <MaterialCommunityIcons name="lock" size={18} color={colors.textTertiary} />
+                           </View>
+                           <Text className={`text-[10px] font-bold mt-2 ml-1 ${colors.textTertiary}`}>
+                             Name and username are updated by the school office.
+                           </Text>
+                         </View>
+                       )}
                        
                        <View className="mb-6">
                          <Text className={`text-xs font-black uppercase tracking-widest ${colors.textTertiary} mb-2 ml-1`}>Date of Birth</Text>
@@ -570,6 +592,7 @@ export default function ProfileScreen({ navigation, route }: ProfileScreenProps)
                            </View>
                          </View>
                          {renderInputField('Guardian Name', guardianName, setGuardianName, 'account-group', 'Guardian Name')}
+                         {renderInputField('Guardian Relation', guardianRelation, setGuardianRelation, 'account-supervisor', 'e.g. Uncle, Aunt, Grandparent')}
                          {renderInputField('Guardian Phone', guardianPhone, setGuardianPhone, 'phone', 'Guardian Number')}
                        </View>
                      </View>

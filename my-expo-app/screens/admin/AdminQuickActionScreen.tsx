@@ -67,7 +67,7 @@ export default function AdminQuickActionScreen({ navigation }: AdminQuickActionS
       title: 'Staff Logs', 
       subtitle: 'Attendance stats', 
       icon: 'account-tie', 
-      iconColor: '#4F46E5', 
+      iconColor: '#F472B6', 
       bgColor: 'rgba(79, 70, 229, 0.15)', 
       screen: 'teacherAttendanceReport' 
     },
@@ -139,7 +139,7 @@ export default function AdminQuickActionScreen({ navigation }: AdminQuickActionS
       title: 'Post Now', 
       subtitle: 'Media sharing', 
       icon: 'camera-burst', 
-      iconColor: '#3B82F6', 
+      iconColor: '#F472B6', 
       bgColor: 'rgba(59, 130, 246, 0.15)', 
       screen: 'postActivity' 
     },
@@ -157,7 +157,7 @@ export default function AdminQuickActionScreen({ navigation }: AdminQuickActionS
       title: 'Timetable', 
       subtitle: 'Daily plans', 
       icon: 'calendar-clock', 
-      iconColor: '#6366F1', 
+      iconColor: '#F472B6', 
       bgColor: 'rgba(99, 102, 241, 0.15)', 
       screen: 'timetable' 
     }
@@ -192,7 +192,7 @@ export default function AdminQuickActionScreen({ navigation }: AdminQuickActionS
         {/* ── Background Gradient & 3D Illustration ── */}
         <View className="absolute top-0 left-0 right-0 h-[500px] overflow-hidden">
             <LinearGradient
-                colors={[theme === 'dark' ? '#1e3a8a' : '#FDF2F8', theme === 'dark' ? '#1c1c14' : '#FFFFFF']}
+                colors={[theme === 'dark' ? '#831843' : '#FDF2F8', theme === 'dark' ? '#1c1c14' : '#FFFFFF']}
                 className="absolute inset-0"
             />
             <Image 

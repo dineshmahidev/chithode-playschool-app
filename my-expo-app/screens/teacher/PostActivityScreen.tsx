@@ -124,7 +124,7 @@ export default function PostActivityScreen({ navigation }: PostActivityScreenPro
           {/* ── Background Gradient & 3D Illustration ── */}
           <View className="absolute top-0 left-0 right-0 h-[400px] overflow-hidden">
             <LinearGradient
-                colors={[theme === 'dark' ? '#1e1b4b' : '#FDF2F8', theme === 'dark' ? '#1c1c14' : '#FFFFFF']}
+                colors={[theme === 'dark' ? '#831843' : '#FDF2F8', theme === 'dark' ? '#1c1c14' : '#FFFFFF']}
                 className="absolute inset-0"
             />
             <Image 
@@ -280,10 +280,10 @@ export default function PostActivityScreen({ navigation }: PostActivityScreenPro
                         <TouchableOpacity 
                             onPress={() => pickMedia('video')}
                             activeOpacity={0.9}
-                            className={`w-[48%] rounded-2xl py-4 items-center justify-center border-2 border-dashed ${mediaType === 'video' && mediaUrl ? 'border-[#3B82F6] bg-[#3B82F6]/5' : 'border-gray-200 bg-gray-50'}`}
+                            className={`w-[48%] rounded-2xl py-4 items-center justify-center border-2 border-dashed ${mediaType === 'video' && mediaUrl ? 'border-[#F472B6] bg-[#F472B6]/5' : 'border-gray-200 bg-gray-50'}`}
                         >
-                            <MaterialCommunityIcons name="video-plus" size={24} color={mediaType === 'video' && mediaUrl ? '#3B82F6' : '#9CA3AF'} />
-                            <Text className={`text-[10px] font-black mt-1 ${mediaType === 'video' && mediaUrl ? 'text-[#3B82F6]' : 'text-[#9CA3AF]'}`}>VIDEO</Text>
+                            <MaterialCommunityIcons name="video-plus" size={24} color={mediaType === 'video' && mediaUrl ? '#F472B6' : '#9CA3AF'} />
+                            <Text className={`text-[10px] font-black mt-1 ${mediaType === 'video' && mediaUrl ? 'text-[#F472B6]' : 'text-[#9CA3AF]'}`}>VIDEO</Text>
                         </TouchableOpacity>
                     </View>
     

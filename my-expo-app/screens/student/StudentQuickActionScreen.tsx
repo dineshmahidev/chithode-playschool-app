@@ -177,7 +177,7 @@ export default function StudentQuickActionScreen({ navigation }: StudentQuickAct
       title: 'Timetable',
       subtitle: 'Daily school schedule',
       icon: 'calendar-clock',
-      iconColor: '#6366F1',
+      iconColor: '#F472B6',
       bgColor: 'rgba(99, 102, 241, 0.15)',
       screen: 'timetable'
     },
@@ -384,7 +384,7 @@ export default function StudentQuickActionScreen({ navigation }: StudentQuickAct
           style={{ elevation: 20 }}
         >
           <LinearGradient
-            colors={theme === 'dark' ? ['#1e3a8a', '#1e1b4b'] : ['#3B82F6', '#2563EB']}
+            colors={theme === 'dark' ? ['#831843', '#500724'] : ['#F472B6', '#DB2777']}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
             className="p-6"

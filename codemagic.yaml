@@ -1,6 +1,6 @@
 workflows:
   react-native-expo-android-debug:
-    name: React Native Expo Android (Test APK, debug signed)
+    name: React Native Expo Android (Development Client, debug)
     max_build_duration: 90
     instance_type: mac_mini_m1
     environment:
@@ -9,8 +9,8 @@ workflows:
       node: 20
       java: 17
       vars:
-        # Point the bundled app at the local Laravel backend (same Wi-Fi as the phone).
-        # Remove this line to fall back to https://app.chithodehappykids.com/api
+        # Only used by bundled (release) builds. A dev client loads its JS from
+        # Metro on your laptop, so it reads EXPO_PUBLIC_* from my-expo-app/.env.local.
         EXPO_PUBLIC_USE_LOCAL_BACKEND: "true"
     working_directory: my-expo-app
     scripts:
@@ -27,42 +27,44 @@ workflows:
             echo "ERROR: google-services.json is empty or was not created. Check your Codemagic Environment Variables!"
             exit 1
           fi
+      - name: Enable Expo dev client
+        script: |
+          # The plugin is injected here (not committed to app.json) so the
+          # production AAB from the release workflow stays free of the dev launcher.
+          node -e "
+            const fs = require('fs');
+            const j = JSON.parse(fs.readFileSync('app.json', 'utf8'));
+            const plugins = (j.expo.plugins = j.expo.plugins || []);
+            const has = plugins.some((p) => (Array.isArray(p) ? p[0] : p) === 'expo-dev-client');
+            if (!has) plugins.push('expo-dev-client');
+            fs.writeFileSync('app.json', JSON.stringify(j, null, 2));
+            console.log('expo plugins:', JSON.stringify(plugins));
+          "
       - name: Expo Prebuild
         script: npx expo prebuild --platform android --clean
-      - name: Build Test APKs
+      - name: Build Debug APK (dev client)
         script: |
           export NODE_OPTIONS="--max-old-space-size=8192"
           cd android
           chmod +x gradlew
           echo "org.gradle.jvmargs=-Xmx4096m" >> gradle.properties
 
-          # Debug-signed keystore used for the installable test APK
-          mkdir -p $HOME/.android
-          keytool -genkeypair -v -keystore $HOME/.android/debug.keystore \
-            -storepass android -keypass android -alias androiddebugkey \
-            -keyalg RSA -keysize 2048 -validity 10000 \
-            -dname "CN=Android Debug,O=Android,C=US" > /dev/null 2>&1 || true
-
-          # assembleDebug: true debug build, loads JS from Metro (adb reverse needed)
-          # assembleRelease: JS bundled inside the APK, signed with the debug key -> installs anywhere
-          ./gradlew assembleDebug assembleRelease \
-            -Pandroid.injected.signing.store.file=$HOME/.android/debug.keystore \
-            -Pandroid.injected.signing.store.password=android \
-            -Pandroid.injected.signing.key.alias=androiddebugkey \
-            -Pandroid.injected.signing.key.password=android \
-            --no-daemon --stacktrace
+          # assembleDebug only: the debug variant is treated as debuggable, so the
+          # RN plugin skips JS bundling and the app loads its JS from Metro.
+          # That is exactly what a development client needs - native modules work,
+          # and code changes reload instantly. Auto-signed with the debug keystore.
+          ./gradlew assembleDebug --no-daemon --stacktrace
       - name: Verify APK output
         script: |
           echo "APK files actually produced:"
           find . -name "*.apk" -type f 2>/dev/null | sed 's/^/  /'
           if [ -z "$(find . -name '*.apk' -type f 2>/dev/null)" ]; then
-            echo "ERROR: the Gradle build ran but no .apk was produced. Check the Build Test APKs log above."
+            echo "ERROR: the Gradle build ran but no .apk was produced. Check the Build Debug APK log above."
             exit 1
           fi
     artifacts:
       # Paths are resolved from the working directory (my-expo-app).
       - android/app/build/outputs/apk/debug/*.apk
-      - android/app/build/outputs/apk/release/*.apk
       # Safety net in case paths are resolved from the clone root instead.
       - "**/build/outputs/apk/**/*.apk"
     publishing:

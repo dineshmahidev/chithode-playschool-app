@@ -1,10 +1,6 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
-import { 
-  View, Text, TouchableOpacity, ScrollView, Image, Modal, 
-  Dimensions, FlatList, Animated, StyleSheet, StatusBar, 
-  Alert, Pressable, ActivityIndicator, TextInput, 
-  KeyboardAvoidingView, Platform, RefreshControl 
-} from 'react-native';
+import { View, TouchableOpacity, ScrollView, Image, Modal, Dimensions, FlatList, Animated, StyleSheet, StatusBar, Alert, Pressable, ActivityIndicator, KeyboardAvoidingView, Platform, RefreshControl } from 'react-native';
+import { Text, TextInput } from '../../components/ui/AppText';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '../../contexts/AuthContext';
@@ -14,9 +10,13 @@ import * as FileSystem from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import PremiumPopup from '../../components/PremiumPopup';
+import AppStatusBar from '../../components/ui/AppStatusBar';
+import AuroraBackground from '../../components/ui/AuroraBackground';
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 const COLUMN_WIDTH = SCREEN_WIDTH / 3;
+
+const NAVY = '#1E3A8A';
 
 interface Student {
   id: string;
@@ -270,7 +270,7 @@ const ReelItem = React.memo(({
             />
             {isVideoLoading && (
               <View className="absolute inset-0 items-center justify-center bg-black/20">
-                <ActivityIndicator color="#F472B6" size="large" />
+                <ActivityIndicator color="#1E3A8A" size="large" />
               </View>
             )}
             {videoError && (
@@ -350,11 +350,11 @@ const ReelItem = React.memo(({
       {!isPaused && (
         <View style={styles.bottomOverlay}>
           <View className="flex-row items-center mb-6">
-            <View className="bg-white w-14 h-14 rounded-full p-0.5 mr-4 border-2 border-brand-pink overflow-hidden items-center justify-center">
+            <View className="bg-white w-14 h-14 rounded-full p-0.5 mr-4 border-2 border-brand-gold overflow-hidden items-center justify-center">
               {item.studentAvatar ? (
                 <Image source={{ uri: item.studentAvatar }} className="w-full h-full rounded-full" />
               ) : (
-                <MaterialCommunityIcons name="account" size={32} color="#F472B6" />
+                <MaterialCommunityIcons name="account" size={32} color="#1E3A8A" />
               )}
             </View>
             <View className="flex-1">
@@ -363,13 +363,13 @@ const ReelItem = React.memo(({
             </View>
             <TouchableOpacity 
               onPress={() => onOpenGroup(item.groupParticipants)}
-              className="bg-brand-pink/50 w-12 h-12 rounded-2xl items-center justify-center border border-white/20"
+              className="bg-brand-gold/50 w-12 h-12 rounded-2xl items-center justify-center border border-white/20"
             >
               <View className="relative">
                 <MaterialCommunityIcons name="account-group" size={26} color="white" />
                 {item.groupParticipants.length > 0 && (
                   <View className="absolute -top-2 -right-2 bg-white rounded-full w-5 h-5 items-center justify-center">
-                    <Text className="text-brand-pink text-[10px] font-black">{item.groupParticipants.length}</Text>
+                    <Text className="text-brand-gold text-[10px] font-black">{item.groupParticipants.length}</Text>
                   </View>
                 )}
               </View>
@@ -379,8 +379,8 @@ const ReelItem = React.memo(({
           <View className="bg-black/70 p-6 rounded-[32px] border border-white/10 backdrop-blur-3xl shadow-2xl">
             <Text className="text-white font-black text-lg mb-2 leading-6">{item.title}</Text>
             <View className="flex-row items-center">
-              <MaterialCommunityIcons name="clock-outline" size={14} color="#F472B6" />
-              <Text className="text-brand-pink/90 text-[10px] ml-1.5 font-black uppercase tracking-widest">{item.timestamp}</Text>
+              <MaterialCommunityIcons name="clock-outline" size={14} color="#1E3A8A" />
+              <Text className="text-brand-gold/90 text-[10px] ml-1.5 font-black uppercase tracking-widest">{item.timestamp}</Text>
             </View>
           </View>
         </View>
@@ -418,55 +418,56 @@ const CommentModal = ({
     <Modal visible={visible} transparent={true} animationType="slide" onRequestClose={onClose}>
       <View className="flex-1 bg-black/40 justify-end">
         <Pressable className="flex-1" onPress={onClose} />
-        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} className={`${colors.surface} rounded-t-[40px] p-8 border-t border-white/10 shadow-2xl maxHeight-[80%]`}>
-          <View className="w-12 h-1 bg-gray-300 rounded-full self-center mb-6 opacity-30" />
-          <View className="flex-row items-center justify-between mb-8">
-            <Text className={`text-3xl font-black ${colors.text}`}>Comments 💭</Text>
-            <TouchableOpacity onPress={onClose} className="bg-gray-100 dark:bg-gray-800 p-2 rounded-full">
-               <MaterialCommunityIcons name="close" size={20} color={colors.textTertiary} />
+        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} className={`${colors.surface} rounded-t-[24px] p-6 border-t border-white/10 shadow-2xl maxHeight-[80%]`}>
+          <View className="w-12 h-1 bg-gray-300 rounded-full self-center mb-5 opacity-30" />
+          <View className="flex-row items-center justify-between mb-5">
+            <Text className={`text-[16px] font-black ${colors.text}`}>Comments</Text>
+            <TouchableOpacity onPress={onClose} className="w-11 h-11 rounded-[15px] items-center justify-center" style={{ backgroundColor: '#EEF2FF' }}>
+               <MaterialCommunityIcons name="close" size={20} color={NAVY} />
             </TouchableOpacity>
           </View>
 
-          <ScrollView className="mb-6 space-y-6" showsVerticalScrollIndicator={false}>
+          <ScrollView className="mb-4" showsVerticalScrollIndicator={false}>
             {comments.map(c => (
-              <View key={c.id} className="flex-row items-start mb-6">
-                <View className="bg-brand-pink/20 w-10 h-10 rounded-full items-center justify-center mr-4 overflow-hidden">
+              <View key={c.id} className="flex-row items-start mb-4">
+                <View className="w-10 h-10 rounded-full items-center justify-center mr-3 overflow-hidden" style={{ backgroundColor: '#EEF2FF' }}>
                   {c.avatar ? (
                     <Image source={{ uri: c.avatar }} className="w-full h-full" />
                   ) : (
-                    <Text className="text-brand-pink font-black">{c.user[0]}</Text>
+                    <Text className="font-black" style={{ color: NAVY }}>{c.user[0]}</Text>
                   )}
                 </View>
-                <View className="flex-1 bg-black/5 dark:bg-white/5 p-4 rounded-2xl">
+                <View className="flex-1 bg-black/5 dark:bg-white/5 p-3 rounded-[16px]">
                   <View className="flex-row items-center justify-between mb-1">
-                    <Text className={`font-black text-sm ${colors.text}`}>{c.user}</Text>
-                    <Text className="text-[10px] text-gray-400">{c.time}</Text>
+                    <Text className={`font-black text-[13px] ${colors.text}`}>{c.user}</Text>
+                    <Text className="text-[9px] font-bold uppercase tracking-widest text-[#9CA3AF]">{c.time}</Text>
                   </View>
-                  <Text className={`${colors.textSecondary} text-sm leading-5`}>{c.text}</Text>
+                  <Text className={`${colors.textSecondary} text-[12px] leading-5`}>{c.text}</Text>
                 </View>
               </View>
             ))}
             {comments.length === 0 && (
-              <View className="py-10 items-center">
-                <MaterialCommunityIcons name="comment-off-outline" size={48} color={colors.textTertiary} />
-                <Text className={`text-sm font-bold ${colors.textTertiary} mt-2`}>No comments yet. Be the first!</Text>
+              <View className="py-8 items-center">
+                <MaterialCommunityIcons name="comment-off-outline" size={40} color={colors.textTertiary} />
+                <Text className={`text-[12px] font-bold ${colors.textTertiary} mt-2`}>No comments yet. Be the first!</Text>
               </View>
             )}
           </ScrollView>
 
-          <View className="flex-row items-center bg-black/5 dark:bg-white/5 p-2 rounded-2xl border border-white/5 mb-4">
+          <View className="flex-row items-center bg-black/5 dark:bg-white/5 p-1.5 rounded-[16px] border border-white/5 mb-4">
             <TextInput 
               placeholder="Add a comment..." 
               placeholderTextColor={colors.textTertiary}
-              className={`flex-1 px-4 py-3 font-bold ${colors.text}`}
+              className={`flex-1 px-3 py-2.5 font-bold text-[13px] ${colors.text}`}
               value={commentText}
               onChangeText={setCommentText}
             />
             <TouchableOpacity 
-              className="bg-brand-pink w-12 h-12 rounded-xl items-center justify-center shadow-lg shadow-pink-500/30"
+              className="w-11 h-11 rounded-[15px] items-center justify-center"
+              style={{ backgroundColor: NAVY }}
               onPress={handleSend}
             >
-              <MaterialCommunityIcons name="send" size={20} color="white" />
+              <MaterialCommunityIcons name="send" size={18} color="white" />
             </TouchableOpacity>
           </View>
         </KeyboardAvoidingView>
@@ -619,8 +620,8 @@ export default function ActivityFeedScreen({ navigation, route }: ActivityFeedSc
 
   const handleDelete = useCallback((activityId: string) => {
     Alert.alert(
-      'Delete Activity',
-      'Are you sure you want to delete this activity? 🗑️',
+        'Delete Activity',
+        'Are you sure you want to delete this activity?',
       [
         { text: 'Cancel', style: 'cancel' },
         { 
@@ -667,80 +668,95 @@ export default function ActivityFeedScreen({ navigation, route }: ActivityFeedSc
 
   return (
     <View className={`flex-1 ${colors.background}`}>
-      <StatusBar barStyle="light-content" backgroundColor="#F472B6" />
+      <AuroraBackground />
       {/* Header */}
       <View style={{ paddingTop: Math.max(insets.top, 20) }} className="px-6 pb-4">
+        <TouchableOpacity 
+          onPress={() => navigation.goBack()} 
+          className={`mb-4 ${colors.surface} w-14 h-14 rounded-[18px] items-center justify-center border ${colors.border}`}
+        >
+          <MaterialCommunityIcons name="arrow-left" size={24} color={theme === 'dark' ? '#FFF' : NAVY} />
+        </TouchableOpacity>
         <View className="flex-row items-center justify-between">
-          <View className="flex-1">
-            <TouchableOpacity 
-              onPress={() => navigation.goBack()} 
-              className={`mb-4 ${colors.surface} w-12 h-12 rounded-2xl items-center justify-center border ${colors.border} shadow-sm`}
+          <View className="flex-1 mr-4">
+            <Text className="text-[11px] font-bold uppercase tracking-[2px]" style={{ color: '#9CA3AF' }}>
+              Highlights
+            </Text>
+            <Text className={`text-[26px] font-black tracking-tight mt-1 ${colors.text}`} numberOfLines={1}>
+              Kids Activity
+            </Text>
+            <View
+              className="self-start flex-row items-center px-3 py-1.5 rounded-full mt-3"
+              style={{ backgroundColor: '#EEF2FF' }}
             >
-              <MaterialCommunityIcons name="arrow-left" size={28} color={theme === 'dark' ? '#FFF' : '#000'} />
-            </TouchableOpacity>
-            <View className="flex-row items-center justify-between">
-              <View>
-                <Text className={`text-5xl font-black ${colors.text} tracking-tighter`}>Kids Activity</Text>
-                <Text className="text-2xl font-bold text-brand-pink tracking-tight">Highlights 📸</Text>
-              </View>
-              {user?.role === 'student' && (
-                <TouchableOpacity 
-                  onPress={() => setIsMyKidOnly(!isMyKidOnly)}
-                  activeOpacity={0.8}
-                  className={`flex-row items-center px-4 py-2 rounded-2xl border ${isMyKidOnly ? 'bg-brand-pink border-brand-pink' : colors.surface + ' ' + colors.border} shadow-sm`}
-                >
-                  <MaterialCommunityIcons 
-                    name={isMyKidOnly ? "checkbox-marked-circle" : "checkbox-blank-circle-outline"} 
-                    size={20} 
-                    color={isMyKidOnly ? "white" : colors.textTertiary} 
-                  />
-                  <Text className={`ml-2 font-black text-xs ${isMyKidOnly ? 'text-white' : colors.textSecondary}`}>MY KID</Text>
-                </TouchableOpacity>
-              )}
+              <MaterialCommunityIcons name="star-face" size={12} color={NAVY} />
+              <Text className="text-[10px] font-bold uppercase tracking-widest ml-1.5" style={{ color: NAVY }}>
+                School Moments
+              </Text>
             </View>
           </View>
-          {user?.role !== 'student' && (
-            <View className="bg-brand-yellow w-16 h-16 rounded-3xl items-center justify-center shadow-2xl border-4 border-white rotate-6 ml-4">
-              <MaterialCommunityIcons name="lightning-bolt" size={32} color="#92400E" />
+          {user?.role !== 'student' ? (
+            <View className={`w-16 h-16 rounded-[22px] items-center justify-center overflow-hidden border ${colors.border}`} style={{ backgroundColor: '#FFFFFF' }}>
+              <Image
+                source={require('../../assets/icons/family.png')}
+                style={{ width: 34, height: 34 }}
+                resizeMode="contain"
+              />
             </View>
+          ) : (
+            <TouchableOpacity 
+              onPress={() => setIsMyKidOnly(!isMyKidOnly)}
+              activeOpacity={0.8}
+              className="flex-row items-center px-3 py-1.5 rounded-full"
+              style={{ backgroundColor: isMyKidOnly ? NAVY : '#EEF2FF' }}
+            >
+              <MaterialCommunityIcons 
+                name={isMyKidOnly ? "checkbox-marked-circle" : "checkbox-blank-circle-outline"} 
+                size={14} 
+                color={isMyKidOnly ? "white" : NAVY} 
+              />
+              <Text className={`ml-1.5 font-black text-[10px] uppercase tracking-widest ${isMyKidOnly ? 'text-white' : ''}`} style={isMyKidOnly ? {} : { color: NAVY }}>My Kid</Text>
+            </TouchableOpacity>
           )}
         </View>
       </View>
 
       {/* Tab Selector Dropdown */}
-      <View className="px-8 mb-6 mt-2 relative z-50">
+      <View className="px-6 mb-4 mt-2 relative z-50">
         <TouchableOpacity 
           onPress={() => setIsTabDropdownOpen(!isTabDropdownOpen)}
           activeOpacity={0.9}
-          className={`flex-row items-center justify-between px-6 py-4 rounded-3xl ${colors.surface} border ${colors.border} shadow-sm`}
+          className={`flex-row items-center justify-between px-4 py-3.5 rounded-[18px] ${colors.surface} border ${colors.border}`}
+          style={{ elevation: 2 }}
         >
           <View className="flex-row items-center">
-            <View className={`w-8 h-8 rounded-xl items-center justify-center mr-3 ${activeTab === 'posts' ? 'bg-brand-pink' : 'bg-amber-400'}`}>
-              <MaterialCommunityIcons name={activeTab === 'posts' ? "grid" : "bookmark"} size={16} color="white" />
+            <View className="w-11 h-11 rounded-[15px] items-center justify-center mr-3" style={{ backgroundColor: NAVY }}>
+              <MaterialCommunityIcons name={activeTab === 'posts' ? "grid" : "bookmark"} size={18} color="white" />
             </View>
-            <Text className={`font-black text-sm uppercase tracking-widest ${colors.text}`}>
+            <Text className={`font-black text-[11px] uppercase tracking-widest ${colors.text}`}>
               {activeTab === 'posts' ? 'School Posts' : 'My Saved'}
             </Text>
           </View>
           <MaterialCommunityIcons 
             name={isTabDropdownOpen ? "chevron-up" : "chevron-down"} 
-            size={24} 
+            size={20} 
             color={colors.textTertiary} 
           />
         </TouchableOpacity>
 
         {isTabDropdownOpen && (
-          <View className={`absolute top-[72px] left-8 right-8 ${colors.surface} rounded-[32px] border ${colors.border} shadow-2xl overflow-hidden z-50`}>
+          <View className={`absolute top-[72px] left-6 right-6 ${colors.surface} rounded-[20px] border ${colors.border} shadow-2xl overflow-hidden z-50`}>
             <TouchableOpacity 
               onPress={() => {
                 setActiveTab('posts');
                 setIsTabDropdownOpen(false);
               }}
-              className={`flex-row items-center px-6 py-5 border-b ${theme === 'dark' ? 'border-white/5' : 'border-black/5'} ${activeTab === 'posts' ? 'bg-brand-pink/5' : ''}`}
+              className={`flex-row items-center px-4 py-4 border-b ${theme === 'dark' ? 'border-white/5' : 'border-black/5'}`}
+              style={{ backgroundColor: activeTab === 'posts' ? '#EEF2FF' : 'transparent' }}
             >
-              <MaterialCommunityIcons name="grid" size={20} color={activeTab === 'posts' ? '#F472B6' : colors.textTertiary} />
-              <Text className={`ml-4 font-black ${activeTab === 'posts' ? 'text-brand-pink' : colors.textSecondary}`}>School Highlights</Text>
-              {activeTab === 'posts' && <MaterialCommunityIcons name="check" size={20} color="#F472B6" style={{marginLeft: 'auto'}} />}
+              <MaterialCommunityIcons name="grid" size={18} color={activeTab === 'posts' ? NAVY : colors.textTertiary} />
+              <Text className={`ml-3 font-black text-[13px] ${activeTab === 'posts' ? '' : colors.textSecondary}`} style={activeTab === 'posts' ? { color: NAVY } : {}}>School Highlights</Text>
+              {activeTab === 'posts' && <MaterialCommunityIcons name="check" size={18} color={NAVY} style={{marginLeft: 'auto'}} />}
             </TouchableOpacity>
 
             <TouchableOpacity 
@@ -748,11 +764,12 @@ export default function ActivityFeedScreen({ navigation, route }: ActivityFeedSc
                 setActiveTab('saved');
                 setIsTabDropdownOpen(false);
               }}
-              className={`flex-row items-center px-6 py-5 ${activeTab === 'saved' ? 'bg-amber-400/5' : ''}`}
+              className="flex-row items-center px-4 py-4"
+              style={{ backgroundColor: activeTab === 'saved' ? '#EEF2FF' : 'transparent' }}
             >
-              <MaterialCommunityIcons name="bookmark" size={20} color={activeTab === 'saved' ? '#FBBF24' : colors.textTertiary} />
-              <Text className={`ml-4 font-black ${activeTab === 'saved' ? 'text-amber-500' : colors.textSecondary}`}>Saved Moments</Text>
-              {activeTab === 'saved' && <MaterialCommunityIcons name="check" size={20} color="#FBBF24" style={{marginLeft: 'auto'}} />}
+              <MaterialCommunityIcons name="bookmark" size={18} color={activeTab === 'saved' ? NAVY : colors.textTertiary} />
+              <Text className={`ml-3 font-black text-[13px] ${activeTab === 'saved' ? '' : colors.textSecondary}`} style={activeTab === 'saved' ? { color: NAVY } : {}}>Saved Moments</Text>
+              {activeTab === 'saved' && <MaterialCommunityIcons name="check" size={18} color={NAVY} style={{marginLeft: 'auto'}} />}
             </TouchableOpacity>
           </View>
         )}
@@ -766,8 +783,8 @@ export default function ActivityFeedScreen({ navigation, route }: ActivityFeedSc
           <RefreshControl
             refreshing={isRefreshing}
             onRefresh={onRefresh}
-            colors={['#F472B6']} // Brand Pink
-            tintColor={theme === 'dark' ? '#FFF' : '#F472B6'}
+            colors={['#1E3A8A']} // Brand Gold
+            tintColor={theme === 'dark' ? '#FFF' : '#1E3A8A'}
           />
         }
       >
@@ -804,9 +821,11 @@ export default function ActivityFeedScreen({ navigation, route }: ActivityFeedSc
           ))}
         </View>
         {gridActivities.length === 0 && (
-          <View className="py-20 items-center">
-            <MaterialCommunityIcons name={activeTab === 'saved' ? "bookmark-outline" : "image-off-outline"} size={64} color={colors.textTertiary} />
-            <Text className={`text-lg font-bold ${colors.textTertiary} mt-4`}>
+          <View className="py-16 items-center">
+            <View className="w-16 h-16 rounded-[22px] bg-[#EEF2FF] items-center justify-center mb-3">
+              <MaterialCommunityIcons name={activeTab === 'saved' ? "bookmark-outline" : "image-off-outline"} size={30} color={NAVY} />
+            </View>
+            <Text className={`text-[13px] font-bold ${colors.textTertiary}`}>
               {activeTab === 'saved' ? "No saved highlights yet" : "No magical moments yet"}
             </Text>
           </View>
@@ -828,7 +847,7 @@ export default function ActivityFeedScreen({ navigation, route }: ActivityFeedSc
               if (h > 0) setReelHeight(h);
             }}
           >
-            <StatusBar barStyle="light-content" backgroundColor="#F472B6" translucent={false} />
+            <AppStatusBar />
             {reelHeight > 0 && (
               <FlatList
                 data={gridActivities}
@@ -871,34 +890,34 @@ export default function ActivityFeedScreen({ navigation, route }: ActivityFeedSc
         <View>
           {currentParticipants.length > 0 ? (
             currentParticipants.map((p) => (
-              <View key={p.id} className={`${theme === 'dark' ? 'bg-[#1a1a18]' : 'bg-gray-50'} rounded-[36px] p-5 mb-5 flex-row items-center border ${theme === 'dark' ? 'border-gray-800' : 'border-brand-pink/10'} shadow-sm`}>
+              <View key={p.id} className={`${theme === 'dark' ? 'bg-[#1E293B]' : 'bg-[#F8FAFC]'} rounded-[20px] p-4 mb-4 flex-row items-center border ${theme === 'dark' ? 'border-gray-800' : 'border-[#E5E7EB]'}`}>
                 <View className="relative">
                   {p.avatar ? (
-                    <Image source={{ uri: p.avatar }} className="w-16 h-16 rounded-[24px] border-4 border-white shadow-xl" />
+                    <Image source={{ uri: p.avatar }} className="w-14 h-14 rounded-[18px] border-4 border-white shadow-xl" />
                   ) : (
-                    <View className={`w-16 h-16 rounded-[24px] ${theme === 'dark' ? 'bg-gray-800' : 'bg-brand-pink/10'} items-center justify-center border-4 border-white shadow-xl`}>
-                      <MaterialCommunityIcons name="account-child" size={36} color="#F472B6" />
+                    <View className={`w-14 h-14 rounded-[18px] ${theme === 'dark' ? 'bg-gray-800' : 'bg-[#EEF2FF]'} items-center justify-center border-4 border-white shadow-xl`}>
+                      <MaterialCommunityIcons name="account-child" size={28} color={NAVY} />
                     </View>
                   )}
                   <View className="absolute -bottom-1 -right-1 bg-green-500 w-5 h-5 rounded-full border-2 border-white items-center justify-center">
                     <MaterialCommunityIcons name="check" size={12} color="white" />
                   </View>
                 </View>
-                <View className="ml-5 flex-1">
-                  <Text className={`font-black ${colors.text} text-xl tracking-tight`}>{p.name}</Text>
-                  <View className="bg-brand-pink/10 self-start px-3 py-0.5 rounded-lg mt-1 border border-brand-pink/20">
-                    <Text className="text-brand-pink font-black text-[9px] uppercase tracking-widest">ID: {p.studentId || "N/A"}</Text>
+                <View className="ml-4 flex-1">
+                  <Text className={`font-black ${colors.text} text-[14px] tracking-tight`} numberOfLines={1}>{p.name}</Text>
+                  <View className="self-start px-2.5 py-1 rounded-lg mt-1" style={{ backgroundColor: '#EEF2FF' }}>
+                    <Text className="font-black text-[9px] uppercase tracking-widest" style={{ color: NAVY }}>ID: {p.studentId || "N/A"}</Text>
                   </View>
                 </View>
-                <View className="bg-brand-pink/5 w-10 h-10 rounded-xl items-center justify-center">
-                  <MaterialCommunityIcons name="star-face" size={24} color="#F472B6" />
+                <View className="w-11 h-11 rounded-[15px] items-center justify-center" style={{ backgroundColor: '#EEF2FF' }}>
+                  <MaterialCommunityIcons name="star-face" size={20} color={NAVY} />
                 </View>
               </View>
             ))
           ) : (
-            <View className="py-10 items-center">
-              <MaterialCommunityIcons name="account-off-outline" size={60} color={colors.textTertiary} />
-              <Text className={`text-lg font-bold ${colors.textTertiary} mt-4`}>No specific students tagged</Text>
+            <View className="py-8 items-center">
+              <MaterialCommunityIcons name="account-off-outline" size={48} color={colors.textTertiary} />
+              <Text className={`text-[13px] font-bold ${colors.textTertiary} mt-4`}>No specific students tagged</Text>
             </View>
           )}
         </View>

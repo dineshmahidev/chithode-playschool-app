@@ -126,8 +126,8 @@ interface AuthContextType {
   testLogin: (role: UserRole) => void;
   logout: () => void;
   addUser: (newUser: any) => Promise<void>;
-  updateUser: (userId: string, updatedData: Partial<User>) => void;
-  updateProfile: (updatedData: Partial<User>) => void;
+  updateUser: (userId: string, updatedData: Partial<User> & { password?: string }) => Promise<boolean>;
+  updateProfile: (updatedData: Partial<User> & { password?: string }) => Promise<boolean>;
   deleteUser: (userId: string) => void;
   toggleUserStatus: (userId: string) => void;
   addAnnouncement: (announcement: Announcement) => Promise<void>;
@@ -463,7 +463,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     }
   }, [fetchData]);
 
-  const updateProfile = useCallback(async (updatedData: Partial<User>) => {
+  const updateProfile = useCallback(async (updatedData: Partial<User> & { password?: string }) => {
     if (!user) return false;
     try {
       const backendData = mapToBackend(updatedData);
@@ -707,14 +707,15 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   }, [fetchData]);
 
   const updateNotificationSettings = useCallback(async (settings: any) => {
+    if (!user) return false;
     try {
       const response = await api.post('/update-notification-settings', { settings });
-      const updatedUser = { 
-        ...user!, 
+      const updatedUser = {
+        ...user,
         notification_settings: {
-          ...user?.notification_settings,
-          ...response.data.settings
-        }
+          ...user.notification_settings,
+          ...response.data.settings,
+        },
       };
       setUser(updatedUser);
       await AsyncStorage.setItem('user_data', JSON.stringify(updatedUser));

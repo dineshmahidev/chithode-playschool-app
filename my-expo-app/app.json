@@ -7,7 +7,7 @@
     "icon": "./assets/images/chk_logo_4.png",
     "userInterfaceStyle": "light",
     "androidStatusBar": {
-      "barStyle": "light-content",
+      "barStyle": "dark-content",
       "backgroundColor": "#FFFFFF",
       "translucent": true
     },

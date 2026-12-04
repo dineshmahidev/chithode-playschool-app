@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, Alert, ActivityIndicator } from 'react-native';
+import { View, ScrollView, TouchableOpacity, Alert, ActivityIndicator, Image } from 'react-native';
+import { Text } from '../../components/ui/AppText';
+import AuroraBackground from '../../components/ui/AuroraBackground';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useTheme } from '../../contexts/ThemeContext';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -8,6 +10,8 @@ import * as Sharing from 'expo-sharing';
 import * as DocumentPicker from 'expo-document-picker';
 import api from '../../services/api';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+
+const NAVY = '#1E3A8A';
 
 // Get API base URL from the axios instance
 const BASE_URL = 'https://app.chithodehappykids.com/api';
@@ -52,7 +56,7 @@ export default function BackupScreen({ navigation }: BackupScreenProps) {
 
       if (downloadRes.status === 200) {
         await Sharing.shareAsync(downloadRes.uri);
-        Alert.alert('Success', 'Backup file generated and ready to save! 📂');
+        Alert.alert('Success', 'Backup file generated and ready to save!');
       } else {
         throw new Error('Failed to download backup');
       }
@@ -75,7 +79,7 @@ export default function BackupScreen({ navigation }: BackupScreenProps) {
 
       Alert.alert(
         'Restore Data',
-        'Warning: This will overwrite ALL current school data with the backup file. Are you sure? ⚠️',
+        'Warning: This will overwrite ALL current school data with the backup file. Are you sure?',
         [
           { text: 'Cancel', style: 'cancel' },
           {
@@ -107,7 +111,7 @@ export default function BackupScreen({ navigation }: BackupScreenProps) {
       });
 
       if (response.data) {
-        Alert.alert('Success', 'System restored successfully! The app will now reload. 🔄', [
+        Alert.alert('Success', 'System restored successfully! The app will now reload.', [
           { text: 'OK', onPress: () => navigation.navigate('login') }
         ]);
       }
@@ -121,35 +125,36 @@ export default function BackupScreen({ navigation }: BackupScreenProps) {
 
   return (
     <View className={`flex-1 ${colors.background}`}>
-      {/* Consistent Header */}
+      <AuroraBackground />
+        {/* Consistent Header */}
       <View style={{ paddingTop: Math.max(insets.top, 20) }} className="px-6 pb-4">
         <View className="flex-row items-center justify-between">
-          <View className="flex-1">
+          <View className="flex-1 mr-4">
             <TouchableOpacity 
               onPress={() => navigation.goBack()} 
-              className={`mb-4 ${colors.surface} w-12 h-12 rounded-2xl items-center justify-center border ${colors.border}`}
+              className={`mb-4 ${colors.surface} w-14 h-14 rounded-[18px] items-center justify-center border ${colors.border}`}
               activeOpacity={0.7}
             >
-              <MaterialCommunityIcons name="arrow-left" size={28} color={theme === 'dark' ? '#FFF' : '#000'} />
+              <MaterialCommunityIcons name="arrow-left" size={24} color={theme === 'dark' ? '#FFF' : NAVY} />
             </TouchableOpacity>
-            <Text className={`text-4xl font-black ${colors.text} tracking-tighter`}>Data</Text>
-            <Text className="text-2xl font-bold text-brand-pink">Vault 🔐</Text>
+            <Text className="text-[10px] font-bold uppercase tracking-[2px]" style={{ color: '#9CA3AF' }}>Data Vault</Text>
+            <Text className={`text-[26px] font-black ${colors.text} tracking-tight mt-1`} numberOfLines={1}>Backup</Text>
           </View>
-          <View className="bg-brand-yellow w-16 h-16 rounded-3xl items-center justify-center shadow-lg border-2 border-white rotate-3">
-            <MaterialCommunityIcons name="shield-lock" size={32} color="#92400E" />
+          <View className={`w-16 h-16 rounded-[22px] items-center justify-center border ${colors.border}`} style={{ backgroundColor: theme === 'dark' ? colors.surface : '#FFFFFF' }}>
+            <Image source={require('../../assets/icons/database.png')} style={{ width: 34, height: 34 }} resizeMode="contain" />
           </View>
         </View>
       </View>
 
       <ScrollView className="flex-1 px-6" showsVerticalScrollIndicator={false}>
         {/* Backup Action Card */}
-        <View className={`${colors.surface} rounded-[32px] p-8 mb-6 border ${colors.border} shadow-xl`}>
-          <View className="items-center mb-6">
-            <View className="bg-brand-yellow/10 w-24 h-24 rounded-full items-center justify-center mb-4 border border-brand-yellow/30">
-              <MaterialCommunityIcons name="cloud-download" size={50} color="#B45309" />
+        <View className={`${colors.surface} rounded-[24px] p-6 mb-4 border ${colors.border}`} style={{ elevation: 3 }}>
+          <View className="items-center mb-5">
+            <View className="w-16 h-16 rounded-[22px] items-center justify-center mb-3" style={{ backgroundColor: '#EEF2FF' }}>
+              <MaterialCommunityIcons name="cloud-download" size={30} color={NAVY} />
             </View>
-            <Text className={`text-2xl font-black ${colors.text} mb-2`}>Backup Center</Text>
-            <Text className={`text-sm ${colors.textSecondary} text-center leading-5`}>
+            <Text className={`text-[16px] font-black ${colors.text} mb-1.5`}>Backup Center</Text>
+            <Text className={`text-[11px] font-bold ${colors.textSecondary} text-center leading-4`}>
               Export all student profiles, activity media, and financial records into a single secure file.
             </Text>
           </View>
@@ -157,15 +162,16 @@ export default function BackupScreen({ navigation }: BackupScreenProps) {
           <TouchableOpacity
             onPress={handleBackup}
             disabled={isBackingUp || isRestoring}
-            className={`${isBackingUp ? 'bg-gray-400' : 'bg-brand-yellow'} py-6 rounded-[28px] items-center shadow-lg shadow-amber-500/30 active:scale-95`}
+            className={`${isBackingUp ? 'bg-gray-400' : ''} py-4 rounded-[18px] items-center`}
+            style={isBackingUp ? {} : { backgroundColor: NAVY }}
           >
             <View className="flex-row items-center">
               {isBackingUp ? (
-                <ActivityIndicator color="#92400E" />
+                <ActivityIndicator color="#FFFFFF" />
               ) : (
                 <>
-                  <MaterialCommunityIcons name="download-circle" size={26} color="#92400E" />
-                  <Text className="text-amber-900 font-black text-xl ml-3">Export All Data</Text>
+                  <MaterialCommunityIcons name="download-circle" size={22} color="#FFFFFF" />
+                  <Text className="text-white font-black text-[12px] ml-2 uppercase tracking-widest">Export All Data</Text>
                 </>
               )}
             </View>
@@ -173,29 +179,30 @@ export default function BackupScreen({ navigation }: BackupScreenProps) {
         </View>
 
         {/* Restore Section */}
-        <View className={`${colors.surface} rounded-[32px] p-8 mb-6 border ${colors.border} shadow-xl border-dashed`}>
-          <View className="flex-row items-center mb-6">
-            <View className="bg-brand-pink/10 p-4 rounded-2xl mr-4">
-              <MaterialCommunityIcons name="upload-network" size={32} color="#F472B6" />
+        <View className={`${colors.surface} rounded-[24px] p-6 mb-4 border ${colors.border}`} style={{ elevation: 3, borderStyle: 'dashed' }}>
+          <View className="flex-row items-center mb-5">
+            <View className="w-11 h-11 rounded-[15px] items-center justify-center mr-3" style={{ backgroundColor: '#EEF2FF' }}>
+              <MaterialCommunityIcons name="upload-network" size={24} color={NAVY} />
             </View>
             <View className="flex-1">
-              <Text className={`text-xl font-black ${colors.text}`}>Restore System</Text>
-              <Text className={`text-xs ${colors.textSecondary}`}>Import a previous backup file</Text>
+              <Text className={`text-[14px] font-black ${colors.text}`}>Restore System</Text>
+              <Text className={`text-[10px] font-bold ${colors.textSecondary}`}>Import a previous backup file</Text>
             </View>
           </View>
 
           <TouchableOpacity
             onPress={handleImport}
             disabled={isBackingUp || isRestoring}
-            className={`${isRestoring ? 'bg-gray-400' : 'bg-brand-pink'} py-6 rounded-[28px] items-center shadow-lg shadow-pink-500/30 active:scale-95`}
+            className={`${isRestoring ? 'bg-gray-400' : ''} py-4 rounded-[18px] items-center`}
+            style={isRestoring ? {} : { backgroundColor: NAVY }}
           >
             <View className="flex-row items-center">
               {isRestoring ? (
                 <ActivityIndicator color="white" />
               ) : (
                 <>
-                  <MaterialCommunityIcons name="restore" size={26} color="white" />
-                  <Text className="text-white font-black text-xl ml-3">Import Backup</Text>
+                  <MaterialCommunityIcons name="restore" size={22} color="white" />
+                  <Text className="text-white font-black text-[12px] ml-2 uppercase tracking-widest">Import Backup</Text>
                 </>
               )}
             </View>
@@ -203,11 +210,11 @@ export default function BackupScreen({ navigation }: BackupScreenProps) {
         </View>
 
         {/* Security Warning */}
-        <View className="bg-red-50 p-6 rounded-[24px] border border-red-100 mb-10 flex-row">
-            <MaterialCommunityIcons name="alert-decagram" size={24} color="#EF4444" className="mr-3" />
-            <View className="flex-1">
-                <Text className="text-red-900 font-bold mb-1 uppercase text-[10px] tracking-widest">Security Advisory</Text>
-                <Text className="text-red-700 text-xs leading-4">
+        <View className="p-4 rounded-[20px] mb-6 flex-row" style={{ backgroundColor: '#FEF2F2', borderWidth: 1, borderColor: '#FECACA' }}>
+            <MaterialCommunityIcons name="alert-decagram" size={20} color="#EF4444" />
+            <View className="flex-1 ml-3">
+                <Text className="text-[#991B1B] font-bold mb-0.5 uppercase text-[9px] tracking-widest">Security Advisory</Text>
+                <Text className="text-[#991B1B] text-[10px] font-bold leading-4">
                     Backup files contain sensitive student data. Store them in a secure physical location or encrypted drive.
                 </Text>
             </View>

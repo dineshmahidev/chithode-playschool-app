@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, Text, Modal, TouchableOpacity, StyleSheet, Image } from 'react-native';
+import { View, Modal, TouchableOpacity, StyleSheet, Image } from 'react-native';
+import { Text } from './ui/AppText';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useTheme } from '../contexts/ThemeContext';
@@ -22,7 +23,7 @@ export default function LogoutModal({ visible, onConfirm, onCancel }: LogoutModa
     >
       <View style={styles.overlay}>
         <View 
-          className={`${theme === 'dark' ? 'bg-[#1c1c14]' : 'bg-white'} rounded-[48px] w-[85%] overflow-hidden border-4 border-brand-pink shadow-2xl shadow-brand-pink/50`}
+          className={`${theme === 'dark' ? 'bg-[#1E293B]' : 'bg-white'} rounded-[48px] w-[85%] overflow-hidden border-4 border-brand-gold shadow-2xl shadow-brand-gold/50`}
           style={{ elevation: 30 }}
         >
           {/* Header Illustration & Icon */}
@@ -35,7 +36,7 @@ export default function LogoutModal({ visible, onConfirm, onCancel }: LogoutModa
                 <View className="bg-red-500 w-24 h-24 rounded-[32px] items-center justify-center shadow-xl rotate-6 border-4 border-white relative">
                    <MaterialCommunityIcons name="power" size={60} color="white" />
                    <View className="absolute -bottom-2 -right-2 bg-brand-yellow p-2 rounded-xl border-2 border-white">
-                      <MaterialCommunityIcons name="alert" size={16} color="#92400E" />
+                      <MaterialCommunityIcons name="alert" size={16} color="#1E3A8A" />
                    </View>
                 </View>
              </View>
@@ -86,7 +87,7 @@ export default function LogoutModal({ visible, onConfirm, onCancel }: LogoutModa
           </View>
 
           {/* Bottom Soft Glow */}
-          <View className="absolute -bottom-10 left-0 right-0 h-2 bg-brand-pink/20 blur-xl" />
+          <View className="absolute -bottom-10 left-0 right-0 h-2 bg-brand-gold/20 blur-xl" />
         </View>
       </View>
     </Modal>

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, TextInput, Alert, Image, ActivityIndicator, KeyboardAvoidingView, Platform } from 'react-native';
+import { View, ScrollView, TouchableOpacity, Alert, Image, ActivityIndicator, KeyboardAvoidingView, Platform } from 'react-native';
+import { Text, TextInput } from '../../components/ui/AppText';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import * as ImagePicker from 'expo-image-picker';
@@ -8,6 +9,7 @@ import { useAuth, Activity } from '../../contexts/AuthContext';
 import { useTheme } from '../../contexts/ThemeContext';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import PremiumPopup from '../../components/PremiumPopup';
+import AuroraBackground from '../../components/ui/AuroraBackground';
 
 interface NavigationProps {
   navigate: (screen: string) => void;
@@ -116,53 +118,40 @@ export default function PostActivityScreen({ navigation }: PostActivityScreenPro
 
   return (
     <SafeAreaView edges={['top']} 
-        className={`flex-1 ${theme === 'dark' ? 'bg-[#1c1c14]' : 'bg-white'}`}
-        style={{ backgroundColor: theme === 'dark' ? '#1c1c14' : '#FFFFFF' }}
+        className={`flex-1 ${theme === 'dark' ? 'bg-[#1E293B]' : 'bg-[#FAFAF8]'}`}
+        style={{ backgroundColor: theme === 'dark' ? '#1E293B' : '#FAFAF8' }}
     >
+      <AuroraBackground />
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} className="flex-1">
         <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
-          {/* ── Background Gradient & 3D Illustration ── */}
-          <View className="absolute top-0 left-0 right-0 h-[400px] overflow-hidden">
-            <LinearGradient
-                colors={[theme === 'dark' ? '#831843' : '#FDF2F8', theme === 'dark' ? '#1c1c14' : '#FFFFFF']}
-                className="absolute inset-0"
-            />
-            <View className="absolute -top-20 -left-20 w-80 h-80 bg-brand-pink/10 rounded-full blur-3xl" />
-            
-            <LinearGradient
-                colors={['transparent', theme === 'dark' ? '#1c1c14' : '#FFFFFF']}
-                className="absolute bottom-0 left-0 right-0 h-40"
-            />
-          </View>
-
           {/* Header */}
           <View className="px-6 pt-12 pb-6 flex-row items-center justify-between">
             <View className="flex-1">
               <TouchableOpacity 
                 onPress={() => navigation.goBack()} 
-                className={`${theme === 'dark' ? 'bg-[#2d2d24] border-gray-800' : 'bg-white border-brand-pink/20'} w-14 h-14 rounded-2xl items-center justify-center shadow-xl border mb-4`}
+                className={`${theme === 'dark' ? 'bg-[#2d2d24] border-gray-800' : 'bg-white border-[#1E3A8A]/20'} w-14 h-14 rounded-[15px] items-center justify-center shadow-xl border mb-4`}
               >
-                <MaterialCommunityIcons name="arrow-left" size={28} color={theme === 'dark' ? '#FFF' : '#F472B6'} />
+                <MaterialCommunityIcons name="arrow-left" size={28} color={theme === 'dark' ? '#FFF' : '#1E3A8A'} />
               </TouchableOpacity>
-              <Text className={`text-4xl font-black ${colors.text} tracking-tighter`}>Teacher</Text>
-              <Text className="text-2xl font-black text-brand-pink mt-[-4px]">Activity Portal 📸</Text>
+              <Text className={`text-[26px] font-black ${colors.text} tracking-tight`}>Teacher</Text>
+              <Text className="text-[18px] font-black text-[#1E3A8A] mt-[-4px]">Activity Portal 📸</Text>
             </View>
-            <View className="bg-brand-yellow w-24 h-24 rounded-[36px] items-center justify-center shadow-2xl border-4 border-white rotate-3 relative overflow-hidden">
-                <MaterialCommunityIcons name="camera-iris" size={48} color="#92400E" />
+            <View className="bg-[#1E3A8A] w-24 h-24 rounded-[20px] items-center justify-center shadow-2xl border-4 border-white rotate-3 relative overflow-hidden">
+                <MaterialCommunityIcons name="camera-iris" size={48} color="#1E3A8A" />
                 <View className="absolute -bottom-2 -right-2 opacity-20">
-                    <MaterialCommunityIcons name="star-outline" size={60} color="#92400E" />
+                    <MaterialCommunityIcons name="star-outline" size={60} color="#1E3A8A" />
                 </View>
             </View>
           </View>
 
           <View className="px-6 pb-20">
-            <View className={`${theme === 'dark' ? 'bg-[#25251d]' : 'bg-white'} rounded-[40px] p-8 shadow-2xl border ${theme === 'dark' ? 'border-gray-800' : 'border-gray-50'}`}>
+            <View className={`${theme === 'dark' ? 'bg-[#1E293B]' : 'bg-white'} rounded-[24px] p-8 shadow-2xl border ${theme === 'dark' ? 'border-gray-800' : 'border-gray-50'}`}>
                 {/* Title Input */}
                 <View className="mb-6">
                     <Text className={`text-[10px] font-black uppercase tracking-[3px] ${colors.textSecondary} mb-4 opacity-70`}>Activity Title ✨</Text>
-                    <View className={`flex-row items-center ${theme === 'dark' ? 'bg-black/20' : 'bg-gray-50'} rounded-2xl px-5 border ${theme === 'dark' ? 'border-gray-800' : 'border-gray-100'}`}>
+                    <View className={`flex-row items-center ${theme === 'dark' ? 'bg-black/20' : 'bg-gray-50'} rounded-[15px] px-5 border ${theme === 'dark' ? 'border-gray-800' : 'border-gray-100'}`}>
                         <TextInput
-                            className={`flex-1 h-16 font-bold text-lg ${colors.text}`}
+                            className={`flex-1 h-16 font-bold text-[13px] ${colors.text}`}
                             placeholder="e.g. Garden Exploration"
                             placeholderTextColor={theme === 'dark' ? '#6B7280' : '#9CA3AF'}
                             value={title}
@@ -175,8 +164,8 @@ export default function PostActivityScreen({ navigation }: PostActivityScreenPro
                 <View className="mb-8">
                     <View className="flex-row items-center justify-between mb-5">
                         <Text className={`text-[10px] font-black uppercase tracking-[3px] ${colors.textSecondary} opacity-70`}>Tag Students 👥</Text>
-                        <View className="bg-brand-pink/10 px-3 py-1 rounded-full border border-brand-pink/20">
-                            <Text className="text-brand-pink text-[8px] font-black uppercase tracking-widest">{selectedStudentIds.length} Tagged</Text>
+                        <View className="bg-[#1E3A8A]/10 px-3 py-1 rounded-full border border-[#1E3A8A]/20">
+                            <Text className="text-[#1E3A8A] text-[8px] font-black uppercase tracking-widest">{selectedStudentIds.length} Tagged</Text>
                         </View>
                     </View>
                     
@@ -191,14 +180,14 @@ export default function PostActivityScreen({ navigation }: PostActivityScreenPro
                             }}
                             className="items-center mr-5"
                         >
-                            <View className={`w-20 h-20 rounded-[28px] items-center justify-center border-2 border-dashed ${selectedStudentIds.length === students.length ? 'border-brand-pink bg-brand-pink/10' : (theme === 'dark' ? 'border-gray-800 bg-black/20' : 'border-gray-200 bg-gray-50')}`}>
+                            <View className={`w-20 h-20 rounded-[20px] items-center justify-center border-2 border-dashed ${selectedStudentIds.length === students.length ? 'border-[#1E3A8A] bg-[#1E3A8A]/10' : (theme === 'dark' ? 'border-gray-800 bg-black/20' : 'border-gray-200 bg-gray-50')}`}>
                                 <MaterialCommunityIcons 
                                     name={selectedStudentIds.length === students.length ? "minus-circle-outline" : "plus-circle-outline"} 
                                     size={32} 
-                                    color={selectedStudentIds.length === students.length ? '#F472B6' : colors.textTertiary} 
+                                    color={selectedStudentIds.length === students.length ? '#1E3A8A' : colors.textTertiary} 
                                 />
                             </View>
-                            <Text className={`text-[9px] font-black mt-3 uppercase tracking-widest ${selectedStudentIds.length === students.length ? 'text-brand-pink' : colors.textTertiary}`}>
+                            <Text className={`text-[9px] font-black mt-3 uppercase tracking-widest ${selectedStudentIds.length === students.length ? 'text-[#1E3A8A]' : colors.textTertiary}`}>
                                 {selectedStudentIds.length === students.length ? 'Deselect' : 'All'}
                             </Text>
                         </TouchableOpacity>
@@ -211,7 +200,7 @@ export default function PostActivityScreen({ navigation }: PostActivityScreenPro
                                     onPress={() => toggleStudentSelection(student.id)}
                                     className="items-center mr-6"
                                 >
-                                    <View className={`w-24 h-24 rounded-[32px] overflow-hidden border-2 shadow-sm ${isSelected ? 'border-brand-pink bg-brand-pink/10' : (theme === 'dark' ? 'border-gray-800 bg-[#2d2d24]' : 'border-white bg-white')}`}>
+                                    <View className={`w-24 h-24 rounded-[20px] overflow-hidden border-2 shadow-sm ${isSelected ? 'border-[#1E3A8A] bg-[#1E3A8A]/10' : (theme === 'dark' ? 'border-gray-800 bg-[#2d2d24]' : 'border-white bg-white')}`}>
                                         {student.avatar ? (
                                             <Image source={{ uri: student.avatar }} className="w-full h-full" />
                                         ) : (
@@ -219,22 +208,22 @@ export default function PostActivityScreen({ navigation }: PostActivityScreenPro
                                                 <MaterialCommunityIcons 
                                                     name="account-child-circle" 
                                                     size={48} 
-                                                    color={isSelected ? '#F472B6' : (theme === 'dark' ? '#3d3d2b' : '#FDF2F8')} 
+                                                    color={isSelected ? '#1E3A8A' : (theme === 'dark' ? '#3d3d2b' : '#FAFAF8')} 
                                                 />
                                             </View>
                                         )}
                                         {isSelected && (
-                                            <View className="absolute inset-0 bg-brand-pink/40 items-center justify-center">
+                                            <View className="absolute inset-0 bg-[#1E3A8A]/40 items-center justify-center">
                                                 <View className="bg-white p-2 rounded-full shadow-2xl">
-                                                    <MaterialCommunityIcons name="check-bold" size={16} color="#F472B6" />
+                                                    <MaterialCommunityIcons name="check-bold" size={16} color="#1E3A8A" />
                                                 </View>
                                             </View>
                                         )}
                                     </View>
-                                    <Text className={`text-[10px] font-black mt-3 uppercase tracking-tighter text-center w-24 ${isSelected ? 'text-brand-pink' : colors.text}`} numberOfLines={1}>
+                                    <Text className={`text-[10px] font-black mt-3 uppercase tracking-tight text-center w-24 ${isSelected ? 'text-[#1E3A8A]' : colors.text}`} numberOfLines={1}>
                                         {student.name}
                                     </Text>
-                                    <Text className={`text-[8px] font-bold ${isSelected ? 'text-brand-pink/60' : colors.textTertiary} uppercase tracking-widest mt-0.5`}>
+                                    <Text className={`text-[8px] font-bold ${isSelected ? 'text-[#1E3A8A]/60' : colors.textTertiary} uppercase tracking-widest mt-0.5`}>
                                         {isSelected ? 'TAGGED' : (student.studentId || 'ID#---')}
                                     </Text>
                                 </TouchableOpacity>
@@ -247,7 +236,7 @@ export default function PostActivityScreen({ navigation }: PostActivityScreenPro
                 <View className="mb-8">
                     <Text className={`text-[10px] font-black uppercase tracking-[3px] ${colors.textSecondary} mb-4 opacity-70`}>Story Details 📝</Text>
                     <TextInput
-                        className={`w-full h-40 font-bold ${colors.text} text-xl leading-7`}
+                        className={`w-full h-40 font-bold ${colors.text} text-[14px] leading-7`}
                         placeholder="Write something wonderful about this activity..."
                         placeholderTextColor={theme === 'dark' ? '#6B7280' : '#9CA3AF'}
                         multiline
@@ -266,24 +255,24 @@ export default function PostActivityScreen({ navigation }: PostActivityScreenPro
                         <TouchableOpacity 
                             onPress={() => pickMedia('image')}
                             activeOpacity={0.9}
-                            className={`w-[48%] rounded-2xl py-4 items-center justify-center border-2 border-dashed ${mediaType === 'image' && mediaUrl ? 'border-[#F472B6] bg-[#F472B6]/5' : 'border-gray-200 bg-gray-50'}`}
+                            className={`w-[48%] rounded-[15px] py-4 items-center justify-center border-2 border-dashed ${mediaType === 'image' && mediaUrl ? 'border-[#1E3A8A] bg-[#1E3A8A]/5' : 'border-gray-200 bg-gray-50'}`}
                         >
-                            <MaterialCommunityIcons name="image-plus" size={24} color={mediaType === 'image' && mediaUrl ? '#F472B6' : '#9CA3AF'} />
-                            <Text className={`text-[10px] font-black mt-1 ${mediaType === 'image' && mediaUrl ? 'text-[#F472B6]' : 'text-[#9CA3AF]'}`}>PHOTO</Text>
+                            <MaterialCommunityIcons name="image-plus" size={24} color={mediaType === 'image' && mediaUrl ? '#1E3A8A' : '#9CA3AF'} />
+                            <Text className={`text-[10px] font-black mt-1 ${mediaType === 'image' && mediaUrl ? 'text-[#1E3A8A]' : 'text-[#9CA3AF]'}`}>PHOTO</Text>
                         </TouchableOpacity>
     
                         <TouchableOpacity 
                             onPress={() => pickMedia('video')}
                             activeOpacity={0.9}
-                            className={`w-[48%] rounded-2xl py-4 items-center justify-center border-2 border-dashed ${mediaType === 'video' && mediaUrl ? 'border-[#F472B6] bg-[#F472B6]/5' : 'border-gray-200 bg-gray-50'}`}
+                            className={`w-[48%] rounded-[15px] py-4 items-center justify-center border-2 border-dashed ${mediaType === 'video' && mediaUrl ? 'border-[#1E3A8A] bg-[#1E3A8A]/5' : 'border-gray-200 bg-gray-50'}`}
                         >
-                            <MaterialCommunityIcons name="video-plus" size={24} color={mediaType === 'video' && mediaUrl ? '#F472B6' : '#9CA3AF'} />
-                            <Text className={`text-[10px] font-black mt-1 ${mediaType === 'video' && mediaUrl ? 'text-[#F472B6]' : 'text-[#9CA3AF]'}`}>VIDEO</Text>
+                            <MaterialCommunityIcons name="video-plus" size={24} color={mediaType === 'video' && mediaUrl ? '#1E3A8A' : '#9CA3AF'} />
+                            <Text className={`text-[10px] font-black mt-1 ${mediaType === 'video' && mediaUrl ? 'text-[#1E3A8A]' : 'text-[#9CA3AF]'}`}>VIDEO</Text>
                         </TouchableOpacity>
                     </View>
     
                     {mediaUrl && (
-                        <View className="mt-2 rounded-[32px] overflow-hidden border-2 border-gray-100 relative">
+                        <View className="mt-2 rounded-[20px] overflow-hidden border-2 border-gray-100 relative">
                             <Image source={{ uri: thumbnailUrl || mediaUrl }} className="w-full h-56" resizeMode="cover" />
                             {mediaType === 'video' && (
                               <View className="absolute inset-0 items-center justify-center">
@@ -305,7 +294,7 @@ export default function PostActivityScreen({ navigation }: PostActivityScreenPro
                     onPress={handlePost}
                     activeOpacity={0.9}
                     disabled={isPosting}
-                    className="rounded-[28px] overflow-hidden shadow-xl"
+                    className="rounded-[20px] overflow-hidden shadow-xl"
                     style={{ elevation: 12 }}
                 >
                     <LinearGradient
@@ -319,7 +308,7 @@ export default function PostActivityScreen({ navigation }: PostActivityScreenPro
                         ) : (
                             <>
                                 <MaterialCommunityIcons name="send-circle-outline" size={28} color="white" />
-                                <Text className="text-white font-black text-xl ml-3 uppercase tracking-tighter">Publish to School</Text>
+                                <Text className="text-white font-black text-[14px] ml-3 uppercase tracking-tight">Publish to School</Text>
                             </>
                         )}
                     </LinearGradient>

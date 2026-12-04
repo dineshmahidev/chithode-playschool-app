@@ -1,11 +1,14 @@
 import React, { useState } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, TextInput, Image, Dimensions, RefreshControl } from 'react-native';
+import { View, ScrollView, TouchableOpacity, Image, Dimensions, RefreshControl } from 'react-native';
+import { Text, TextInput } from '../../components/ui/AppText';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useAuth, User } from '../../contexts/AuthContext';
 import { useTheme } from '../../contexts/ThemeContext';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
-import { LinearGradient } from 'expo-linear-gradient';
+import AuroraBackground from '../../components/ui/AuroraBackground';
 import api from '../../services/api';
+
+const NAVY = '#1E3A8A';
 
 interface NavigationProps {
   navigate: (screen: string, params?: any) => void;
@@ -23,6 +26,7 @@ export default function StudentListScreen({ navigation }: StudentListScreenProps
   const isDark = theme === 'dark';
   const [refreshing, setRefreshing] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [sortMode, setSortMode] = useState<'name-asc' | 'name-desc' | 'id' | 'category'>('name-asc');
   const [attendanceToday, setAttendanceToday] = useState<Record<string, any>>({});
   const [loadingAttendance, setLoadingAttendance] = useState(false);
 
@@ -98,62 +102,92 @@ export default function StudentListScreen({ navigation }: StudentListScreenProps
     student.studentId?.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
+  // ── Kids Sorting ──
+  const SORT_MODES: Array<'name-asc' | 'name-desc' | 'id' | 'category'> = ['name-asc', 'name-desc', 'id', 'category'];
+  const sortedStudents = [...filteredStudents].sort((a, b) => {
+    switch (sortMode) {
+      case 'name-asc':
+        return (a.name || '').localeCompare(b.name || '');
+      case 'name-desc':
+        return (b.name || '').localeCompare(a.name || '');
+      case 'id':
+        return (a.studentId || '').toString().localeCompare((b.studentId || '').toString(), undefined, { numeric: true });
+      case 'category':
+        return (a.category || '').localeCompare(b.category || '') || (a.name || '').localeCompare(b.name || '');
+      default:
+        return 0;
+    }
+  });
+  const cycleSortMode = () => {
+    const idx = SORT_MODES.indexOf(sortMode);
+    setSortMode(SORT_MODES[(idx + 1) % SORT_MODES.length]);
+  };
+  const sortIcon =
+    sortMode === 'name-asc' ? 'sort-alphabetical-ascending' :
+    sortMode === 'name-desc' ? 'sort-alphabetical-descending' :
+    sortMode === 'id' ? 'sort-numeric-ascending' : 'sort';
+
   const getCategoryTheme = (category?: string) => {
     switch (category) {
-      case 'Playschool': return { color: '#F472B6', bg: isDark ? 'rgba(244, 114, 182, 0.1)' : '#FDF2F8', icon: 'face-man-profile' };
-      case 'PreKG': return { color: '#F59E0B', bg: isDark ? 'rgba(245, 158, 11, 0.1)' : '#FFFBEB', icon: 'baby-face-outline' };
+      case 'Playschool': return { color: '#1E3A8A', bg: isDark ? 'rgba(244, 114, 182, 0.1)' : '#FAFAF8', icon: 'face-man-profile' };
+      case 'PreKG': return { color: '#1E3A8A', bg: isDark ? 'rgba(30, 58, 138, 0.1)' : '#EEF2FF', icon: 'baby-face-outline' };
       case 'Daycare': return { color: '#3B82F6', bg: isDark ? 'rgba(59, 130, 246, 0.1)' : '#EFF6FF', icon: 'home-heart' };
       default: return { color: '#6B7280', bg: isDark ? 'rgba(107, 114, 128, 0.1)' : '#F9FAFB', icon: 'school' };
     }
   };
 
   return (
-    <View className="flex-1" style={{ backgroundColor: colors.background }}>
-      {/* ── Visual Header Background ── */}
-      <View className="absolute top-0 left-0 right-0 h-[350px] overflow-hidden">
-        <LinearGradient
-          colors={isDark ? ['#3d1d2b', colors.backgroundHex] : ['#FDF2F8', '#FFFFFF']}
-          className="absolute inset-0"
-        />
-      </View>
+    <View className={`flex-1 ${colors.background}`}>
+      <AuroraBackground />
 
       <View className="flex-1">
         {/* ── Header ── */}
-        <View style={{ paddingTop: Math.max(insets.top, 20) }} className="px-6 pb-2">
+        <View style={{ paddingTop: Math.max(insets.top, 20), paddingHorizontal: 24, paddingBottom: 20 }}>
           <View className="flex-row items-center justify-between">
-            <View>
-              <TouchableOpacity 
-                onPress={() => navigation.goBack()}
-                className={`w-12 h-12 rounded-2xl items-center justify-center border ${isDark ? 'bg-white/5 border-white/10' : 'bg-white border-brand-pink/10 shadow-sm'}`}
-              >
-                <MaterialCommunityIcons name="arrow-left" size={24} color={isDark ? '#FFF' : '#F472B6'} />
-              </TouchableOpacity>
-              <Text className={`text-4xl font-black mt-6 tracking-tighter ${colors.text}`}>Students</Text>
-              <Text className="text-2xl font-bold text-brand-pink mt-[-4px]">Directory 📇</Text>
+            <View className="flex-1 mr-4">
+              {navigation.goBack ? (
+                <TouchableOpacity
+                  onPress={() => navigation.goBack()}
+                  className={`w-14 h-14 rounded-[18px] items-center justify-center mb-4 border ${isDark ? 'bg-white/5 border-white/10' : 'bg-white border-[#E5E7EB]'}`}
+                >
+                  <MaterialCommunityIcons name="arrow-left" size={24} color={isDark ? '#FFF' : NAVY} />
+                </TouchableOpacity>
+              ) : null}
+              <Text className="text-[11px] font-bold uppercase tracking-[2px]" style={{ color: '#9CA3AF' }}>Directory</Text>
+              <Text className="text-[26px] font-black tracking-tight mt-1" style={{ color: colors.text }} numberOfLines={1}>Students</Text>
             </View>
-            <View className={`w-20 h-20 rounded-2xl items-center justify-center border-4 border-white shadow-2xl rotate-3 bg-brand-pink relative overflow-hidden`}>
-               <MaterialCommunityIcons name="account-group" size={40} color="white" />
+            <View className={`w-16 h-16 rounded-[22px] items-center justify-center overflow-hidden border ${isDark ? 'bg-white/5 border-white/10' : 'bg-white border-[#E5E7EB]'}`}>
+              <Image source={require('../../assets/icons/student.png')} style={{ width: 34, height: 34 }} resizeMode="contain" />
             </View>
           </View>
 
           {/* Premium Search Bar */}
-          <View className={`mt-8 px-6 py-4 rounded-2xl border-2 flex-row items-center ${isDark ? 'bg-white/5 border-white/10' : 'bg-white border-brand-pink/10 shadow-sm'}`}>
-            <MaterialCommunityIcons name="magnify" size={24} color="#F472B6" />
+          <View className={`mt-4 px-4 py-3.5 rounded-[18px] border flex-row items-center ${isDark ? 'bg-white/5 border-white/10' : 'bg-white border-[#E5E7EB]'}`}>
+            <MaterialCommunityIcons name="magnify" size={22} color={NAVY} />
             <TextInput
               placeholder="Search by name or ID..."
               placeholderTextColor={isDark ? '#4B5563' : '#9CA3AF'}
-              className="flex-1 ml-3 font-bold text-base"
-              style={{ color: isDark ? 'white' : '#111' }}
+              className="flex-1 ml-3 font-bold text-[13px]"
+              style={{ color: isDark ? 'white' : NAVY }}
               value={searchQuery}
               onChangeText={setSearchQuery}
             />
           </View>
         </View>
 
-        <View className="flex-row items-center justify-between px-8 mb-4 mt-2">
-           <Text className={`text-[10px] font-black uppercase tracking-[3px] ${colors.textTertiary}`}>Records found</Text>
-           <View className="bg-brand-pink/10 px-3 py-1 rounded-full">
-              <Text className="text-brand-pink font-black text-[10px]">{filteredStudents.length}</Text>
+        <View className="flex-row items-center justify-between px-6 mb-4 mt-2">
+           <Text className={`text-[16px] font-black tracking-tight ${colors.text}`}>Records Found</Text>
+           <View className="flex-row items-center">
+              <TouchableOpacity
+                onPress={cycleSortMode}
+                activeOpacity={0.8}
+                className={`w-11 h-11 rounded-[15px] items-center justify-center border mr-2 ${isDark ? 'bg-white/5 border-white/10' : 'bg-white border-[#E5E7EB]'}`}
+              >
+                <MaterialCommunityIcons name={sortIcon as any} size={18} color={NAVY} />
+              </TouchableOpacity>
+              <View className="px-3 py-1.5 rounded-full" style={{ backgroundColor: '#EEF2FF' }}>
+                <Text className="font-black text-[10px] uppercase tracking-widest" style={{ color: NAVY }}>{sortedStudents.length}</Text>
+              </View>
            </View>
         </View>
 
@@ -162,11 +196,11 @@ export default function StudentListScreen({ navigation }: StudentListScreenProps
           showsVerticalScrollIndicator={false}
           contentContainerStyle={{ paddingHorizontal: 24, paddingBottom: 100 }}
           refreshControl={
-            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#F472B6" />
+            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#1E3A8A" />
           }
         >
-          {filteredStudents.length > 0 ? (
-            filteredStudents.map((student) => {
+          {sortedStudents.length > 0 ? (
+            sortedStudents.map((student) => {
               const catTheme = getCategoryTheme(student.category);
               const finStatus = studentFinancials[student.id];
               return (
@@ -174,64 +208,64 @@ export default function StudentListScreen({ navigation }: StudentListScreenProps
                   key={student.id}
                   activeOpacity={0.9}
                   onPress={() => navigation.navigate('studentDetail', { studentId: student.id })}
-                  className={`mb-6 rounded-2xl overflow-hidden border ${isDark ? 'bg-[#25251d] border-white/5' : 'bg-white border-gray-100 shadow-sm'}`}
-                  style={{ elevation: 8 }}
+                  className={`mb-4 rounded-[20px] overflow-hidden border ${isDark ? 'bg-[#1E293B] border-white/5' : 'bg-white border-[#E5E7EB]'}`}
+                  style={{ elevation: 3 }}
                 >
-                  <View className="p-5 flex-row items-center">
+                  <View className="p-4 flex-row items-center">
                     {/* Student Avatar */}
-                    <View className={`w-20 h-20 rounded-[24px] overflow-hidden border-2 ${isDark ? 'bg-white/5 border-white/5' : 'bg-gray-50 border-white shadow-inner'} items-center justify-center`}>
+                    <View className={`w-16 h-16 rounded-[20px] overflow-hidden border-2 ${isDark ? 'bg-white/5 border-white/5' : 'bg-gray-50 border-white shadow-inner'} items-center justify-center`}>
                       {student.avatar ? (
                         <Image source={{ uri: student.avatar }} className="w-full h-full" resizeMode="cover" />
                       ) : (
-                        <MaterialCommunityIcons name="account-child" size={40} color={isDark ? '#444' : '#E5E7EB'} />
+                        <MaterialCommunityIcons name="account-child" size={30} color={isDark ? '#444' : '#E5E7EB'} />
                       )}
                     </View>
 
-                    <View className="flex-1 ml-5">
+                    <View className="flex-1 ml-4">
                       <View className="flex-row items-center justify-between">
-                         <Text className="text-lg font-black tracking-tight flex-1 mr-2" style={{ color: isDark ? '#FFFFFF' : '#111827' }} numberOfLines={1}>
+                         <Text className="text-[14px] font-black tracking-tight flex-1 mr-2" style={{ color: isDark ? '#FFFFFF' : '#111827' }} numberOfLines={1}>
                            {student.name}
                          </Text>
-                         <View className={`px-2 py-1 rounded-lg ${finStatus.status === 'overdue' ? 'bg-red-500' : finStatus.status === 'pending' ? 'bg-amber-500' : 'bg-green-500'}`}>
-                           <Text className="text-white text-[8px] font-black uppercase">{finStatus.title}</Text>
+                         <View className={`px-2.5 py-1 rounded-full ${finStatus.status === 'overdue' ? 'bg-[#FEE2E2]' : finStatus.status === 'pending' ? 'bg-[#FEF3C7]' : 'bg-[#DCFCE7]'}`}>
+                           <Text className={`text-[9px] font-black uppercase tracking-widest ${finStatus.status === 'overdue' ? 'text-[#991B1B]' : finStatus.status === 'pending' ? 'text-[#92400E]' : 'text-[#166534]'}`}>{finStatus.title}</Text>
                          </View>
                       </View>
 
                       <View className="flex-row items-center mt-1">
-                        <Text className={`text-[11px] font-bold ${colors.textTertiary} uppercase tracking-widest`}>ID: </Text>
-                        <Text className="text-[11px] font-black text-brand-pink uppercase">{student.studentId || 'PENDING'}</Text>
+                        <Text className={`text-[10px] font-bold ${colors.textTertiary} uppercase tracking-widest`}>ID: </Text>
+                        <Text className="text-[10px] font-black uppercase tracking-widest" style={{ color: NAVY }}>{student.studentId || 'PENDING'}</Text>
                       </View>
 
-                      <View className="flex-row items-center mt-3 gap-2">
-                        <View className="px-3 py-1.5 rounded-xl flex-row items-center" style={{ backgroundColor: catTheme.bg }}>
+                      <View className="flex-row items-center mt-3">
+                        <View className="px-2.5 py-1.5 rounded-full flex-row items-center mr-2" style={{ backgroundColor: catTheme.bg }}>
                           <MaterialCommunityIcons name={catTheme.icon as any} size={12} color={catTheme.color} />
-                          <Text className="text-[10px] font-black ml-2 uppercase" style={{ color: catTheme.color }}>{student.category || 'Playschool'}</Text>
+                          <Text className="text-[9px] font-black ml-1.5 uppercase tracking-widest" style={{ color: catTheme.color }}>{student.category || 'Playschool'}</Text>
                         </View>
-                        <View className={`px-3 py-1.5 rounded-xl border ${isDark ? 'bg-white/5 border-white/5' : 'bg-gray-100 border-gray-200'} flex-row items-center`}>
+                        <View className={`px-2.5 py-1.5 rounded-full border ${isDark ? 'bg-white/5 border-white/5' : 'bg-[#F8FAFC] border-[#E5E7EB]'} flex-row items-center`}>
                            <MaterialCommunityIcons name={student.gender === 'Female' ? 'gender-female' : 'gender-male'} size={12} color={isDark ? '#6B7280' : '#4B5563'} />
-                           <Text className={`text-[10px] font-black ml-1.5 uppercase ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>{student.gender}</Text>
+                           <Text className={`text-[9px] font-black ml-1.5 uppercase tracking-widest ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>{student.gender}</Text>
                         </View>
                       </View>
                     </View>
 
-                    <View className={`w-10 h-10 rounded-full items-center justify-center ${isDark ? 'bg-white/5' : 'bg-gray-50 border border-gray-100'}`}>
-                       <MaterialCommunityIcons name="chevron-right" size={20} color={isDark ? '#FFF' : '#F472B6'} />
+                    <View className={`w-11 h-11 rounded-[15px] items-center justify-center ${isDark ? 'bg-white/5' : 'bg-[#EEF2FF]'}`}>
+                       <MaterialCommunityIcons name="chevron-right" size={20} color={isDark ? '#FFF' : NAVY} />
                     </View>
                   </View>
 
                   {/* Attendance Strip */}
                   {attendanceToday[student.id] && (
-                    <View className={`px-5 py-3 flex-row items-center border-t ${isDark ? 'bg-white/5 border-white/5' : 'bg-brand-pink/5 border-brand-pink/5'}`}>
+                    <View className={`px-4 py-3 flex-row items-center border-t ${isDark ? 'bg-white/5 border-white/5' : 'bg-[#F8FAFC] border-[#F1F5F9]'}`}>
                       <MaterialCommunityIcons 
                         name={attendanceToday[student.id].status === 'absent' ? 'close-circle' : 'check-circle'} 
                         size={14} 
                         color={attendanceToday[student.id].status === 'absent' ? '#EF4444' : '#10B981'} 
                       />
-                      <Text className={`text-[10px] font-black ml-2 uppercase tracking-wide ${attendanceToday[student.id].status === 'absent' ? 'text-red-500' : 'text-green-600'}`}>
+                      <Text className={`text-[10px] font-black ml-2 uppercase tracking-widest ${attendanceToday[student.id].status === 'absent' ? 'text-[#991B1B]' : 'text-[#166534]'}`}>
                         Today: {attendanceToday[student.id].status === 'absent' ? 'Absent' : `Present (${attendanceToday[student.id].in_time || 'In'})`}
                       </Text>
                       {attendanceToday[student.id].out_time && (
-                        <Text className="text-[10px] font-bold text-amber-600 dark:text-amber-400 ml-4 italic">
+                        <Text className="text-[10px] font-bold ml-4 text-[#92400E]">
                           Picked at {attendanceToday[student.id].out_time}
                         </Text>
                       )}
@@ -241,10 +275,12 @@ export default function StudentListScreen({ navigation }: StudentListScreenProps
               );
             })
           ) : (
-            <View className="items-center justify-center py-20">
-              <MaterialCommunityIcons name="account-search-outline" size={80} color={isDark ? '#3e3e34' : '#E5E7EB'} />
-              <Text className={`text-xl font-black mt-4 ${colors.text}`}>No Students Found</Text>
-              <Text className={`text-center px-10 mt-2 ${colors.textTertiary}`}>Try searching for a different name or checking the student ID.</Text>
+            <View className="items-center justify-center py-16">
+              <View className="w-16 h-16 rounded-[22px] items-center justify-center mb-3" style={{ backgroundColor: '#EEF2FF' }}>
+                <MaterialCommunityIcons name="account-search-outline" size={30} color={NAVY} />
+              </View>
+              <Text className={`text-[14px] font-black mt-1 ${colors.text}`}>No Students Found</Text>
+              <Text className={`text-center px-10 mt-1 text-[11px] font-bold ${colors.textTertiary}`}>Try searching for a different name or checking the student ID.</Text>
             </View>
           )}
         </ScrollView>
@@ -252,4 +288,5 @@ export default function StudentListScreen({ navigation }: StudentListScreenProps
     </View>
   );
 }
+
 

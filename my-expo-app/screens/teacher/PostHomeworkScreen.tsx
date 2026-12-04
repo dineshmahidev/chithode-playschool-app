@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, TextInput, Alert } from 'react-native';
+import { View, ScrollView, TouchableOpacity, Alert } from 'react-native';
+import { Text, TextInput } from '../../components/ui/AppText';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useTheme } from '../../contexts/ThemeContext';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import AuroraBackground from '../../components/ui/AuroraBackground';
 
 interface NavigationProps {
   navigate: (screen: string) => void;
@@ -37,27 +39,28 @@ export default function PostHomeworkScreen({ navigation }: PostHomeworkScreenPro
 
   return (
     <SafeAreaView edges={['top']} className={`flex-1 ${colors.background}`}>
+      <AuroraBackground />
       <View className="px-6 pt-4 pb-4">
         <View className="flex-row items-center justify-between">
           <View className="flex-1">
             <TouchableOpacity 
               onPress={() => navigation.goBack()} 
-              className={`mb-4 ${colors.surface} w-12 h-12 rounded-2xl items-center justify-center border ${colors.border}`}
+              className={`mb-4 ${colors.surface} w-12 h-12 rounded-[15px] items-center justify-center border ${colors.border}`}
               activeOpacity={0.7}
             >
               <MaterialCommunityIcons name="arrow-left" size={28} color={theme === 'dark' ? '#FFF' : '#000'} />
             </TouchableOpacity>
-            <Text className={`text-4xl font-black ${colors.text} tracking-tighter`}>Post</Text>
-            <Text className="text-2xl font-bold text-brand-pink">Homework 📝</Text>
+            <Text className={`text-[26px] font-black ${colors.text} tracking-tight`}>Post</Text>
+            <Text className="text-[18px] font-bold text-[#1E3A8A]">Homework 📝</Text>
           </View>
-          <View className="bg-brand-yellow w-16 h-16 rounded-3xl items-center justify-center">
-            <MaterialCommunityIcons name="book-plus" size={32} color="#92400E" />
+          <View className="bg-[#1E3A8A] w-16 h-16 rounded-[18px] items-center justify-center">
+            <MaterialCommunityIcons name="book-plus" size={32} color="#1E3A8A" />
           </View>
         </View>
       </View>
 
       <ScrollView className="flex-1 px-6" showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="always">
-        <View className={`${colors.surface} rounded-[32px] p-6 border ${colors.border}`}>
+        <View className={`${colors.surface} rounded-[20px] p-6 border ${colors.border}`}>
           <View className="mb-4">
             <Text className={`${colors.textSecondary} font-bold text-xs mb-2 uppercase`}>Select Class</Text>
             <View className="flex-row flex-wrap">
@@ -65,7 +68,7 @@ export default function PostHomeworkScreen({ navigation }: PostHomeworkScreenPro
                 <TouchableOpacity
                   key={cls}
                   onPress={() => setSelectedClass(cls)}
-                  className={`${selectedClass === cls ? 'bg-brand-yellow' : theme === 'dark' ? 'bg-gray-700' : 'bg-gray-100'} px-4 py-2 rounded-xl mr-2 mb-2`}
+                  className={`${selectedClass === cls ? 'bg-[#1E3A8A]' : theme === 'dark' ? 'bg-gray-700' : 'bg-gray-100'} px-4 py-2 rounded-xl mr-2 mb-2`}
                   activeOpacity={0.7}
                 >
                   <Text className={`font-bold ${selectedClass === cls ? 'text-amber-900' : colors.text}`}>{cls}</Text>
@@ -77,7 +80,7 @@ export default function PostHomeworkScreen({ navigation }: PostHomeworkScreenPro
           <View className="mb-4">
             <Text className={`${colors.textSecondary} font-bold text-xs mb-2 uppercase`}>Subject *</Text>
             <TextInput
-              className={`${theme === 'dark' ? 'bg-gray-700 border-gray-600 text-white' : 'bg-white border-gray-100 text-gray-900'} border rounded-2xl px-4 py-3 font-bold`}
+              className={`${theme === 'dark' ? 'bg-gray-700 border-gray-600 text-white' : 'bg-white border-gray-100 text-gray-900'} border rounded-[15px] px-4 py-3 font-bold`}
               placeholder="e.g. Mathematics"
               placeholderTextColor={theme === 'dark' ? '#9CA3AF' : '#6B7280'}
               value={subject}
@@ -88,7 +91,7 @@ export default function PostHomeworkScreen({ navigation }: PostHomeworkScreenPro
           <View className="mb-4">
             <Text className={`${colors.textSecondary} font-bold text-xs mb-2 uppercase`}>Title *</Text>
             <TextInput
-              className={`${theme === 'dark' ? 'bg-gray-700 border-gray-600 text-white' : 'bg-white border-gray-100 text-gray-900'} border rounded-2xl px-4 py-3 font-bold`}
+              className={`${theme === 'dark' ? 'bg-gray-700 border-gray-600 text-white' : 'bg-white border-gray-100 text-gray-900'} border rounded-[15px] px-4 py-3 font-bold`}
               placeholder="e.g. Chapter 5 - Algebra"
               placeholderTextColor={theme === 'dark' ? '#9CA3AF' : '#6B7280'}
               value={title}
@@ -99,7 +102,7 @@ export default function PostHomeworkScreen({ navigation }: PostHomeworkScreenPro
           <View className="mb-4">
             <Text className={`${colors.textSecondary} font-bold text-xs mb-2 uppercase`}>Description *</Text>
             <TextInput
-              className={`${theme === 'dark' ? 'bg-gray-700 border-gray-600 text-white' : 'bg-white border-gray-100 text-gray-900'} border rounded-2xl px-4 py-3 font-bold`}
+              className={`${theme === 'dark' ? 'bg-gray-700 border-gray-600 text-white' : 'bg-white border-gray-100 text-gray-900'} border rounded-[15px] px-4 py-3 font-bold`}
               placeholder="Describe the assignment..."
               placeholderTextColor={theme === 'dark' ? '#9CA3AF' : '#6B7280'}
               multiline
@@ -113,7 +116,7 @@ export default function PostHomeworkScreen({ navigation }: PostHomeworkScreenPro
           <View className="mb-6">
             <Text className={`${colors.textSecondary} font-bold text-xs mb-2 uppercase`}>Due Date</Text>
             <TextInput
-              className={`${theme === 'dark' ? 'bg-gray-700 border-gray-600 text-white' : 'bg-white border-gray-100 text-gray-900'} border rounded-2xl px-4 py-3 font-bold`}
+              className={`${theme === 'dark' ? 'bg-gray-700 border-gray-600 text-white' : 'bg-white border-gray-100 text-gray-900'} border rounded-[15px] px-4 py-3 font-bold`}
               placeholder="YYYY-MM-DD"
               placeholderTextColor={theme === 'dark' ? '#9CA3AF' : '#6B7280'}
               value={dueDate}
@@ -123,7 +126,7 @@ export default function PostHomeworkScreen({ navigation }: PostHomeworkScreenPro
 
           <TouchableOpacity
             onPress={handlePost}
-            className="bg-brand-yellow py-4 rounded-2xl items-center"
+            className="bg-[#1E3A8A] py-4 rounded-[15px] items-center"
             activeOpacity={0.7}
           >
             <Text className="text-amber-900 font-black text-base">Post Homework</Text>

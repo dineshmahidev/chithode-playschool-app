@@ -1,9 +1,8 @@
 import React, { useState, useCallback, memo, useMemo, useEffect } from 'react';
-import { 
-  View, Text, ScrollView, Pressable, TextInput, Alert, Modal, 
-  ActivityIndicator, FlatList, TouchableOpacity, Platform,
-  KeyboardAvoidingView, RefreshControl
-} from 'react-native';
+import { View, ScrollView, Pressable, Alert, Modal, ActivityIndicator, FlatList, TouchableOpacity, Platform, KeyboardAvoidingView, RefreshControl, Image } from 'react-native';
+import { Text, TextInput } from '../../components/ui/AppText';
+import AppStatusBar from '../../components/ui/AppStatusBar';
+import AuroraBackground from '../../components/ui/AuroraBackground';
 import DateTimePicker, { DateTimePickerEvent } from '@react-native-community/datetimepicker';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -85,19 +84,21 @@ const MonthDropdown = memo(({ activeMonth, activeYear, onSelectMonth, onSelectYe
         {/* Month Picker */}
         <Pressable 
           onPress={() => setIsMonthOpen(true)}
-          className={`flex-1 flex-row items-center justify-between px-5 py-4 rounded-3xl border ${colors.surface} ${colors.border} shadow-sm`}
+          className={`flex-1 flex-row items-center justify-between px-4 py-3 rounded-[14px] border ${colors.surface} ${colors.border}`}
+          style={{ backgroundColor: '#FFFFFF', borderColor: '#E5E7EB' }}
         >
-          <Text className={`font-black uppercase tracking-widest ${colors.text}`}>{activeMonth.name}</Text>
-          <MaterialCommunityIcons name="chevron-down" size={22} color="#F472B6" />
+          <Text className={`font-black text-[13px] uppercase tracking-widest ${colors.text}`}>{activeMonth.name}</Text>
+          <MaterialCommunityIcons name="chevron-down" size={18} color="#1E3A8A" />
         </Pressable>
 
         {/* Year Picker */}
         <Pressable 
           onPress={() => setIsYearOpen(true)}
-          className={`w-[130px] flex-row items-center justify-between px-5 py-4 rounded-3xl border ${colors.surface} ${colors.border} shadow-sm`}
+          className={`w-[120px] flex-row items-center justify-between px-4 py-3 rounded-[14px] border ${colors.surface} ${colors.border}`}
+          style={{ backgroundColor: '#FFFFFF', borderColor: '#E5E7EB' }}
         >
-          <Text className={`font-black tracking-widest ${colors.text}`}>{activeYear.code}</Text>
-          <MaterialCommunityIcons name="chevron-down" size={22} color="#F472B6" />
+          <Text className={`font-black text-[13px] tracking-widest ${colors.text}`}>{activeYear.code}</Text>
+          <MaterialCommunityIcons name="chevron-down" size={18} color="#1E3A8A" />
         </Pressable>
       </View>
 
@@ -115,7 +116,7 @@ const MonthDropdown = memo(({ activeMonth, activeYear, onSelectMonth, onSelectYe
                 <Pressable 
                   key={m.code}
                   onPress={() => { onSelectMonth(m); setIsMonthOpen(false); }}
-                  className={`w-[31%] py-5 rounded-2xl mb-3 items-center ${activeMonth.code === m.code ? 'bg-brand-pink' : (theme === 'dark' ? 'bg-gray-800' : 'bg-gray-50')}`}
+                  className={`w-[31%] py-5 rounded-2xl mb-3 items-center ${activeMonth.code === m.code ? 'bg-brand-gold' : (theme === 'dark' ? 'bg-gray-800' : 'bg-gray-50')}`}
                 >
                   <Text className={`text-[11px] font-black uppercase ${activeMonth.code === m.code ? 'text-white' : colors.textTertiary}`}>{m.name.substring(0,3)}</Text>
                 </Pressable>
@@ -145,7 +146,7 @@ const MonthDropdown = memo(({ activeMonth, activeYear, onSelectMonth, onSelectYe
                 <TouchableOpacity 
                   key={y.code}
                   onPress={() => { onSelectYear(y); setIsYearOpen(false); }}
-                  className={`w-full py-4 rounded-2xl mb-3 items-center ${activeYear.code === y.code ? 'bg-brand-pink' : (theme === 'dark' ? 'bg-gray-800' : 'bg-gray-50')}`}
+                  className={`w-full py-4 rounded-2xl mb-3 items-center ${activeYear.code === y.code ? 'bg-brand-gold' : (theme === 'dark' ? 'bg-gray-800' : 'bg-gray-50')}`}
                 >
                   <Text className={`font-black ${activeYear.code === y.code ? 'text-white' : colors.text}`}>{y.name}</Text>
                 </TouchableOpacity>
@@ -166,15 +167,15 @@ const MonthDropdown = memo(({ activeMonth, activeYear, onSelectMonth, onSelectYe
 
 const SummaryCard = memo(({ label, value, icon, color, colors, theme }: any) => (
   <View 
-    style={{ elevation: 12 }}
-    className={`p-6 rounded-2xl border flex-row items-center mr-4 min-w-[200px] shadow-2xl ${theme === 'dark' ? 'bg-[#25251d] border-gray-800' : 'bg-white border-white'}`}
+    style={{ elevation: 3 }}
+    className={`p-4 rounded-[20px] border border-[#E5E7EB] flex-row items-center mr-3 min-w-[180px] ${theme === 'dark' ? 'bg-[#1E293B] border-gray-800' : 'bg-white'}`}
   >
-    <View style={{ backgroundColor: color + '20' }} className="w-14 h-14 rounded-[22px] items-center justify-center mr-4">
-      <MaterialCommunityIcons name={icon} size={28} color={color} />
+    <View style={{ backgroundColor: color + '20' }} className="w-11 h-11 rounded-[15px] items-center justify-center mr-3">
+      <MaterialCommunityIcons name={icon} size={22} color={color} />
     </View>
     <View>
-      <Text className={`text-[9px] font-black tracking-widest leading-loose ${colors.textTertiary} uppercase`}>{label}</Text>
-      <Text className={`text-2xl font-black ${colors.text} tracking-tighter`}>{value}</Text>
+      <Text className="text-[9px] font-black tracking-widest uppercase mb-0.5" style={{ color: '#9CA3AF' }}>{label}</Text>
+      <Text className={`text-[18px] font-black ${colors.text} tracking-tight`}>{value}</Text>
     </View>
   </View>
 ));
@@ -228,63 +229,76 @@ const FeeEditorModal = memo(({ visible, onClose, item, onSave, colors, theme, st
   return (
     <Modal visible={visible} animationType="slide" transparent={false} onRequestClose={onClose}>
       <View 
-        className={`flex-1 ${theme === 'dark' ? 'bg-[#1c1c14]' : 'bg-white'}`}
-        style={{ backgroundColor: theme === 'dark' ? '#1c1c14' : '#FFFFFF' }}
+        className={`flex-1 ${theme === 'dark' ? 'bg-[#1E293B]' : 'bg-white'}`}
+        style={{ backgroundColor: theme === 'dark' ? '#1E293B' : '#FAFAF8' }}
       >
+        <AppStatusBar />
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} className="flex-1">
           <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
             {/* ── Background Gradient & 3D Illustration ── */}
             <View className="absolute top-0 left-0 right-0 h-[450px] overflow-hidden">
                 <LinearGradient
-                    colors={[theme === 'dark' ? '#831843' : '#FDF2F8', theme === 'dark' ? '#1c1c14' : '#FFFFFF']}
+                    colors={[theme === 'dark' ? '#152C68' : '#FAFAF8', theme === 'dark' ? '#1E293B' : '#FFFFFF']}
                     className="absolute inset-0"
                 />
-                <View className="absolute -top-20 -left-20 w-80 h-80 bg-brand-pink/10 rounded-full blur-3xl" />
+                <View className="absolute -top-20 -left-20 w-80 h-80 bg-brand-gold/10 rounded-full blur-3xl" />
                 <LinearGradient
-                    colors={['transparent', theme === 'dark' ? '#1c1c14' : '#FFFFFF']}
+                    colors={['transparent', theme === 'dark' ? '#1E293B' : '#FFFFFF']}
                     className="absolute bottom-0 left-0 right-0 h-40"
                 />
             </View>
 
             {/* Header */}
-            <View style={{ paddingTop: Math.max(useSafeAreaInsets().top, 20) }} className="px-6 pb-6 flex-row items-center justify-between">
-                <View className="flex-1">
+            <View style={{ paddingTop: Math.max(useSafeAreaInsets().top, 20) }} className="px-6 pb-5 flex-row items-center justify-between">
+                <View className="flex-1 mr-4">
                     <TouchableOpacity onPress={onClose} 
-                        className={`${theme === 'dark' ? 'bg-[#25251d] border-gray-800' : 'bg-white border-brand-pink/20'} w-14 h-14 rounded-2xl items-center justify-center shadow-xl border mb-6`}
+                        className={`${theme === 'dark' ? 'bg-[#1E293B] border-gray-800' : 'bg-white border-[#E5E7EB]'} w-14 h-14 rounded-[18px] items-center justify-center border mb-4`}
                     >
-                        <MaterialCommunityIcons name="close" size={28} color={theme === 'dark' ? '#FFF' : '#F472B6'} />
+                        <MaterialCommunityIcons name="close" size={24} color={theme === 'dark' ? '#FFF' : '#1E3A8A'} />
                     </TouchableOpacity>
-                    <Text className={`text-4xl font-black ${colors.text} tracking-tighter`}>
-                        {item?.id === 'NEW' ? 'Fee' : 'Update'}
+                    <Text className="text-[11px] font-bold uppercase tracking-[2px]" style={{ color: '#9CA3AF' }}>
+                        Fee Editor
                     </Text>
-                    <Text className="text-2xl font-black text-brand-pink mt-[-4px]">
-                        {item?.id === 'NEW' ? 'Entry 🏛️' : 'Record 💎'}
+                    <Text className={`text-[26px] font-black ${colors.text} tracking-tight mt-1`}>
+                        {item?.id === 'NEW' ? 'New Fee Entry' : 'Update Record'}
                     </Text>
+                    <View
+                        className="self-start flex-row items-center px-3 py-1.5 rounded-full mt-3"
+                        style={{ backgroundColor: '#EEF2FF' }}
+                    >
+                        <MaterialCommunityIcons name={item?.id === 'NEW' ? "cash-plus" : "file-edit-outline"} size={12} color="#1E3A8A" />
+                        <Text className="text-[10px] font-bold uppercase tracking-widest ml-1.5" style={{ color: '#1E3A8A' }}>
+                            {item?.id === 'NEW' ? 'Entry' : 'Record'}
+                        </Text>
+                    </View>
                 </View>
-                <View className="bg-brand-pink w-24 h-24 rounded-2xl items-center justify-center shadow-2xl border-4 border-white rotate-3 overflow-hidden">
-                    <MaterialCommunityIcons name={item?.id === 'NEW' ? "cash-plus" : "file-edit-outline"} size={48} color="white" />
+                <View
+                    className="w-16 h-16 rounded-[22px] items-center justify-center border border-[#E5E7EB]"
+                    style={{ backgroundColor: '#FFFFFF' }}
+                >
+                    <MaterialCommunityIcons name={item?.id === 'NEW' ? "cash-plus" : "file-edit-outline"} size={30} color="#1E3A8A" />
                 </View>
             </View>
 
             <View className="px-6">
               {/* Student Selection */}
-              <View className="mb-8">
-                <Text className={`text-[10px] font-black mb-4 uppercase tracking-[3px] ${colors.textTertiary} opacity-60`}>Student Detail</Text>
+              <View className="mb-6">
+                <Text className="text-[10px] font-black mb-2 uppercase tracking-widest" style={{ color: '#9CA3AF' }}>Student Detail</Text>
                 <TouchableOpacity 
                   onPress={() => item?.id === 'NEW' && setShowStudentPicker(!showStudentPicker)} 
-                  className={`p-6 rounded-[32px] border-2 flex-row justify-between items-center ${theme === 'dark' ? 'bg-black/20 border-gray-800' : 'bg-gray-50 border-gray-100'} ${item?.id !== 'NEW' ? 'opacity-60' : ''}`}
+                  className={`p-4 rounded-[16px] border flex-row justify-between items-center ${theme === 'dark' ? 'bg-black/20 border-gray-800' : 'bg-gray-50 border-[#E5E7EB]'} ${item?.id !== 'NEW' ? 'opacity-60' : ''}`}
                 >
                   <View className="flex-row items-center">
-                    <MaterialCommunityIcons name="account-search-outline" size={24} color="#F472B6" style={{ marginRight: 15 }} />
-                    <Text className={`font-black text-base ${sName ? colors.text : colors.textTertiary}`}>
+                    <MaterialCommunityIcons name="account-search-outline" size={20} color="#1E3A8A" style={{ marginRight: 10 }} />
+                    <Text className={`font-black text-[13px] ${sName ? colors.text : colors.textTertiary}`}>
                         {sName || 'Select Student Vendor'}
                     </Text>
                   </View>
-                  {item?.id === 'NEW' && <MaterialCommunityIcons name="chevron-right" size={24} color="#F472B6" />}
+                  {item?.id === 'NEW' && <MaterialCommunityIcons name="chevron-right" size={20} color="#1E3A8A" />}
                 </TouchableOpacity>
 
                 {showStudentPicker && (
-                  <View className={`mt-4 rounded-[32px] border-2 p-4 ${theme === 'dark' ? 'bg-[#25251d] border-gray-800' : 'bg-white border-brand-pink/10'} max-h-[300px] shadow-2xl`}>
+                  <View className={`mt-4 rounded-[32px] border-2 p-4 ${theme === 'dark' ? 'bg-[#1E293B] border-gray-800' : 'bg-white border-brand-gold/10'} max-h-[300px] shadow-2xl`}>
                     <TextInput 
                         className={`p-5 font-bold text-base ${colors.text} bg-black/5 dark:bg-white/5 rounded-2xl mb-4`} 
                         placeholder="Search student..." 
@@ -308,14 +322,14 @@ const FeeEditorModal = memo(({ visible, onClose, item, onSave, colors, theme, st
               </View>
 
               {/* Category and Date Row */}
-              <View className="flex-row gap-5 mb-8">
+              <View className="flex-row gap-4 mb-6">
                 <View className="flex-1">
-                    <Text className={`text-[10px] font-black mb-4 uppercase tracking-[3px] ${colors.textTertiary} opacity-60`}>Category</Text>
+                    <Text className="text-[10px] font-black mb-2 uppercase tracking-widest" style={{ color: '#9CA3AF' }}>Category</Text>
                     <TouchableOpacity 
                       onPress={() => item?.id === 'NEW' && setShowTypePicker(!showTypePicker)} 
-                      className={`p-6 rounded-[32px] border-2 flex-row justify-between items-center ${theme === 'dark' ? 'bg-black/20 border-gray-800' : 'bg-gray-50 border-gray-100'} ${item?.id !== 'NEW' ? 'opacity-60' : ''}`}
+                      className={`p-4 rounded-[16px] border flex-row justify-between items-center ${theme === 'dark' ? 'bg-black/20 border-gray-800' : 'bg-gray-50 border-[#E5E7EB]'} ${item?.id !== 'NEW' ? 'opacity-60' : ''}`}
                     >
-                      <Text className={`font-black uppercase text-[10px] tracking-widest ${selectedType ? colors.text : colors.textTertiary}`}>
+                      <Text className={`font-black uppercase text-[11px] tracking-widest ${selectedType ? colors.text : colors.textTertiary}`}>
                         {selectedType || 'Type'}
                       </Text>
                     </TouchableOpacity>
@@ -334,7 +348,7 @@ const FeeEditorModal = memo(({ visible, onClose, item, onSave, colors, theme, st
                                 className="p-5 rounded-2xl mb-1 dark:bg-white/5"
                             >
                               <Text className="font-black text-[11px] uppercase tracking-widest text-gray-600 dark:text-gray-300">{s.name}</Text>
-                              <Text className="text-[10px] font-bold text-brand-pink mt-1">₹{s.amount}</Text>
+                              <Text className="text-[10px] font-bold text-brand-gold mt-1">₹{s.amount}</Text>
                             </TouchableOpacity>
                           ))}
                         </ScrollView>
@@ -342,29 +356,29 @@ const FeeEditorModal = memo(({ visible, onClose, item, onSave, colors, theme, st
                     )}
                 </View>
                 <View className="flex-1">
-                   <Text className={`text-[10px] font-black mb-4 uppercase tracking-[3px] ${colors.textTertiary} opacity-60`}>Due Date</Text>
-                    <TouchableOpacity onPress={() => setShowPicker(true)} className={`p-6 rounded-[32px] border-2 bg-gray-50 dark:bg-black/20 border-gray-100 dark:border-gray-800 flex-row justify-between items-center`}>
-                       <Text className={`font-black text-[10px] tracking-widest ${colors.text}`}>{formatDate(dueDate)}</Text>
-                       <MaterialCommunityIcons name="calendar-clock" size={22} color="#F472B6" />
+                   <Text className="text-[10px] font-black mb-2 uppercase tracking-widest" style={{ color: '#9CA3AF' }}>Due Date</Text>
+                    <TouchableOpacity onPress={() => setShowPicker(true)} className={`p-4 rounded-[16px] border bg-gray-50 dark:bg-black/20 border-[#E5E7EB] dark:border-gray-800 flex-row justify-between items-center`}>
+                       <Text className={`font-black text-[11px] tracking-widest ${colors.text}`}>{formatDate(dueDate)}</Text>
+                       <MaterialCommunityIcons name="calendar-clock" size={20} color="#1E3A8A" />
                     </TouchableOpacity>
                    {showPicker && <DateTimePicker value={new Date(dueDate)} mode="date" display="default" onChange={(_: DateTimePickerEvent, d?: Date) => { setShowPicker(false); if(d) setDueDate(d.toISOString().split('T')[0]); }} />}
                 </View>
               </View>
 
               {/* Amount Entry */}
-              <View className="mb-12">
-                <Text className={`text-[10px] font-black mb-4 uppercase tracking-[3px] ${colors.textTertiary} opacity-60`}>Fee Amount</Text>
-                <View className={`flex-row items-center p-4 rounded-[40px] border-2 shadow-sm ${theme === 'dark' ? 'bg-black/20 border-gray-800' : 'bg-white border-brand-pink/10'}`}>
-                   <View className="bg-brand-pink w-20 h-20 rounded-[30px] items-center justify-center shadow-lg shadow-brand-pink/30">
-                     <Text className="text-4xl font-black text-white">₹</Text>
+              <View className="mb-8">
+                <Text className="text-[10px] font-black mb-2 uppercase tracking-widest" style={{ color: '#9CA3AF' }}>Fee Amount</Text>
+                <View className={`flex-row items-center p-3 rounded-[20px] border ${theme === 'dark' ? 'bg-black/20 border-gray-800' : 'bg-white border-[#E5E7EB]'}`}>
+                   <View className="w-12 h-12 rounded-[15px] items-center justify-center" style={{ backgroundColor: '#EEF2FF' }}>
+                     <Text className="text-[20px] font-black" style={{ color: '#1E3A8A' }}>₹</Text>
                    </View>
                    <TextInput 
-                        className={`flex-1 ml-6 text-5xl font-black ${colors.text} tracking-tighter`} 
+                        className={`flex-1 ml-3 text-[24px] font-black ${colors.text} tracking-tight`} 
                         value={amount} 
                         onChangeText={setAmount} 
                         keyboardType="numeric" 
                         placeholder="0.00"
-                        placeholderTextColor={theme === 'dark' ? '#333' : '#FBCFE8'}
+                        placeholderTextColor={theme === 'dark' ? '#333' : '#9CA3AF'}
                    />
                 </View>
               </View>
@@ -373,11 +387,11 @@ const FeeEditorModal = memo(({ visible, onClose, item, onSave, colors, theme, st
               <View className="flex-row gap-5">
                  <TouchableOpacity 
                     onPress={handleSave} 
-                    className="flex-1 bg-brand-pink p-8 rounded-[36px] items-center justify-center flex-row shadow-2xl shadow-brand-pink/40"
-                    style={{ elevation: 15 }}
+                    className="flex-1 py-4 rounded-[18px] items-center justify-center flex-row"
+                    style={{ backgroundColor: '#1E3A8A', elevation: 3 }}
                  >
-                    <MaterialCommunityIcons name="check-all" size={28} color="white" />
-                    <Text className="text-white font-black uppercase tracking-[3px] text-lg ml-3">Authorize</Text>
+                    <MaterialCommunityIcons name="check-all" size={20} color="white" />
+                    <Text className="text-white font-black uppercase tracking-widest text-[13px] ml-2">Authorize</Text>
                  </TouchableOpacity>
               </View>
             </View>
@@ -420,45 +434,45 @@ const StatusToggleModal = memo(({ visible, onClose, item, onConfirm, colors, the
         onPress={onClose} 
         className="flex-1 bg-black/60 items-center justify-center px-6"
       >
-        <View className={`${theme === 'dark' ? 'bg-[#1a1a1a]' : 'bg-white'} w-full rounded-[45px] p-8 shadow-2xl items-center`}>
+        <View className={`${theme === 'dark' ? 'bg-[#1E293B]' : 'bg-white'} w-full rounded-[24px] p-6 border border-[#E5E7EB] items-center`}>
           {/* Visual Indicator */}
           <View 
             style={{ backgroundColor: color + '15', borderColor: color + '30' }} 
-            className="w-24 h-24 rounded-[36px] items-center justify-center mb-6 border-2"
+            className="w-16 h-16 rounded-[20px] items-center justify-center mb-4 border"
           >
             <MaterialCommunityIcons 
               name={targetStatus === 'paid' ? 'check-decagram' : 'alert-circle-outline'} 
-              size={56} 
+              size={32} 
               color={color} 
             />
           </View>
 
-          <Text className={`text-2xl font-black ${colors.text} text-center tracking-tighter mb-2`}>
+          <Text className={`text-[16px] font-black ${colors.text} text-center tracking-tight mb-1.5`}>
             Update Payment Status
           </Text>
-          <Text className={`${colors.textTertiary} text-center font-bold px-4 mb-6 leading-5`}>
+          <Text className={`${colors.textTertiary} text-center text-[11px] font-bold px-2 mb-5 leading-4`}>
             {targetStatus === 'paid'
               ? 'Confirm the amount received and mark this record as PAID?'
               : <>Are you sure you want to mark this ₹{billedAmount.toLocaleString()} record as <Text style={{ color }}>UNPAID</Text>?</>}
           </Text>
 
           {targetStatus === 'paid' && (
-            <View className="w-full mb-8">
-              <Text className={`text-[10px] font-black uppercase tracking-[2px] ${colors.textTertiary} mb-2 ml-1`}>Amount received (₹)</Text>
+            <View className="w-full mb-6">
+              <Text className="text-[10px] font-black uppercase tracking-widest mb-1.5 ml-1" style={{ color: '#9CA3AF' }}>Amount received (₹)</Text>
               <View 
-                className={`flex-row items-center rounded-[24px] border-2 px-5 ${isAmountValid ? 'border-green-500/40' : 'border-red-500/60'} ${theme === 'dark' ? 'bg-gray-800' : 'bg-gray-50'}`}
+                className={`flex-row items-center rounded-[16px] border px-4 ${isAmountValid ? 'border-green-500/40' : 'border-red-500/60'} ${theme === 'dark' ? 'bg-gray-800' : 'bg-gray-50'}`}
               >
-                <Text className={`text-lg font-black ${colors.text} mr-1`}>₹</Text>
+                <Text className={`text-[14px] font-black ${colors.text} mr-1`}>₹</Text>
                 <TextInput
                   value={amount}
                   onChangeText={(t) => setAmount(t.replace(/[^0-9.]/g, ''))}
                   keyboardType="decimal-pad"
                   placeholder={String(billedAmount)}
                   placeholderTextColor="#9CA3AF"
-                  className={`flex-1 py-4 text-xl font-black ${colors.text}`}
+                  className={`flex-1 py-3 text-[16px] font-black ${colors.text}`}
                 />
               </View>
-              <View className="flex-row items-center justify-between mt-2 px-1">
+              <View className="flex-row items-center justify-between mt-1.5 px-1">
                 <Text className={`text-[10px] font-bold uppercase tracking-widest ${colors.textTertiary}`}>
                   Billed: ₹{billedAmount.toLocaleString()}
                 </Text>
@@ -469,30 +483,31 @@ const StatusToggleModal = memo(({ visible, onClose, item, onConfirm, colors, the
                 )}
               </View>
               {!isAmountValid && (
-                <Text className="text-[10px] font-black text-red-500 mt-2 ml-1">Enter an amount greater than 0</Text>
+                <Text className="text-[10px] font-black text-red-500 mt-1.5 ml-1">Enter an amount greater than 0</Text>
               )}
 
-              <Text className={`text-[10px] font-black uppercase tracking-[2px] ${colors.textTertiary} mb-2 ml-1 mt-4`}>Paid by</Text>
-              <View className={`flex-row items-center rounded-[24px] border-2 px-5 border-gray-200 dark:border-white/10 ${theme === 'dark' ? 'bg-gray-800' : 'bg-gray-50'}`}>
+              <Text className="text-[10px] font-black uppercase tracking-widest mb-1.5 ml-1 mt-3" style={{ color: '#9CA3AF' }}>Paid by</Text>
+              <View className={`flex-row items-center rounded-[16px] border px-4 border-[#E5E7EB] ${theme === 'dark' ? 'bg-gray-800' : 'bg-gray-50'}`}>
                 <MaterialCommunityIcons name="account-tie" size={18} color="#9CA3AF" />
                 <TextInput
                   value={payerName}
                   onChangeText={setPayerName}
                   placeholder="Payer name (optional)"
                   placeholderTextColor="#9CA3AF"
-                  className={`flex-1 py-4 ml-2 font-bold ${colors.text}`}
+                  className={`flex-1 py-3 ml-2 font-bold text-[13px] ${colors.text}`}
                 />
               </View>
 
-              <Text className={`text-[10px] font-black uppercase tracking-[2px] ${colors.textTertiary} mb-2 ml-1 mt-4`}>Mode of payment</Text>
+              <Text className="text-[10px] font-black uppercase tracking-widest mb-1.5 ml-1 mt-3" style={{ color: '#9CA3AF' }}>Mode of payment</Text>
               <View className="flex-row flex-wrap gap-2">
                 {PAYMENT_MODES.map((mode) => (
                   <TouchableOpacity
                     key={mode}
                     onPress={() => setPaymentMode(mode)}
-                    className={`px-4 py-2.5 rounded-2xl border-2 ${paymentMode === mode ? 'bg-brand-pink border-brand-pink' : (theme === 'dark' ? 'border-white/10 bg-gray-800' : 'border-gray-200 bg-gray-50')}`}
+                    className={`px-3.5 py-2 rounded-full border ${paymentMode === mode ? 'border-[#1E3A8A]' : (theme === 'dark' ? 'border-white/10 bg-gray-800' : 'border-[#E5E7EB] bg-gray-50')}`}
+                    style={paymentMode === mode ? { backgroundColor: '#EEF2FF' } : undefined}
                   >
-                    <Text className={`text-[10px] font-black uppercase tracking-widest ${paymentMode === mode ? 'text-white' : (theme === 'dark' ? 'text-gray-400' : 'text-gray-500')}`}>
+                    <Text className={`text-[10px] font-black uppercase tracking-widest ${paymentMode === mode ? 'text-[#1E3A8A]' : (theme === 'dark' ? 'text-gray-400' : 'text-gray-500')}`}>
                       {mode}
                     </Text>
                   </TouchableOpacity>
@@ -502,7 +517,7 @@ const StatusToggleModal = memo(({ visible, onClose, item, onConfirm, colors, the
           )}
 
           {/* Action Buttons */}
-          <View className="w-full gap-4">
+          <View className="w-full gap-3">
             <TouchableOpacity 
               onPress={() => onConfirm({
                 ...item,
@@ -512,17 +527,17 @@ const StatusToggleModal = memo(({ visible, onClose, item, onConfirm, colors, the
               })}
               disabled={targetStatus === 'paid' && !isAmountValid}
               style={{ backgroundColor: color, opacity: targetStatus === 'paid' && !isAmountValid ? 0.5 : 1 }}
-              className="py-6 rounded-[28px] items-center justify-center shadow-xl flex-row"
+              className="py-4 rounded-[18px] items-center justify-center flex-row"
             >
-              <MaterialCommunityIcons name="shield-check-outline" size={24} color="white" />
-              <Text className="text-white font-black uppercase tracking-[3px] ml-3">Yes, Update Now</Text>
+              <MaterialCommunityIcons name="shield-check-outline" size={20} color="white" />
+              <Text className="text-white font-black uppercase tracking-widest text-[13px] ml-2">Yes, Update Now</Text>
             </TouchableOpacity>
 
             <TouchableOpacity 
               onPress={onClose}
-              className="py-5 rounded-[28px] bg-gray-100 dark:bg-gray-800 items-center justify-center"
+              className="py-3.5 rounded-[18px] bg-gray-100 dark:bg-gray-800 items-center justify-center"
             >
-              <Text className="font-black text-gray-400 uppercase tracking-widest text-[10px]">Cancel Transaction</Text>
+              <Text className="font-black uppercase tracking-widest text-[10px]" style={{ color: '#9CA3AF' }}>Cancel Transaction</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -561,13 +576,13 @@ const InvoicePopupModal = memo(({ visible, onClose, payment, colors, theme, stud
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <TouchableOpacity activeOpacity={1} onPress={onClose} className="flex-1 bg-black/70 justify-center items-center px-4">
-        <TouchableOpacity activeOpacity={1} className={`${theme === 'dark' ? 'bg-[#1c1c14]' : 'bg-white'} rounded-[32px] w-full max-w-md border-4 border-brand-pink shadow-2xl overflow-hidden`}>
+        <TouchableOpacity activeOpacity={1} className={`${theme === 'dark' ? 'bg-[#1E293B]' : 'bg-white'} rounded-[32px] w-full max-w-md border-4 border-brand-gold shadow-2xl overflow-hidden`}>
           {/* Header */}
-          <View className="bg-brand-pink p-6">
+          <View className="bg-brand-gold p-6">
             <View className="flex-row items-center justify-between mb-4">
               <View className="flex-1 flex-row items-center">
                 <View className="bg-white w-12 h-12 rounded-full items-center justify-center mr-3">
-                  <MaterialCommunityIcons name="school" size={24} color="#EC4899" />
+                  <MaterialCommunityIcons name="school" size={24} color="#1E3A8A" />
                 </View>
                 <View>
                   <Text className="text-white text-xl font-black">CHITHODE HAPPYKIDS</Text>
@@ -600,7 +615,7 @@ const InvoicePopupModal = memo(({ visible, onClose, payment, colors, theme, stud
                 <View className={`${theme === 'dark' ? 'bg-gray-800' : 'bg-gray-50'} rounded-2xl p-5 border border-gray-100 dark:border-white/5`}>
                    <View className="flex-row items-center">
                       <View className="bg-brand-yellow w-14 h-14 rounded-2xl items-center justify-center mr-4 border-2 border-white shadow-sm">
-                         <MaterialCommunityIcons name="account-school" size={30} color="#92400E" />
+                         <MaterialCommunityIcons name="account-school" size={30} color="#1E3A8A" />
                       </View>
                       <View className="flex-1">
                          <Text className="font-black text-lg tracking-tighter" style={{ color: theme === 'dark' ? '#FFFFFF' : '#111827' }} numberOfLines={1}>{payment.student_name}</Text>
@@ -614,7 +629,7 @@ const InvoicePopupModal = memo(({ visible, onClose, payment, colors, theme, stud
                 <Text className={`text-sm ${colors.textSecondary} uppercase font-bold tracking-wider mb-2`}>Payer Information</Text>
                 <View className={`${theme === 'dark' ? 'bg-gray-800' : 'bg-gray-50'} rounded-2xl p-4 border border-gray-100 dark:border-white/5`}>
                   <View className="flex-row items-center mb-2">
-                    <MaterialCommunityIcons name="account-tie" size={18} color="#F472B6" />
+                    <MaterialCommunityIcons name="account-tie" size={18} color="#1E3A8A" />
                     <Text className={`${colors.textSecondary} text-xs font-bold ml-2`}>Payer Name:</Text>
                     <Text className={`${colors.text} font-bold ml-2`}>{payment.payer_name || (payment as any).parent_name || (payment as any).father_name || '---'}</Text>
                   </View>
@@ -684,7 +699,7 @@ const InvoicePopupModal = memo(({ visible, onClose, payment, colors, theme, stud
 
              <TouchableOpacity 
                 onPress={() => onDownload(payment, 'download')}
-                className="bg-brand-pink py-5 rounded-[22px] items-center justify-center flex-row shadow-xl shadow-brand-pink/30 mb-2"
+                className="bg-brand-gold py-5 rounded-[22px] items-center justify-center flex-row shadow-xl shadow-brand-gold/30 mb-2"
              >
                 <MaterialCommunityIcons name="file-pdf-box" size={24} color="white" />
                 <Text className="text-white font-black uppercase tracking-[2px] ml-3">Generate Receipt</Text>
@@ -731,16 +746,16 @@ export default function FeesManagementScreen({ navigation }: any) {
           @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap');
           body { font-family: 'Inter', sans-serif; padding: 40px; color: #1F2937; line-height: 1.5; }
           .header { text-align: center; margin-bottom: 50px; }
-          .logo { background: #F472B6; color: white; width: 60px; height: 60px; border-radius: 15px; display: inline-flex; align-items: center; justify-content: center; font-weight: 900; font-size: 24px; margin-bottom: 10px; }
+          .logo { background: #1E3A8A; color: white; width: 60px; height: 60px; border-radius: 15px; display: inline-flex; align-items: center; justify-content: center; font-weight: 900; font-size: 24px; margin-bottom: 10px; }
           .title { font-size: 28px; font-weight: 900; color: #111827; letter-spacing: -1px; }
-          .subtitle { color: #F472B6; font-weight: 700; text-transform: uppercase; font-size: 12px; letter-spacing: 2px; }
+          .subtitle { color: #1E3A8A; font-weight: 700; text-transform: uppercase; font-size: 12px; letter-spacing: 2px; }
           .receipt-box { border: 2px solid #F3F4F6; border-radius: 24px; padding: 30px; margin-top: 30px; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); }
           .row { display: flex; justify-content: space-between; margin-bottom: 15px; border-bottom: 1px dashed #E5E7EB; padding-bottom: 10px; }
           .label { font-size: 10px; font-weight: 900; color: #9CA3AF; text-transform: uppercase; letter-spacing: 1px; }
           .value { font-size: 14px; font-weight: 700; color: #1F2937; }
-          .amount-box { background: #FDF2F8; border: 1px solid #FBCFE8; padding: 20px; border-radius: 20px; text-align: center; margin-top: 40px; }
-          .amount-label { font-size: 10px; font-weight: 900; color: #DB2777; text-transform: uppercase; letter-spacing: 2px; }
-          .amount-value { font-size: 36px; font-weight: 900; color: #BE185D; margin-top: 5px; }
+          .amount-box { background: #FAFAF8; border: 1px solid #FEF3C7; padding: 20px; border-radius: 20px; text-align: center; margin-top: 40px; }
+          .amount-label { font-size: 10px; font-weight: 900; color: #B8860B; text-transform: uppercase; letter-spacing: 2px; }
+          .amount-value { font-size: 36px; font-weight: 900; color: #A67C00; margin-top: 5px; }
           .paid-stamp { border: 3px solid #10B981; color: #10B981; display: inline-block; padding: 5px 20px; border-radius: 10px; font-weight: 900; transform: rotate(-10deg); position: absolute; top: 100px; right: 80px; font-size: 24px; opacity: 0.5; }
           .footer { margin-top: 60px; text-align: center; font-size: 10px; color: #9CA3AF; border-top: 1px solid #F3F4F6; padding-top: 20px; }
           .contact-info { font-size: 10px; font-weight: 700; color: #4B5563; margin-top: 5px; }
@@ -1175,18 +1190,18 @@ export default function FeesManagementScreen({ navigation }: any) {
 
     return (
       <View 
-        style={{ elevation: 8 }}
-        className={`mx-6 rounded-2xl border-2 mb-6 overflow-hidden shadow-xl ${theme === 'dark' ? 'bg-[#1a1a18] border-gray-800' : 'bg-white border-brand-pink/5'}`}
+        style={{ elevation: 3 }}
+        className={`mx-6 rounded-[20px] border border-[#E5E7EB] mb-4 overflow-hidden ${theme === 'dark' ? 'bg-[#1E293B] border-gray-800' : 'bg-white'}`}
       >
-         <View className="flex-row items-center justify-between p-6">
+         <View className="flex-row items-center justify-between p-4">
             <View className="flex-row items-center flex-1">
-               <View className={`w-16 h-16 rounded-[24px] items-center justify-center mr-4 ${isOverdue ? 'bg-red-500' : 'bg-brand-pink'}`}>
-                 <MaterialCommunityIcons name="account-school-outline" size={36} color="white" />
+               <View className={`w-11 h-11 rounded-[15px] items-center justify-center mr-3 ${isOverdue ? 'bg-red-500' : 'bg-[#EEF2FF]'}`}>
+                 <MaterialCommunityIcons name="account-school-outline" size={22} color={isOverdue ? 'white' : '#1E3A8A'} />
                </View>
                <View className="flex-1">
-                  <Text className="font-black text-xl tracking-tighter" style={{ color: theme === 'dark' ? '#FFFFFF' : '#111827' }} numberOfLines={1}>{item.student_name}</Text>
-                   <View className="flex-row flex-wrap items-center mt-1 gap-x-3 gap-y-1">
-                      <Text className={`text-[9px] font-black uppercase tracking-widest ${colors.textTertiary} opacity-60`}>
+                  <Text className="font-black text-[14px] tracking-tight" style={{ color: theme === 'dark' ? '#FFFFFF' : '#111827' }} numberOfLines={1}>{item.student_name}</Text>
+                   <View className="flex-row flex-wrap items-center mt-1 gap-x-2">
+                      <Text className={`text-[9px] font-black uppercase tracking-widest ${colors.textTertiary}`}>
                            ID: {displayId}
                       </Text>
                       <Text className={`text-[9px] font-black uppercase tracking-widest ${isOverdue ? "text-red-500" : colors.textTertiary}`}>
@@ -1203,7 +1218,7 @@ export default function FeesManagementScreen({ navigation }: any) {
             
             <TouchableOpacity 
               onPress={() => toggleStatus(item as any)}
-              className={`px-5 py-2.5 rounded-[18px] shadow-sm ${item.status?.toLowerCase() === 'paid' ? 'bg-green-500' : 'bg-red-500'}`}
+              className={`px-4 py-2 rounded-full ml-2 ${item.status?.toLowerCase() === 'paid' ? 'bg-green-500' : 'bg-red-500'}`}
             >
                <Text className="text-[10px] font-black text-white uppercase tracking-widest">
                   {item.status?.toUpperCase()}
@@ -1211,38 +1226,38 @@ export default function FeesManagementScreen({ navigation }: any) {
             </TouchableOpacity>
          </View>
          
-         <LinearGradient
-            colors={theme === 'dark' ? ['#25251d', '#1c1c14'] : ['#FDF2F8', '#F9FAFB']}
-            className="p-6 flex-row justify-between items-center border-t border-gray-100 dark:border-gray-800"
+         <View
+            className={`p-4 flex-row justify-between items-center border-t ${theme === 'dark' ? 'border-gray-800 bg-[#152347]' : 'border-[#F1F5F9] bg-[#FAFAF8]'}`}
          >
             <View>
-               <Text className={`text-[9px] font-black uppercase tracking-[3px] ${colors.textTertiary} mb-1 opacity-60`}>{item.type}</Text>
-               <Text className={`font-black text-3xl tracking-tighter ${colors.text}`}>₹{item.amount.toLocaleString()}</Text>
+               <Text className={`text-[9px] font-black uppercase tracking-widest ${colors.textTertiary} mb-0.5`}>{item.type}</Text>
+               <Text className={`font-black text-[22px] tracking-tight ${colors.text}`}>₹{item.amount.toLocaleString()}</Text>
             </View>
-                        <View className="flex-row gap-4">
+                        <View className="flex-row gap-3">
                {(item.status?.toLowerCase() === 'paid') && (
                  <>
                   <TouchableOpacity 
                     onPress={() => { setSelectedInvoice(item); setInvoiceModalVisible(true); }} 
-                    className="w-14 h-14 rounded-2xl bg-white dark:bg-white/10 border border-gray-100 dark:border-white/10 items-center justify-center shadow-sm"
+                    className="w-11 h-11 rounded-[15px] bg-white border border-[#E5E7EB] items-center justify-center"
                   >
-                    <MaterialCommunityIcons name="eye-outline" size={26} color={theme === 'dark' ? '#F472B6' : '#F472B6'} />
+                    <MaterialCommunityIcons name="eye-outline" size={20} color="#1E3A8A" />
                   </TouchableOpacity>
                   
                   <TouchableOpacity 
                     onPress={() => handleInvoiceAction(item as any, 'download')} 
-                    className="w-14 h-14 rounded-2xl bg-indigo-500 items-center justify-center shadow-lg shadow-indigo-500/30"
+                    className="w-11 h-11 rounded-[15px] items-center justify-center"
+                    style={{ backgroundColor: '#1E3A8A' }}
                   >
-                    <MaterialCommunityIcons name="file-download-outline" size={26} color="white" />
+                    <MaterialCommunityIcons name="file-download-outline" size={20} color="white" />
                   </TouchableOpacity>
                  </>
                )}
              </View>
-         </LinearGradient>
+         </View>
          
          {isOverdue && (
-            <View className="bg-red-500 py-1.5 items-center">
-                <Text className="text-[10px] font-black text-white uppercase tracking-[4px]">Delayed Payment</Text>
+            <View className="bg-red-500 py-1 items-center">
+                <Text className="text-[9px] font-black text-white uppercase tracking-widest">Delayed Payment</Text>
             </View>
          )}
       </View>
@@ -1250,28 +1265,42 @@ export default function FeesManagementScreen({ navigation }: any) {
   }, [colors, theme]);
 
   const ListHeader = useMemo(() => (
-    <View className={`${theme === 'dark' ? 'bg-[#1c1c14]' : 'bg-white'}`}>
-      {/* ── Background Header Illustration ── */}
-      <View className="absolute top-0 left-0 right-0 h-[450px] overflow-hidden">
-          <LinearGradient
-              colors={[theme === 'dark' ? '#831843' : '#FDF2F8', theme === 'dark' ? '#1c1c14' : '#FFFFFF']}
-              className="absolute inset-0"
-          />
-      </View>
-
+    <View className={theme === 'dark' ? 'bg-[#1E293B]' : ''}>
       {/* Header */}
       <View style={{ paddingTop: Math.max(insets.top, 20) }} className="px-6 pb-4">
         <View className="flex-row items-center justify-between">
-          <View className="flex-1">
+          <View className="flex-1 mr-4">
             <TouchableOpacity onPress={() => navigation.goBack()} 
-              className={`${theme === 'dark' ? 'bg-[#25251d] border-gray-800' : 'bg-white border-brand-pink/20'} w-14 h-14 rounded-2xl items-center justify-center shadow-xl border mb-6`}>
-              <MaterialCommunityIcons name="arrow-left" size={28} color={theme === 'dark' ? '#FFF' : '#F472B6'} />
+              className={`${theme === 'dark' ? 'bg-[#1E293B] border-gray-800' : 'bg-white border-[#E5E7EB]'} w-14 h-14 rounded-[18px] items-center justify-center border mb-4`}>
+              <MaterialCommunityIcons name="arrow-left" size={24} color={theme === 'dark' ? '#FFF' : '#1E3A8A'} />
             </TouchableOpacity>
-            <Text className={`text-5xl font-black ${colors.text} tracking-tighter`}>School</Text>
-            <Text className="text-2xl font-black text-brand-pink mt-[-4px]">Treasury ✓</Text>
+            <Text className="text-[11px] font-bold uppercase tracking-[2px]" style={{ color: '#9CA3AF' }}>
+              Finance Console
+            </Text>
+            <Text className={`text-[26px] font-black ${colors.text} tracking-tight mt-1`}>Fee Portal</Text>
+            <View
+              className="self-start flex-row items-center px-3 py-1.5 rounded-full mt-3"
+              style={{ backgroundColor: '#EEF2FF' }}
+            >
+              <Image
+                source={require('../../assets/icons/wallet.png')}
+                style={{ width: 12, height: 12 }}
+                resizeMode="contain"
+              />
+              <Text className="text-[10px] font-bold uppercase tracking-widest ml-1.5" style={{ color: '#1E3A8A' }}>
+                School Treasury
+              </Text>
+            </View>
           </View>
-          <View className="bg-brand-pink w-24 h-24 rounded-2xl items-center justify-center shadow-2xl border-4 border-white rotate-3 relative overflow-hidden">
-            <MaterialCommunityIcons name="cash-multiple" size={48} color="white" />
+          <View
+            className="w-16 h-16 rounded-[22px] items-center justify-center border border-[#E5E7EB]"
+            style={{ backgroundColor: '#FFFFFF' }}
+          >
+            <Image
+              source={require('../../assets/icons/wallet.png')}
+              style={{ width: 34, height: 34 }}
+              resizeMode="contain"
+            />
           </View>
         </View>
       </View>
@@ -1295,35 +1324,36 @@ export default function FeesManagementScreen({ navigation }: any) {
           <SummaryCard label="COLLECTED" value={`₹${stats.paid.toLocaleString()}`} icon="check-decagram-outline" color="#10B981" colors={colors} theme={theme} />
           <SummaryCard label="OVERDUE" value={`₹${stats.overdue.toLocaleString()}`} icon="clock-alert-outline" color="#EF4444" colors={colors} theme={theme} />
           <SummaryCard label="PENDING" value={`₹${stats.pending.toLocaleString()}`} icon="alert-circle-outline" color="#F59E0B" colors={colors} theme={theme} />
-          <SummaryCard label="TOTAL RECORDS" value={stats.count} icon="file-document-outline" color="#F472B6" colors={colors} theme={theme} />
+          <SummaryCard label="TOTAL RECORDS" value={stats.count} icon="file-document-outline" color="#1E3A8A" colors={colors} theme={theme} />
         </ScrollView>
       </View>
 
 
       {/* Category Selection Dropdown */}
       <View className="px-6 mb-8 mt-2">
-        <Text className={`text-[10px] font-black uppercase tracking-[3px] ${colors.textTertiary} mb-5 opacity-70`}>Operational Ledger</Text>
+        <Text className="text-[10px] font-black uppercase tracking-widest mb-3 opacity-70" style={{ color: '#9CA3AF' }}>Operational Ledger</Text>
         <TouchableOpacity 
           onPress={() => setIsTypeDropdownOpen(true)}
           activeOpacity={0.9}
-          className={`${theme === 'dark' ? 'bg-[#25251d] border-gray-800' : 'bg-white border-brand-pink/10'} p-6 rounded-2xl border shadow-xl flex-row items-center justify-between`}
+          className={`${theme === 'dark' ? 'bg-[#1E293B] border-gray-800' : 'bg-white border-[#E5E7EB]'} p-4 rounded-[20px] border flex-row items-center justify-between`}
+          style={{ elevation: 3 }}
         >
           <View className="flex-row items-center">
-            <View className="bg-brand-pink w-14 h-14 rounded-[22px] items-center justify-center mr-4 shadow-lg shadow-brand-pink/20">
+            <View className="w-11 h-11 rounded-[15px] items-center justify-center mr-3" style={{ backgroundColor: '#EEF2FF' }}>
               <MaterialCommunityIcons 
                 name={activeTab === 'manage' ? 'calendar-month' : (activeTab === 'admission' ? 'account-plus' : 'history')} 
-                size={28} 
-                color="white" 
+                size={22} 
+                color="#1E3A8A" 
               />
             </View>
             <View>
-              <Text className={`text-[10px] font-black uppercase tracking-widest ${colors.textTertiary} opacity-60`}>Current View</Text>
-              <Text className={`text-xl font-black ${colors.text} tracking-tighter`}>
+              <Text className="text-[10px] font-black uppercase tracking-widest opacity-70" style={{ color: '#9CA3AF' }}>Current View</Text>
+              <Text className={`text-[14px] font-black ${colors.text} tracking-tight`}>
                 {activeTab === 'manage' ? 'Monthly Dues' : (activeTab === 'admission' ? 'Admissions' : 'Transaction Log')}
               </Text>
             </View>
           </View>
-          <MaterialCommunityIcons name="chevron-down" size={28} color={theme === 'dark' ? '#F472B6' : colors.textTertiary} />
+          <MaterialCommunityIcons name="chevron-down" size={22} color={theme === 'dark' ? '#9CA3AF' : colors.textTertiary} />
         </TouchableOpacity>
       </View>
 
@@ -1334,7 +1364,7 @@ export default function FeesManagementScreen({ navigation }: any) {
             {activeTab === 'admission' && (
               <TouchableOpacity 
                   onPress={() => setEditModal({ visible: true, item: { id: 'NEW', student_id: '', student_name: '', amount: 0, type: activeTab === 'admission' ? 'Admission' : 'Monthly Fee', status: 'unpaid', date: new Date().toISOString().split('T')[0], due_date: new Date().toISOString().split('T')[0] } as any })}
-                  className="bg-brand-pink w-14 h-14 rounded-[24px] items-center justify-center shadow-2xl"
+                  className="bg-brand-gold w-14 h-14 rounded-[24px] items-center justify-center shadow-2xl"
                   style={{ elevation: 15 }}
               >
                   <MaterialCommunityIcons name="plus" size={36} color="white" />
@@ -1349,7 +1379,8 @@ export default function FeesManagementScreen({ navigation }: any) {
   ), [activeTab, activeMonth, activeYear, colors, theme, stats, searchQuery, isTypeDropdownOpen, insets]);
 
   return (
-    <View style={{ flex: 1, backgroundColor: theme === 'dark' ? '#1c1c14' : '#FFFFFF' }}>
+    <View style={{ flex: 1, backgroundColor: theme === 'dark' ? '#1E293B' : '#FAFAF8' }}>
+      <AuroraBackground />
       <FlatList
         data={activeTab === 'list' ? [] : filteredFees}
         keyExtractor={(item) => item.id}
@@ -1359,9 +1390,9 @@ export default function FeesManagementScreen({ navigation }: any) {
           <RefreshControl
             refreshing={refreshing}
             onRefresh={onRefresh}
-            tintColor="#F472B6"
-            colors={["#F472B6"]}
-            progressBackgroundColor={theme === 'dark' ? '#1c1c14' : '#FFFFFF'}
+            tintColor="#1E3A8A"
+            colors={["#1E3A8A"]}
+            progressBackgroundColor={theme === 'dark' ? '#1E293B' : '#FFFFFF'}
           />
         }
         ListEmptyComponent={activeTab === 'list' ? (
@@ -1369,7 +1400,7 @@ export default function FeesManagementScreen({ navigation }: any) {
                 {feeStructures.map(f => (
                     <View key={f.id} className={`p-6 rounded-[32px] border mb-4 ${colors.surface} ${colors.border}`}>
                         <Text className={`font-black text-lg ${colors.text}`}>{f.name}</Text>
-                        <Text className="text-brand-pink font-black text-2xl">₹{f.amount}</Text>
+                        <Text className="text-brand-gold font-black text-2xl">₹{f.amount}</Text>
                     </View>
                 ))}
             </View>
@@ -1431,10 +1462,10 @@ export default function FeesManagementScreen({ navigation }: any) {
                 <TouchableOpacity
                   key={opt.id}
                   onPress={() => { setActiveTab(opt.id); setIsTypeDropdownOpen(false); }}
-                  className={`flex-row items-center p-5 rounded-[24px] mb-3 ${activeTab === opt.id ? 'bg-brand-pink shadow-lg shadow-brand-pink/30' : (theme === 'dark' ? 'bg-gray-800' : 'bg-gray-50')}`}
+                  className={`flex-row items-center p-5 rounded-[24px] mb-3 ${activeTab === opt.id ? 'bg-brand-gold shadow-lg shadow-brand-gold/30' : (theme === 'dark' ? 'bg-gray-800' : 'bg-gray-50')}`}
                 >
-                  <View className={`w-10 h-10 rounded-xl items-center justify-center mr-4 ${activeTab === opt.id ? 'bg-white/20' : 'bg-brand-pink/10'}`}>
-                    <MaterialCommunityIcons name={opt.icon as any} size={22} color={activeTab === opt.id ? 'white' : '#F472B6'} />
+                  <View className={`w-10 h-10 rounded-xl items-center justify-center mr-4 ${activeTab === opt.id ? 'bg-white/20' : 'bg-brand-gold/10'}`}>
+                    <MaterialCommunityIcons name={opt.icon as any} size={22} color={activeTab === opt.id ? 'white' : '#1E3A8A'} />
                   </View>
                   <Text className={`font-black text-base ${activeTab === opt.id ? 'text-white' : colors.text}`}>{opt.label}</Text>
                 </TouchableOpacity>
@@ -1453,7 +1484,7 @@ export default function FeesManagementScreen({ navigation }: any) {
 
       {(isLocalLoading || isProcessingPdf) && (
           <View className="absolute inset-0 bg-black/40 flex items-center justify-center z-50">
-             <ActivityIndicator color="#F472B6" size="large" />
+             <ActivityIndicator color="#1E3A8A" size="large" />
              <Text className="text-white font-black mt-4 uppercase tracking-[3px] text-[10px]">Processing Finance Document...</Text>
           </View>
       )}

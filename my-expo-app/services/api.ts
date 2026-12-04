@@ -1,9 +1,11 @@
 import axios from 'axios';
 
 // Backend running on the development machine (phone must be on the same Wi-Fi)
-// Find the IP with `ipconfig` (IPv4 Address)
+// Find the IP with `ipconfig` (IPv4 Address). Laravel is served by
+// `php artisan serve` on port 8000; Apache on port 80 is not used here.
 const LOCAL_IP = '10.185.172.139';
-const LOCAL_ROOT = `http://${LOCAL_IP}/chithode-playschool-app-main/school-backend/public`;
+const LOCAL_PORT = 8000;
+const LOCAL_ROOT = `http://${LOCAL_IP}:${LOCAL_PORT}`;
 const PROD_ROOT = 'https://app.chithodehappykids.com';
 
 // Build-time overrides (set in codemagic.yaml / EAS):

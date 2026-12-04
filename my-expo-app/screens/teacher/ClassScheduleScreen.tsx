@@ -1,8 +1,15 @@
 import React from 'react';
-import { View, Text, ScrollView, TouchableOpacity } from 'react-native';
+import { View, ScrollView, TouchableOpacity } from 'react-native';
+import { Text } from '../../components/ui/AppText';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useTheme } from '../../contexts/ThemeContext';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import Card from '../../components/ui/Card';
+import ScreenHeader from '../../components/ui/ScreenHeader';
+import SectionHeader from '../../components/ui/SectionHeader';
+import StickerIcon from '../../components/ui/StickerIcon';
+import AuroraBackground from '../../components/ui/AuroraBackground';
+import { palette, fontSize } from '../../components/ui/tokens';
 
 interface NavigationProps {
   navigate: (screen: string) => void;
@@ -12,6 +19,9 @@ interface NavigationProps {
 interface ClassScheduleScreenProps {
   navigation: NavigationProps;
 }
+
+const CALENDAR = require('../../assets/icons/calendar.png');
+const NOTE_BOOK = require('../../assets/icons/note-book.png');
 
 export default function ClassScheduleScreen({ navigation }: ClassScheduleScreenProps) {
   const { colors, theme } = useTheme();
@@ -25,52 +35,43 @@ export default function ClassScheduleScreen({ navigation }: ClassScheduleScreenP
   ];
 
   return (
-    <SafeAreaView className={`flex-1 ${colors.background}`}>
-      <View className="px-6 pt-4 pb-4">
-        <View className="flex-row items-center justify-between">
-          <View className="flex-1">
-            <TouchableOpacity 
-              onPress={() => navigation.goBack()} 
-              className={`mb-4 ${colors.surface} w-12 h-12 rounded-2xl items-center justify-center border ${colors.border}`}
-              activeOpacity={0.7}
-            >
-              <MaterialCommunityIcons name="arrow-left" size={28} color={theme === 'dark' ? '#FFF' : '#000'} />
+    <SafeAreaView className="flex-1" style={{ backgroundColor: theme === 'dark' ? colors.backgroundHex : '#FAFAF8' }}>
+      <AuroraBackground />
+      <ScreenHeader
+        eyebrow="Schedule"
+        title="Class Schedule"
+        right={
+          <View className="flex-row items-center">
+            <TouchableOpacity onPress={() => navigation.goBack()} className={`w-14 h-14 rounded-[18px] items-center justify-center border mr-2 ${colors.surface} border-[#E5E7EB]`} activeOpacity={0.7}>
+              <MaterialCommunityIcons name="arrow-left" size={24} color={theme === 'dark' ? '#FFF' : palette.navy} />
             </TouchableOpacity>
-            <Text className={`text-4xl font-black ${colors.text} tracking-tighter`}>Class</Text>
-            <Text className="text-2xl font-bold text-brand-pink">Schedule 📅</Text>
+            <StickerIcon source={CALENDAR} box={48} size={30} tint="#EEF2FF" />
           </View>
-          <View className="bg-brand-yellow w-16 h-16 rounded-3xl items-center justify-center">
-            <MaterialCommunityIcons name="calendar-clock" size={32} color="#92400E" />
-          </View>
-        </View>
-      </View>
+        }
+      />
 
       <ScrollView className="flex-1 px-6" showsVerticalScrollIndicator={false}>
-        <Text className={`text-xl font-black ${colors.text} mb-4 ml-1 uppercase tracking-widest opacity-60`}>
-          Today's Classes
-        </Text>
+        <SectionHeader title="Today's Classes" />
 
         {schedule.map((item) => (
-          <View key={item.id} className={`${colors.surface} rounded-2xl p-5 mb-4 border ${colors.border}`}>
-            <View className="flex-row items-center mb-3">
-              <View className="bg-brand-pink p-3 rounded-2xl mr-4">
-                <MaterialCommunityIcons name="clock-outline" size={24} color="white" />
-              </View>
-              <View className="flex-1">
-                <Text className={`font-black ${colors.text} text-lg mb-1`}>{item.subject}</Text>
-                <Text className={`text-xs ${colors.textSecondary}`}>Class {item.class}</Text>
+          <Card key={item.id} className="mb-3">
+            <View className="flex-row items-center mb-2">
+              <StickerIcon source={NOTE_BOOK} box={44} size={24} tint="#FEF3C7" />
+              <View className="flex-1 ml-3 mr-2">
+                <Text className={`font-black ${colors.text} tracking-tight`} style={{ fontSize: fontSize.body }} numberOfLines={1}>{item.subject}</Text>
+                <Text className={`${colors.textSecondary}`} style={{ fontSize: fontSize.tiny }}>Class {item.class}</Text>
               </View>
             </View>
-            <View className="flex-row items-center justify-between">
+            <View className="flex-row items-center justify-between mt-1">
               <View className="flex-row items-center">
-                <MaterialCommunityIcons name="map-marker" size={16} color={theme === 'dark' ? '#9CA3AF' : '#6B7280'} />
-                <Text className={`text-sm ${colors.textTertiary} ml-2`}>{item.room}</Text>
+                <MaterialCommunityIcons name="map-marker" size={14} color={theme === 'dark' ? '#9CA3AF' : palette.muted} />
+                <Text className={`${colors.textTertiary}`} style={{ fontSize: fontSize.small }} numberOfLines={1}>{item.room}</Text>
               </View>
-              <Text className={`text-sm ${colors.textTertiary} font-bold`}>{item.time}</Text>
+              <Text className={`${colors.textTertiary} font-bold`} style={{ fontSize: fontSize.small }}>{item.time}</Text>
             </View>
-          </View>
+          </Card>
         ))}
-        <View className="h-32" />
+        <View className="h-28" />
       </ScrollView>
     </SafeAreaView>
   );

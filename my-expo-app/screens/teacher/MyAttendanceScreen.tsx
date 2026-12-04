@@ -1,13 +1,16 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { 
-  View, Text, TouchableOpacity, ScrollView, ActivityIndicator,  Dimensions, Modal, Animated, Easing, RefreshControl
-} from 'react-native';
+import { View, TouchableOpacity, ScrollView, ActivityIndicator, Dimensions, Modal, Animated, Easing, RefreshControl } from 'react-native';
+import { Text } from '../../components/ui/AppText';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { LinearGradient } from 'expo-linear-gradient';
+import api from '../../services/api';
 import { useAuth } from '../../contexts/AuthContext';
 import { useTheme } from '../../contexts/ThemeContext';
-import api from '../../services/api';
+import Card from '../../components/ui/Card';
+import ScreenHeader from '../../components/ui/ScreenHeader';
+import StickerIcon from '../../components/ui/StickerIcon';
+import AuroraBackground from '../../components/ui/AuroraBackground';
+import { palette, fontSize } from '../../components/ui/tokens';
 
 const MONTHS = [
   'January', 'February', 'March', 'April', 'May', 'June',
@@ -98,58 +101,52 @@ export default function MyAttendanceScreen({ navigation }: any) {
   }, [selectedMonth, selectedYear, records]);
 
   return (
-    <View className="flex-1" style={{ backgroundColor: colors.background }}>
-      {/* ── Background Decoration ── */}
-      <View className="absolute top-0 left-0 right-0 h-[450px] overflow-hidden">
-        <LinearGradient
-          colors={isDark ? ['#3d1d2b', colors.backgroundHex] : ['#FDF2F8', '#FFFFFF']}
-          className="absolute inset-0"
-        />
-      </View>
-
+    <View className="flex-1" style={{ backgroundColor: isDark ? colors.backgroundHex : '#FAFAF8' }}>
+      <AuroraBackground />
       <View className="flex-1">
         {/* Header */}
-        <View style={{ paddingTop: Math.max(insets.top, 20) }} className="px-6 pb-6">
-          <View className="flex-row items-center justify-between">
-            <View>
+        <ScreenHeader
+          eyebrow="Duty Log"
+          title="My Duty"
+          subtitle="Attendance"
+          right={
+            <View className="flex-row items-center">
               <TouchableOpacity 
                 onPress={() => navigation.goBack()}
-                className={`w-12 h-12 rounded-2xl items-center justify-center border mb-6 ${isDark ? 'bg-white/5 border-white/10' : 'bg-white border-pink-100 shadow-sm'}`}
+                className={`w-14 h-14 rounded-[18px] items-center justify-center border mr-2 ${isDark ? 'bg-white/5 border-white/10' : 'bg-white border-[#E5E7EB]'}`}
               >
-                <MaterialCommunityIcons name="arrow-left" size={24} color={isDark ? '#FFF' : '#F472B6'} />
+                <MaterialCommunityIcons name="arrow-left" size={24} color={isDark ? '#FFF' : palette.navy} />
               </TouchableOpacity>
-              <Text className={`text-4xl font-black tracking-tighter ${colors.text}`}>My Duty</Text>
-              <Text className="text-2xl font-bold text-brand-pink mt-[-4px]">Attendance 🛡️</Text>
+              <TouchableOpacity 
+                onPress={() => setShowMonthDropdown(true)}
+                className={`w-16 h-16 rounded-[22px] items-center justify-center border ${isDark ? 'bg-white/5 border-white/10' : 'bg-white border-[#E5E7EB]'}`}
+              >
+                 <StickerIcon source={require('../../assets/icons/note-book.png')} size={30} box={52} tint="transparent" />
+              </TouchableOpacity>
             </View>
-            <TouchableOpacity 
-              onPress={() => setShowMonthDropdown(true)}
-              className="bg-brand-pink w-20 h-20 rounded-[28px] items-center justify-center border-4 border-white shadow-2xl rotate-3 overflow-hidden"
-            >
-               <MaterialCommunityIcons name="calendar-account" size={40} color="white" />
-            </TouchableOpacity>
-          </View>
+          }
+        />
 
-          {/* Stats Bar */}
-          <View className="flex-row gap-3 mt-8">
-             <View className={`${isDark ? 'bg-white/5' : 'bg-white'} flex-1 p-5 rounded-[28px] border ${isDark ? 'border-white/5' : 'border-gray-50 shadow-sm'} items-center`}>
-                <Text className="text-green-500 text-2xl font-black">{stats.present}</Text>
-                <Text className="text-gray-400 text-[8px] font-black uppercase tracking-widest mt-1">Present</Text>
-             </View>
-             <View className={`${isDark ? 'bg-white/5' : 'bg-white'} flex-1 p-5 rounded-[28px] border ${isDark ? 'border-white/5' : 'border-gray-50 shadow-sm'} items-center`}>
-                <Text className="text-orange-500 text-2xl font-black">{stats.late}</Text>
-                <Text className="text-gray-400 text-[8px] font-black uppercase tracking-widest mt-1">Late</Text>
-             </View>
-             <View className={`${isDark ? 'bg-white/5' : 'bg-white'} flex-1 p-5 rounded-[28px] border ${isDark ? 'border-white/5' : 'border-gray-50 shadow-sm'} items-center`}>
-                <Text className={`text-2xl font-black ${colors.text}`}>{stats.total}</Text>
-                <Text className="text-gray-400 text-[8px] font-black uppercase tracking-widest mt-1">Logged</Text>
-             </View>
-          </View>
+        {/* Stats Bar */}
+        <View className="flex-row px-6 mb-4" style={{ columnGap: 10 }}>
+           <Card className="flex-1 p-4 items-center">
+              <Text className="font-black" style={{ color: palette.green, fontSize: fontSize.title }}>{stats.present}</Text>
+              <Text className="font-black uppercase tracking-widest mt-1" style={{ color: '#9CA3AF', fontSize: 8 }}>Present</Text>
+           </Card>
+           <Card className="flex-1 p-4 items-center">
+              <Text className="font-black" style={{ color: '#92400E', fontSize: fontSize.title }}>{stats.late}</Text>
+              <Text className="font-black uppercase tracking-widest mt-1" style={{ color: '#9CA3AF', fontSize: 8 }}>Late</Text>
+           </Card>
+           <Card className="flex-1 p-4 items-center">
+              <Text className={`font-black ${colors.text}`} style={{ fontSize: fontSize.title }}>{stats.total}</Text>
+              <Text className="font-black uppercase tracking-widest mt-1" style={{ color: '#9CA3AF', fontSize: 8 }}>Logged</Text>
+           </Card>
         </View>
 
         <View className="flex-row items-center justify-between px-6 mb-4">
-            <Text className={`font-black ${colors.text} text-lg`}>{MONTHS[selectedMonth]} {selectedYear}</Text>
-            <View className="bg-pink-100 dark:bg-pink-500/10 px-3 py-1 rounded-full border border-pink-200 dark:border-pink-500/20">
-               <Text className="text-brand-pink text-[9px] font-black uppercase tracking-widest">Monthly Pulse</Text>
+            <Text className={`font-black ${colors.text} text-[13px]`}>{MONTHS[selectedMonth]} {selectedYear}</Text>
+            <View className="bg-amber-100 dark:bg-amber-500/10 px-3 py-1 rounded-full border border-amber-200 dark:border-amber-500/20">
+               <Text className="text-[#1E3A8A] text-[9px] font-black uppercase tracking-widest">Monthly Pulse</Text>
             </View>
         </View>
 
@@ -160,26 +157,26 @@ export default function MyAttendanceScreen({ navigation }: any) {
                 <RefreshControl 
                     refreshing={isRefreshing} 
                     onRefresh={onRefresh}
-                    colors={['#F472B6']}
-                    tintColor={isDark ? '#FFF' : '#F472B6'}
+                    colors={['#1E3A8A']}
+                    tintColor={isDark ? '#FFF' : '#1E3A8A'}
                 />
             }
         >
           {isLoading ? (
-            <ActivityIndicator size="large" color="#F472B6" style={{ marginTop: 50 }} />
+            <ActivityIndicator size="large" color="#1E3A8A" style={{ marginTop: 50 }} />
           ) : (
             attendanceData.map((item, index) => (
               <View 
                 key={index}
-                className={`mb-5 p-5 rounded-[36px] border flex-row items-center justify-between ${isDark ? 'bg-white/5 border-white/5' : 'bg-white border-gray-50 shadow-sm'}`}
+                className={`mb-5 p-5 rounded-[20px] border flex-row items-center justify-between ${isDark ? 'bg-white/5 border-white/5' : 'bg-white border-gray-50 shadow-sm'}`}
               >
                 <View className="flex-row items-center">
-                  <View className={`w-14 h-14 rounded-2xl items-center justify-center mr-4 ${
+                  <View className={`w-11 h-11 rounded-[15px] items-center justify-center mr-3 ${
                     item.status === 'present' ? 'bg-green-500/10' : 
                     item.status === 'absent' ? 'bg-red-500/10' : 
                     item.status === 'late' ? 'bg-orange-500/10' : (isDark ? 'bg-white/5' : 'bg-gray-100')
                   }`}>
-                    <Text className={`font-black text-xl ${
+                    <Text className={`font-black text-[14px] ${
                       item.status === 'present' ? 'text-green-600' : 
                       item.status === 'absent' ? 'text-red-600' : 
                       item.status === 'late' ? 'text-orange-600' : (isDark ? 'text-gray-600' : 'text-gray-300')
@@ -187,7 +184,7 @@ export default function MyAttendanceScreen({ navigation }: any) {
                     <Text className={`text-[8px] font-black ${colors.textTertiary} uppercase`}>{item.dayName}</Text>
                   </View>
                   <View>
-                    <Text className={`font-black ${colors.text} text-sm`}>{item.date}</Text>
+                    <Text className={`font-black ${colors.text} text-[12px]`}>{item.date}</Text>
                     <View className="flex-row items-center mt-1.5 gap-3">
                       {item.inTime && (
                         <View className="flex-row items-center">
@@ -208,7 +205,7 @@ export default function MyAttendanceScreen({ navigation }: any) {
                   </View>
                 </View>
 
-                <View className={`px-4 py-2 rounded-full ${
+                <View className={`px-3 py-1.5 rounded-full ${
                   item.status === 'present' ? 'bg-green-500' : 
                   item.status === 'absent' ? 'bg-red-500' : 
                   item.status === 'late' ? 'bg-orange-500' : (isDark ? 'bg-white/10' : 'bg-gray-100')
@@ -227,14 +224,14 @@ export default function MyAttendanceScreen({ navigation }: any) {
       {/* Month Dropdown Overlay */}
       <Modal visible={showMonthDropdown} transparent animationType="fade">
         <View className="flex-1 bg-black/80 items-center justify-center px-6">
-          <View className={`${isDark ? 'bg-[#1a1a18]' : 'bg-white'} w-full rounded-[45px] p-8 shadow-2xl border border-white/10`}>
-            <Text className={`text-2xl font-black ${colors.text} mb-8 text-center tracking-tighter`}>Select Period</Text>
+          <View className={`${isDark ? 'bg-[#1E293B]' : 'bg-white'} w-full rounded-[24px] p-6 shadow-2xl border border-white/10`}>
+            <Text className={`text-[16px] font-black ${colors.text} mb-4 text-center tracking-tight`}>Select Period</Text>
             <View className="flex-row flex-wrap justify-between">
               {MONTHS.map((m, i) => (
                 <TouchableOpacity 
                    key={m}
                    onPress={() => { setSelectedMonth(i); setShowMonthDropdown(false); }}
-                   className={`w-[48%] py-4 rounded-[24px] mb-4 items-center border-2 ${selectedMonth === i ? 'bg-brand-pink border-brand-pink' : (isDark ? 'border-white/5 bg-white/5' : 'border-gray-50 bg-gray-50')}`}
+                   className={`w-[48%] py-3 rounded-[16px] mb-3 items-center border ${selectedMonth === i ? 'bg-[#1E3A8A] border-[#1E3A8A]' : (isDark ? 'border-white/5 bg-white/5' : 'border-gray-50 bg-gray-50')}`}
                 >
                   <Text className={`font-black uppercase tracking-widest text-[10px] ${selectedMonth === i ? 'text-white' : colors.textSecondary}`}>{m}</Text>
                 </TouchableOpacity>
@@ -242,9 +239,9 @@ export default function MyAttendanceScreen({ navigation }: any) {
             </View>
             <TouchableOpacity 
               onPress={() => setShowMonthDropdown(false)}
-              className="mt-6 bg-gray-100 dark:bg-white/10 py-5 rounded-[24px] items-center"
+              className="mt-6 bg-gray-100 dark:bg-white/10 py-3 rounded-[16px] items-center"
             >
-              <Text className="font-black text-gray-400 uppercase tracking-widest text-xs">Close Panel</Text>
+              <Text className="font-black text-gray-400 uppercase tracking-widest text-[11px]">Close Panel</Text>
             </TouchableOpacity>
           </View>
         </View>

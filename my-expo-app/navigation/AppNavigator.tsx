@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
-import { View, Text, TouchableOpacity, BackHandler, Alert, ActivityIndicator, Animated, Easing, Dimensions } from 'react-native';
+import { View, TouchableOpacity, BackHandler, Alert, ActivityIndicator, Animated, Easing, Dimensions } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -54,41 +54,51 @@ type ScreenType = 'login' | 'privacyPolicy' | 'home' | 'quickAction' | 'account'
 
 export default function AppNavigator() {
   const { user, announcements, isLoading } = useAuth();
-  const { theme, colors } = useTheme();
+  const { theme, setForcedTheme } = useTheme();
   
   const [currentScreen, setCurrentScreen] = useState<ScreenType>('login');
   const [navigationStack, setNavigationStack] = useState<ScreenType[]>(['login']);
+  const navigationStackRef = useRef<ScreenType[]>(['login']);
   const [params, setParams] = useState<any>(null);
   const [isHomeBlinking, setIsHomeBlinking] = useState(false);
   const [isTransitioning, setIsTransitioning] = useState(false);
+  // Account screen is always light theme; everywhere else uses the normal auto theme
+  useEffect(() => {
+    setForcedTheme(currentScreen === 'account' ? 'light' : null);
+  }, [currentScreen, setForcedTheme]);
 
   const navigate = useCallback((screen: ScreenType, resetOrParams: boolean | any = false, screenParams: any = null) => {
     setCurrentScreen(screen);
     const finalParams = typeof resetOrParams === 'object' ? resetOrParams : screenParams;
     setParams(finalParams);
-    
-    if (resetOrParams === true) {
-      setNavigationStack([screen]);
-    } else {
-      setNavigationStack(prev => [...prev, screen]);
-    }
+
+    const nextStack = resetOrParams === true
+      ? [screen]
+      : [...navigationStackRef.current, screen];
+    navigationStackRef.current = nextStack;
+    setNavigationStack(nextStack);
   }, []);
 
   const goBack = useCallback(() => {
-    let handled = false;
-    setNavigationStack(prev => {
-      if (prev.length > 1) {
-        const newStack = [...prev];
-        newStack.pop();
-        const previousScreen = newStack[newStack.length - 1];
-        setCurrentScreen(previousScreen);
-        handled = true;
-        return newStack;
-      }
-      return prev;
-    });
-    return handled;
-  }, []);
+    const stack = navigationStackRef.current;
+    if (stack.length > 1) {
+      const nextStack = stack.slice(0, -1);
+      const previousScreen = nextStack[nextStack.length - 1];
+      navigationStackRef.current = nextStack;
+      setNavigationStack(nextStack);
+      setCurrentScreen(previousScreen);
+      return true;
+    }
+
+    if (currentScreen !== 'home') {
+      navigationStackRef.current = ['home'];
+      setNavigationStack(['home']);
+      setCurrentScreen('home');
+      return true;
+    }
+
+    return false;
+  }, [currentScreen]);
 
   const navigation = useMemo(() => ({ navigate, goBack }), [navigate, goBack]);
 
@@ -129,6 +139,7 @@ export default function AppNavigator() {
           setIsTransitioning(true);
           setTimeout(() => {
             setCurrentScreen('login');
+            navigationStackRef.current = ['login'];
             setNavigationStack(['login']);
             setIsTransitioning(false);
           }, 2000); // 2 seconds splash for logout
@@ -144,13 +155,19 @@ export default function AppNavigator() {
     }
   }, [user, isLoading, currentScreen, navigate]);
 
-  // Handle hardware back button: always return to Home, never close the app
+  // Handle hardware back button: return to previous screen (Quick Action / Home / Account)
+  // when inside a nested screen, return to Home from other tabs, and never close the app.
   useEffect(() => {
     const backAction = () => {
       // Signed out: swallow the press so the app stays open
       if (!user) return true;
 
-      // From any inner screen or tab, go straight to Home
+      const isRootTab = ['home', 'quickAction', 'account'].includes(currentScreen);
+      if (!isRootTab) {
+        goBack();
+        return true;
+      }
+
       if (currentScreen !== 'home') {
         navigate('home', true);
       }
@@ -161,7 +178,7 @@ export default function AppNavigator() {
 
     const backHandler = BackHandler.addEventListener('hardwareBackPress', backAction);
     return () => backHandler.remove();
-  }, [user, currentScreen, navigate]);
+  }, [user, currentScreen, goBack, navigate]);
 
   // ── Tab Animation Animations ──
   const homeScale = useRef(new Animated.Value(1)).current;
@@ -310,94 +327,89 @@ export default function AppNavigator() {
 
 
   return (
-    <View style={{ flex: 1, backgroundColor: theme === 'dark' ? '#1c1c14' : '#FFFFFF' }}>
+    <View style={{ flex: 1, backgroundColor: theme === 'dark' ? '#1E3A8A' : '#FAFAF8' }}>
       
       {isTabScreen ? (
         <View className="flex-1">
-          {renderInnerContent()}
-          {/* ── High-Security Centered Tab Dock ── */}
-          <View 
-            style={{ 
-              position: 'absolute',
-              bottom: Math.max(insets.bottom, 20), 
-              left: 20,
-              right: 20,
-              height: 80,
-              zIndex: 1000,
+          <View className="flex-1">
+            {renderInnerContent()}
+          </View>
+
+          {/* ── Bottom Tab Bar (weight-bridge reference style) ── */}
+          <View
+            style={{
+              backgroundColor: theme === 'dark' ? '#2D4A88' : '#FFFFFF',
+              borderTopWidth: 0,
+              height: 64 + insets.bottom,
+              paddingTop: 6,
+              paddingBottom: Math.max(insets.bottom, 8),
+              borderTopLeftRadius: 24,
+              borderTopRightRadius: 24,
+              flexDirection: 'row',
+              alignItems: 'center',
+              shadowColor: '#0F172A',
+              shadowOpacity: 0.08,
+              shadowRadius: 16,
+              shadowOffset: { width: 0, height: -4 },
+              elevation: 12,
             }}
           >
-            {/* New Premium Sliding Pill Dock */}
-            <View 
-              style={{
-                backgroundColor: theme === 'dark' ? '#111827' : '#FFFFFF',
-                borderRadius: 30,
-                height: '100%',
-                flexDirection: 'row',
-                alignItems: 'center',
-                paddingHorizontal: 8,
-                shadowColor: '#000',
-                shadowOffset: { width: 0, height: 15 },
-                shadowOpacity: 0.1,
-                shadowRadius: 20,
-                elevation: 20,
-                borderWidth: 1,
-                borderColor: theme === 'dark' ? 'rgba(255, 255, 255, 0.05)' : 'rgba(0, 0, 0, 0.03)',
-              }}
-            >
-                <View className="flex-1 flex-row items-center justify-around h-full">
-                  {['home', 'quickAction', 'account'].map((tab) => {
-                    const isActive = activeTab === tab;
-                    
-                    const getTabIcon = () => {
-                      if (tab === 'home') return isActive ? 'home-variant' : 'home-variant-outline';
-                      if (tab === 'quickAction') return 'plus-circle'; 
-                      if (tab === 'account') return isActive ? 'account-circle' : 'account-circle-outline';
-                      return 'help';
-                    };
+            {['home', 'quickAction', 'account'].map((tab) => {
+              const isActive = activeTab === tab;
 
-                    // One accent colour for every active tab (client: 2–3 colours only)
-                    const getTabColor = () => {
-                      if (!isActive) return theme === 'dark' ? '#525252' : '#9ca3af';
-                      return '#F472B6';
-                    };
+              const getTabIcon = () => {
+                if (tab === 'home') return isActive ? 'home' : 'home-outline';
+                if (tab === 'quickAction') return isActive ? 'plus-circle' : 'plus-circle-outline';
+                if (tab === 'account') return isActive ? 'account-circle' : 'account-circle-outline';
+                return 'help-circle-outline';
+              };
 
-                    const getTabLabel = () => {
-                      if (tab === 'home') return 'HOME';
-                      if (tab === 'quickAction') return 'ACTIONS';
-                      if (tab === 'account') return 'PROFILE';
-                      return '';
-                    };
+              // Palette: navy for active, soft grey for inactive
+              const getTabColor = () => {
+                if (!isActive) return theme === 'dark' ? '#CBD5E1' : '#9CA3AF';
+                return theme === 'dark' ? '#FFFFFF' : '#1E3A8A';
+              };
 
-                    return (
-                      <TouchableOpacity
-                        key={tab}
-                        activeOpacity={0.7}
-                        onPress={() => navigate(tab as ScreenType, true)}
-                        style={{ flex: 1, alignItems: 'center', justifyContent: 'center', height: '100%' }}
-                      >
-                         <View style={{ alignItems: 'center', justifyContent: 'center' }}>
-                            <MaterialCommunityIcons 
-                              name={getTabIcon() as any} 
-                              size={26} 
-                              color={getTabColor()} 
-                              style={{ opacity: isActive ? 1 : 0.6 }}
-                            />
-                            <Text style={{ 
-                              color: getTabColor(), 
-                              fontSize: 8, 
-                              fontWeight: isActive ? '900' : '700', 
-                              marginTop: 4,
-                              letterSpacing: 2,
-                              opacity: isActive ? 1 : 0.6
-                            }}>
-                              {getTabLabel()}
-                            </Text>
-                         </View>
-                      </TouchableOpacity>
-                    );
-                  })}
-                </View>
-            </View>
+              return (
+                <TouchableOpacity
+                  key={tab}
+                  activeOpacity={0.7}
+                  onPress={() => navigate(tab as ScreenType, true)}
+                  style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}
+                >
+                  <View
+                    collapsable={false}
+                    style={{
+                      width: 46,
+                      height: 46,
+                      borderRadius: 16,
+                      overflow: 'hidden',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                  >
+                    <View
+                      pointerEvents="none"
+                      style={{
+                        position: 'absolute',
+                        top: 0,
+                        right: 0,
+                        bottom: 0,
+                        left: 0,
+                        borderRadius: 16,
+                        backgroundColor: theme === 'dark' ? '#2B4A9E' : '#FEF3C7',
+                        opacity: isActive ? 1 : 0,
+                      }}
+                    />
+                    <MaterialCommunityIcons
+                      name={getTabIcon() as any}
+                      size={28}
+                      color={getTabColor()}
+                    />
+                  </View>
+                </TouchableOpacity>
+              );
+            })}
           </View>
         </View>
       ) : (

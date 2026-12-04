@@ -1,26 +1,36 @@
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
-import { 
-  View, Text, TouchableOpacity, Alert, Image, Dimensions, 
-  ActivityIndicator, FlatList, ScrollView, Modal, TextInput 
-} from 'react-native';
+import { View, TouchableOpacity, Image, ActivityIndicator, FlatList, Modal } from 'react-native';
+import { Text, TextInput } from '../../components/ui/AppText';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useAuth } from '../../contexts/AuthContext';
 import { useTheme } from '../../contexts/ThemeContext';
 import api from '../../services/api';
+import AuroraBackground from '../../components/ui/AuroraBackground';
+
+const NAVY = '#1E3A8A';
 
 const MONTHS = [
   'January', 'February', 'March', 'April', 'May', 'June',
-  'July', 'August', 'September', 'October', 'November', 'December'
+  'July', 'August', 'September', 'October', 'November', 'December',
 ];
+
+const SHORT_MONTHS = [
+  'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+  'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+];
+
+const STUDENT_FALLBACK = require('../../assets/icons/student.png');
+const ANALYTICS_ICON = require('../../assets/icons/exam-results.png');
+const CALENDAR_ICON = require('../../assets/icons/calendar.png');
+const INFO_ICON = require('../../assets/icons/info.png');
 
 export default function StudentAttendanceReportScreen({ navigation }: any) {
   const { colors, theme: appTheme } = useTheme();
   const { users } = useAuth();
   const insets = useSafeAreaInsets();
   const isDark = appTheme === 'dark';
-  
+
   const [selectedStudent, setSelectedStudent] = useState<any | null>(null);
   const [selectedMonth, setSelectedMonth] = useState(new Date().getMonth());
   const [selectedYear, setSelectedYear] = useState(new Date().getFullYear());
@@ -33,15 +43,18 @@ export default function StudentAttendanceReportScreen({ navigation }: any) {
     const list = users.filter(u => u.role === 'student');
     if (!searchQuery.trim()) return list;
     const q = searchQuery.toLowerCase();
-    return list.filter(s => s.name.toLowerCase().includes(q) || (s.studentId && s.studentId.toLowerCase().includes(q)));
+    return list.filter(s =>
+      s.name.toLowerCase().includes(q) ||
+      (s.studentId && s.studentId.toString().toLowerCase().includes(q))
+    );
   }, [users, searchQuery]);
 
   const fetchMonthlyRecords = useCallback(async (studentId: string) => {
     try {
       setIsLoading(true);
       const response = await api.get(`/attendance?student_id=${studentId}&user_role=student`);
-      const data = response.data;
-      
+      const data = Array.isArray(response.data) ? response.data : [];
+
       const attendanceMap: Record<string, any> = {};
       data.forEach((r: any) => { attendanceMap[r.date] = r; });
 
@@ -61,7 +74,7 @@ export default function StudentAttendanceReportScreen({ navigation }: any) {
           clockIn: dayRecord?.in_time,
           clockOut: dayRecord?.out_time,
           clockInBy: dayRecord?.dropped_by_type,
-          clockOutBy: dayRecord?.picked_by_type
+          clockOutBy: dayRecord?.picked_by_type,
         });
       }
       setMonthlyRecords(records);
@@ -78,197 +91,435 @@ export default function StudentAttendanceReportScreen({ navigation }: any) {
 
   const stats = useMemo(() => {
     const valid = monthlyRecords.filter(r => r.status !== 'not_marked');
-    return {
-      present: valid.filter(r => r.status === 'present').length,
-      absent: valid.filter(r => r.status === 'absent').length,
-      late: valid.filter(r => r.status === 'late').length,
-      total: valid.length
-    };
+    const present = valid.filter(r => r.status === 'present').length;
+    const absent = valid.filter(r => r.status === 'absent').length;
+    const late = valid.filter(r => r.status === 'late').length;
+    const total = valid.length;
+    const rate = total > 0 ? Math.round((present / total) * 100) : 0;
+    return { present, absent, late, total, rate };
   }, [monthlyRecords]);
 
+  const getStudentPhoto = (student: any) => student?.avatar || student?.studentPhoto || null;
+
   return (
-    <View className="flex-1" style={{ backgroundColor: colors.background }}>
-      {/* ── Background Decoration ── */}
-      <View className="absolute top-0 left-0 right-0 h-[450px] overflow-hidden">
-        <LinearGradient
-          colors={isDark ? ['#831843', colors.backgroundHex] : ['#FDF2F8', '#FFFFFF']}
-          className="absolute inset-0"
-        />
-      </View>
+    <View
+      className={`flex-1 ${isDark ? 'bg-[#1E293B]' : ''}`}
+      style={{ backgroundColor: isDark ? '#1E293B' : '#FAFAF8' }}
+    >
+      <AuroraBackground />
 
       <View className="flex-1">
         {/* Header */}
-        <View style={{ paddingTop: Math.max(insets.top, 20) }} className="px-6 pb-6">
+        <View style={{ paddingTop: Math.max(insets.top, 20) }} className="px-6 pb-4">
           <View className="flex-row items-center justify-between">
-            <View>
-              <TouchableOpacity 
-                onPress={() => selectedStudent ? setSelectedStudent(null) : navigation.goBack()}
-                className={`w-12 h-12 rounded-2xl items-center justify-center border mb-6 ${isDark ? 'bg-white/5 border-white/10' : 'bg-white border-indigo-100 shadow-sm'}`}
+            <View className="flex-1 mr-4">
+              <TouchableOpacity
+                onPress={() => (selectedStudent ? setSelectedStudent(null) : navigation.goBack())}
+                activeOpacity={0.8}
+                className={`w-12 h-12 rounded-[16px] items-center justify-center border mb-3 ${
+                  isDark ? 'bg-[#1E293B] border-gray-800' : 'bg-white border-[#E5E7EB]'
+                }`}
               >
-                <MaterialCommunityIcons name="arrow-left" size={24} color={isDark ? '#FFF' : '#F472B6'} />
+                <MaterialCommunityIcons name="arrow-left" size={22} color={isDark ? '#FFF' : NAVY} />
               </TouchableOpacity>
-              <Text className={`text-4xl font-black tracking-tighter ${colors.text}`}>Roster</Text>
-              <Text className="text-2xl font-bold text-brand-pink mt-[-4px]">Analytics 📊</Text>
+              <Text className="text-[10px] font-bold uppercase tracking-[2px]" style={{ color: '#9CA3AF' }}>
+                {selectedStudent ? 'Student Analytics' : 'Roster'}
+              </Text>
+              <Text
+                className="text-[24px] font-black tracking-tight mt-0.5"
+                style={{ color: isDark ? '#FFFFFF' : NAVY }}
+                numberOfLines={1}
+              >
+                {selectedStudent ? selectedStudent.name : 'Analytics'}
+              </Text>
+              <View
+                className="self-start flex-row items-center px-2.5 py-1 rounded-full mt-2"
+                style={{ backgroundColor: isDark ? 'rgba(30,58,138,0.35)' : '#EEF2FF' }}
+              >
+                <Image source={ANALYTICS_ICON} style={{ width: 11, height: 11 }} resizeMode="contain" />
+                <Text
+                  className="text-[9px] font-bold uppercase tracking-widest ml-1.5"
+                  style={{ color: isDark ? '#93C5FD' : NAVY }}
+                >
+                  {selectedStudent ? `${MONTHS[selectedMonth]} ${selectedYear}` : 'Monthly Tracking'}
+                </Text>
+              </View>
             </View>
-            <View className="bg-indigo-600 w-20 h-20 rounded-[28px] items-center justify-center border-4 border-white shadow-2xl rotate-3 overflow-hidden">
-               <MaterialCommunityIcons name="database-eye-outline" size={40} color="white" />
+
+            <View
+              className={`w-14 h-14 rounded-[20px] items-center justify-center border ${
+                isDark ? 'bg-[#1E293B] border-gray-800' : 'bg-white border-[#E5E7EB]'
+              }`}
+            >
+              <Image source={ANALYTICS_ICON} style={{ width: 30, height: 30 }} resizeMode="contain" />
             </View>
           </View>
         </View>
 
         {!selectedStudent ? (
-           <View className="flex-1 px-6">
-              <View className={`${isDark ? 'bg-white/5 border-white/5' : 'bg-white border-gray-100'} p-5 rounded-[28px] border mb-6 flex-row items-center shadow-lg`}>
-                 <MaterialCommunityIcons name="magnify" size={24} color={isDark ? '#4B5563' : '#9CA3AF'} />
-                 <TextInput 
-                    className={`ml-3 flex-1 font-black ${colors.text} text-lg`}
-                    placeholder="Search student name..."
-                    placeholderTextColor={isDark ? '#334155' : '#9CA3AF'}
-                    value={searchQuery}
-                    onChangeText={setSearchQuery}
-                 />
-              </View>
-
-              <FlatList
-                data={students}
-                keyExtractor={(item) => item.id.toString()}
-                showsVerticalScrollIndicator={false}
-                renderItem={({ item }) => (
-                    <TouchableOpacity 
-                        onPress={() => setSelectedStudent(item)}
-                        className={`p-5 rounded-[32px] mb-4 flex-row items-center border ${isDark ? 'bg-white/5 border-white/5' : 'bg-white border-gray-100 shadow-sm'}`}
-                    >
-                        <View className={`w-14 h-14 rounded-2xl items-center justify-center mr-4 ${isDark ? 'bg-white/5' : 'bg-indigo-50'}`}>
-                            {item.avatar ? (
-                                <Image source={{ uri: item.avatar }} className="w-full h-full rounded-2xl" resizeMode="cover" />
-                            ) : (
-                                <MaterialCommunityIcons name="account-child-outline" size={32} color={isDark ? '#4B5563' : '#F472B6'} />
-                            )}
-                        </View>
-                        <View className="flex-1">
-                            <Text className={`text-lg font-black ${colors.text} tracking-tight`} numberOfLines={1}>{item.name}</Text>
-                            <Text className={`text-[9px] font-black uppercase tracking-widest ${colors.textTertiary} mt-1`}>ID: {item.studentId || item.id}</Text>
-                        </View>
-                        <View className="bg-gray-50 dark:bg-white/5 w-10 h-10 rounded-xl items-center justify-center">
-                            <MaterialCommunityIcons name="chevron-right" size={20} color={colors.textTertiary} />
-                        </View>
-                    </TouchableOpacity>
-                )}
-                ListEmptyComponent={
-                    <View className="items-center justify-center opacity-30 mt-20">
-                        <MaterialCommunityIcons name="account-search-outline" size={80} color={colors.text} />
-                        <Text className={`font-black uppercase tracking-[5px] ${colors.text} mt-4 text-xs`}>No Students Found</Text>
-                    </View>
-                }
+          /* ── Student Roster List ── */
+          <View className="flex-1 px-6">
+            <View
+              className={`${
+                isDark ? 'bg-[#1E293B] border-gray-800' : 'bg-white border-[#E5E7EB]'
+              } px-4 py-3 rounded-[18px] border mb-5 flex-row items-center`}
+              style={{ elevation: 2 }}
+            >
+              <MaterialCommunityIcons name="magnify" size={20} color="#9CA3AF" />
+              <TextInput
+                className={`ml-3 flex-1 font-bold ${colors.text} text-[13px] p-0`}
+                placeholder="Search student name or ID..."
+                placeholderTextColor={isDark ? '#64748B' : '#9CA3AF'}
+                value={searchQuery}
+                onChangeText={setSearchQuery}
               />
-           </View>
+              {searchQuery.length > 0 && (
+                <TouchableOpacity onPress={() => setSearchQuery('')}>
+                  <MaterialCommunityIcons name="close-circle" size={18} color="#9CA3AF" />
+                </TouchableOpacity>
+              )}
+            </View>
+
+            <View className="flex-row items-center justify-between mb-3">
+              <Text className="text-[15px] font-black tracking-tight" style={{ color: isDark ? '#FFF' : NAVY }}>
+                Students
+              </Text>
+              <Text className="text-[10px] font-black uppercase tracking-widest" style={{ color: '#9CA3AF' }}>
+                {students.length} Total
+              </Text>
+            </View>
+
+            <FlatList
+              data={students}
+              keyExtractor={(item) => item.id.toString()}
+              showsVerticalScrollIndicator={false}
+              contentContainerStyle={{ paddingBottom: 100 }}
+              renderItem={({ item }) => {
+                const photo = getStudentPhoto(item);
+                return (
+                  <TouchableOpacity
+                    activeOpacity={0.85}
+                    onPress={() => setSelectedStudent(item)}
+                    className={`p-4 rounded-[20px] mb-3 flex-row items-center border ${
+                      isDark ? 'bg-[#1E293B] border-gray-800' : 'bg-white border-[#E5E7EB]'
+                    }`}
+                    style={{ elevation: 2 }}
+                  >
+                    <View
+                      className="w-12 h-12 rounded-[15px] items-center justify-center mr-3.5 overflow-hidden"
+                      style={{ backgroundColor: isDark ? 'rgba(30,58,138,0.3)' : '#EEF2FF' }}
+                    >
+                      {photo ? (
+                        <Image source={{ uri: photo }} style={{ width: 48, height: 48 }} resizeMode="cover" />
+                      ) : (
+                        <Image source={STUDENT_FALLBACK} style={{ width: 30, height: 30 }} resizeMode="contain" />
+                      )}
+                    </View>
+                    <View className="flex-1 mr-2">
+                      <Text className={`text-[14px] font-black ${colors.text} tracking-tight`} numberOfLines={1}>
+                        {item.name}
+                      </Text>
+                      <View className="flex-row items-center mt-1 gap-2">
+                        <Text className="text-[10px] font-bold uppercase tracking-widest" style={{ color: '#9CA3AF' }}>
+                          ID: {item.studentId || item.id}
+                        </Text>
+                        {item.category ? (
+                          <View className="px-2 py-0.5 rounded-full" style={{ backgroundColor: '#FEF3C7' }}>
+                            <Text className="text-[8px] font-black uppercase tracking-widest" style={{ color: '#92400E' }}>
+                              {item.category}
+                            </Text>
+                          </View>
+                        ) : null}
+                      </View>
+                    </View>
+                    <MaterialCommunityIcons name="chevron-right" size={20} color="#CBD5E1" />
+                  </TouchableOpacity>
+                );
+              }}
+              ListEmptyComponent={
+                <View className="items-center justify-center py-16">
+                  <Image source={INFO_ICON} style={{ width: 48, height: 48, opacity: 0.6 }} resizeMode="contain" />
+                  <Text className="font-black uppercase tracking-widest mt-4 text-[11px]" style={{ color: '#9CA3AF' }}>
+                    No Students Found
+                  </Text>
+                </View>
+              }
+            />
+          </View>
         ) : (
-           <View className="flex-1 px-6">
-              {/* Selected Student Card */}
-              <View className="bg-brand-pink p-6 rounded-[40px] shadow-2xl flex-row items-center relative overflow-hidden mb-8">
-                  <View className="bg-white/20 w-16 h-16 rounded-[24px] items-center justify-center mr-5 border border-white/20">
-                    <MaterialCommunityIcons name="badge-account-horizontal-outline" size={36} color="white" />
+          /* ── Per-Student Detail Analytics ── */
+          <View className="flex-1 px-6">
+            {/* Student Analytics Summary Card */}
+            <View
+              className={`rounded-[24px] border p-5 mb-5 ${
+                isDark ? 'bg-[#1E293B] border-gray-800' : 'bg-white border-[#E5E7EB]'
+              }`}
+              style={{
+                shadowColor: '#0F172A',
+                shadowOpacity: 0.06,
+                shadowRadius: 14,
+                shadowOffset: { width: 0, height: 6 },
+                elevation: 4,
+              }}
+            >
+              <View className="flex-row items-center justify-between mb-4">
+                <View className="flex-row items-center flex-1 mr-3">
+                  <View
+                    className="w-12 h-12 rounded-[16px] items-center justify-center mr-3 overflow-hidden"
+                    style={{ backgroundColor: isDark ? 'rgba(30,58,138,0.35)' : '#EEF2FF' }}
+                  >
+                    {getStudentPhoto(selectedStudent) ? (
+                      <Image
+                        source={{ uri: getStudentPhoto(selectedStudent) }}
+                        style={{ width: 48, height: 48 }}
+                        resizeMode="cover"
+                      />
+                    ) : (
+                      <Image source={STUDENT_FALLBACK} style={{ width: 30, height: 30 }} resizeMode="contain" />
+                    )}
                   </View>
                   <View className="flex-1">
-                    <Text className="text-white text-2xl font-black tracking-tight" numberOfLines={1}>{selectedStudent.name}</Text>
-                    <Text className="text-white/80 font-black uppercase text-[10px] tracking-widest">Growth Analytics • {MONTHS[selectedMonth]}</Text>
+                    <Text className="text-[15px] font-black tracking-tight" style={{ color: isDark ? '#FFF' : NAVY }} numberOfLines={1}>
+                      {selectedStudent.name}
+                    </Text>
+                    <Text className="text-[10px] font-bold uppercase tracking-widest mt-0.5" style={{ color: '#9CA3AF' }}>
+                      ID: {selectedStudent.studentId || selectedStudent.id} · {stats.rate}% Attendance
+                    </Text>
                   </View>
-                  <TouchableOpacity 
-                    onPress={() => setShowMonthSelector(true)}
-                    className="bg-white/20 w-12 h-12 rounded-2xl items-center justify-center border border-white/20"
+                </View>
+
+                <TouchableOpacity
+                  onPress={() => setShowMonthSelector(true)}
+                  activeOpacity={0.85}
+                  className="flex-row items-center px-3 py-2 rounded-full"
+                  style={{ backgroundColor: isDark ? 'rgba(30,58,138,0.35)' : '#EEF2FF' }}
+                >
+                  <Image source={CALENDAR_ICON} style={{ width: 14, height: 14 }} resizeMode="contain" />
+                  <Text
+                    className="text-[10px] font-black uppercase tracking-widest ml-1.5"
+                    style={{ color: isDark ? '#93C5FD' : NAVY }}
                   >
-                    <MaterialCommunityIcons name="calendar-month-outline" size={24} color="white" />
-                  </TouchableOpacity>
-                  {/* Decorative background pattern */}
-                  <View className="absolute -bottom-10 -right-10 opacity-10">
-                     <MaterialCommunityIcons name="school-outline" size={150} color="white" />
-                  </View>
+                    {SHORT_MONTHS[selectedMonth]}
+                  </Text>
+                </TouchableOpacity>
               </View>
 
-              {/* Stats Grid */}
-              <View className="flex-row gap-3 mb-8">
-                  <View className={`${isDark ? 'bg-white/5' : 'bg-white'} flex-1 p-5 rounded-[28px] border ${isDark ? 'border-white/5' : 'border-gray-50 shadow-sm'} items-center`}>
-                    <Text className="text-green-500 text-2xl font-black">{stats.present}</Text>
-                    <Text className="text-gray-400 text-[8px] font-black uppercase tracking-widest mt-1">Present</Text>
-                  </View>
-                  <View className={`${isDark ? 'bg-white/5' : 'bg-white'} flex-1 p-5 rounded-[28px] border ${isDark ? 'border-white/5' : 'border-gray-50 shadow-sm'} items-center`}>
-                    <Text className="text-red-500 text-2xl font-black">{stats.absent}</Text>
-                    <Text className="text-gray-400 text-[8px] font-black uppercase tracking-widest mt-1">Absent</Text>
-                  </View>
-                  <View className={`${isDark ? 'bg-white/5' : 'bg-white'} flex-1 p-5 rounded-[28px] border ${isDark ? 'border-white/5' : 'border-gray-50 shadow-sm'} items-center`}>
-                    <Text className="text-orange-500 text-2xl font-black">{stats.late}</Text>
-                    <Text className="text-gray-400 text-[8px] font-black uppercase tracking-widest mt-1">Late</Text>
-                  </View>
+              {/* Progress bar */}
+              <View className="h-1.5 rounded-full overflow-hidden mb-4" style={{ backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : '#F1F5F9' }}>
+                <View style={{ width: `${stats.rate}%`, height: '100%', backgroundColor: NAVY, borderRadius: 99 }} />
               </View>
 
+              {/* 3 Stat Tiles */}
+              <View className="flex-row gap-2.5">
+                <View
+                  className="flex-1 rounded-[16px] p-3 items-center"
+                  style={{ backgroundColor: isDark ? 'rgba(16,185,129,0.14)' : '#DCFCE7' }}
+                >
+                  <Text className="text-[18px] font-black" style={{ color: isDark ? '#34D399' : '#15803D' }}>
+                    {stats.present}
+                  </Text>
+                  <Text className="text-[9px] font-black uppercase tracking-widest mt-0.5" style={{ color: isDark ? '#34D399' : '#15803D' }}>
+                    Present
+                  </Text>
+                </View>
+
+                <View
+                  className="flex-1 rounded-[16px] p-3 items-center"
+                  style={{ backgroundColor: isDark ? 'rgba(239,68,68,0.14)' : '#FEE2E2' }}
+                >
+                  <Text className="text-[18px] font-black" style={{ color: isDark ? '#F87171' : '#B91C1C' }}>
+                    {stats.absent}
+                  </Text>
+                  <Text className="text-[9px] font-black uppercase tracking-widest mt-0.5" style={{ color: isDark ? '#F87171' : '#B91C1C' }}>
+                    Absent
+                  </Text>
+                </View>
+
+                <View
+                  className="flex-1 rounded-[16px] p-3 items-center"
+                  style={{ backgroundColor: isDark ? 'rgba(251,191,36,0.16)' : '#FEF3C7' }}
+                >
+                  <Text className="text-[18px] font-black" style={{ color: isDark ? '#FCD34D' : '#B45309' }}>
+                    {stats.late}
+                  </Text>
+                  <Text className="text-[9px] font-black uppercase tracking-widest mt-0.5" style={{ color: isDark ? '#FCD34D' : '#B45309' }}>
+                    Late
+                  </Text>
+                </View>
+              </View>
+            </View>
+
+            <View className="flex-row items-center justify-between mb-3">
+              <Text className="text-[15px] font-black tracking-tight" style={{ color: isDark ? '#FFF' : NAVY }}>
+                Daily Logs
+              </Text>
+              <Text className="text-[10px] font-black uppercase tracking-widest" style={{ color: '#9CA3AF' }}>
+                {stats.total} Marked
+              </Text>
+            </View>
+
+            {isLoading ? (
+              <View className="flex-1 items-center justify-center py-12">
+                <ActivityIndicator size="large" color={NAVY} />
+                <Text className="mt-3 text-[10px] font-black uppercase tracking-widest" style={{ color: '#9CA3AF' }}>
+                  Loading Records...
+                </Text>
+              </View>
+            ) : (
               <FlatList
                 data={monthlyRecords}
                 keyExtractor={(item) => item.day.toString()}
                 showsVerticalScrollIndicator={false}
                 contentContainerStyle={{ paddingBottom: 100 }}
-                renderItem={({ item }) => (
-                    <View className={`p-5 rounded-[36px] mb-4 flex-row items-center border ${isDark ? 'bg-white/5 border-white/5' : 'bg-white border-gray-50 shadow-sm'}`}>
-                        <View className={`w-14 h-14 rounded-2xl items-center justify-center mr-4 ${
-                            item.status === 'present' ? 'bg-green-500/10' : (item.status === 'absent' ? 'bg-red-500/10' : (isDark ? 'bg-white/5' : 'bg-gray-100'))
-                        }`}>
-                            <Text className={`font-black text-xl ${
-                                item.status === 'present' ? 'text-green-600' : (item.status === 'absent' ? 'text-red-500' : 'text-gray-400')
-                            }`}>{item.day}</Text>
+                renderItem={({ item }) => {
+                  const isPresent = item.status === 'present';
+                  const isAbsent = item.status === 'absent';
+                  const isLate = item.status === 'late';
+                  const badgeBg = isPresent
+                    ? '#DCFCE7'
+                    : isAbsent
+                      ? '#FEE2E2'
+                      : isLate
+                        ? '#FEF3C7'
+                        : isDark
+                          ? 'rgba(255,255,255,0.06)'
+                          : '#F1F5F9';
+                  const badgeColor = isPresent
+                    ? '#15803D'
+                    : isAbsent
+                      ? '#B91C1C'
+                      : isLate
+                        ? '#B45309'
+                        : '#94A3B8';
+
+                  return (
+                    <View
+                      className={`p-3.5 rounded-[18px] mb-2.5 flex-row items-center border ${
+                        isDark ? 'bg-[#1E293B] border-gray-800' : 'bg-white border-[#E5E7EB]'
+                      }`}
+                      style={{ elevation: 1 }}
+                    >
+                      <View
+                        className="w-11 h-11 rounded-[14px] items-center justify-center mr-3.5"
+                        style={{ backgroundColor: badgeBg }}
+                      >
+                        <Text className="font-black text-[14px]" style={{ color: badgeColor }}>
+                          {item.day}
+                        </Text>
+                      </View>
+                      <View className="flex-1">
+                        <Text className={`font-black ${colors.text} text-[13px] tracking-tight`}>
+                          {item.dayName}, {item.date}
+                        </Text>
+                        <View className="flex-row items-center mt-1">
+                          <View className="w-1.5 h-1.5 rounded-full mr-1.5" style={{ backgroundColor: badgeColor }} />
+                          <Text className="text-[9px] font-black uppercase tracking-widest" style={{ color: badgeColor }}>
+                            {item.status.replace('_', ' ')}
+                          </Text>
                         </View>
-                        <View className="flex-1">
-                            <Text className={`font-black ${colors.text} text-sm lowercase tracking-tighter capitalize`}>{item.dayName}, {item.date}</Text>
-                            <View className="flex-row items-center mt-1">
-                                <View className={`w-1.5 h-1.5 rounded-full mr-2 ${item.status === 'present' ? 'bg-green-500' : (item.status === 'absent' ? 'bg-red-500' : 'bg-gray-400')}`} />
-                                <Text className={`text-[9px] font-black uppercase tracking-widest ${item.status === 'present' ? 'text-green-500' : (item.status === 'absent' ? 'text-red-500' : 'text-gray-400')}`}>
-                                    {item.status.replace('_', ' ')}
-                                </Text>
-                            </View>
+                      </View>
+
+                      {isPresent && (item.clockIn || item.clockOut) && (
+                        <View
+                          className="items-end rounded-[12px] py-1.5 px-2.5"
+                          style={{ backgroundColor: isDark ? 'rgba(255,255,255,0.05)' : '#F8FAFC' }}
+                        >
+                          {item.clockIn ? (
+                            <Text className="text-[10px] font-black" style={{ color: '#15803D' }}>
+                              IN {item.clockIn}
+                            </Text>
+                          ) : null}
+                          {item.clockOut ? (
+                            <Text className="text-[10px] font-black mt-0.5" style={{ color: isDark ? '#93C5FD' : NAVY }}>
+                              OUT {item.clockOut}
+                            </Text>
+                          ) : null}
                         </View>
-                        {item.status === 'present' && (
-                            <View className="items-end bg-gray-50 dark:bg-white/2 rounded-2xl py-2 px-3 border border-gray-100 dark:border-white/5">
-                                <View className="flex-row items-center mb-1">
-                                   <MaterialCommunityIcons name="clock-in" size={10} color="#10B981" />
-                                   <Text className="text-green-500 text-[9px] font-black ml-1">{item.clockIn}</Text>
-                                </View>
-                                {item.clockOut && (
-                                   <View className="flex-row items-center">
-                                      <MaterialCommunityIcons name="clock-out" size={10} color="#F472B6" />
-                                      <Text className="text-brand-pink text-[9px] font-black ml-1">{item.clockOut}</Text>
-                                   </View>
-                                )}
-                            </View>
-                        )}
+                      )}
                     </View>
-                )}
+                  );
+                }}
               />
-           </View>
+            )}
+          </View>
         )}
       </View>
 
-      {/* Month Selector Overlay */}
-      <Modal visible={showMonthSelector} transparent animationType="fade">
-        <View className="flex-1 bg-black/80 items-center justify-center px-6">
-           <View className={`${isDark ? 'bg-[#1a1a18]' : 'bg-white'} w-full rounded-[45px] p-8 shadow-2xl border border-white/10`}>
-              <Text className={`text-2xl font-black ${colors.text} mb-8 text-center tracking-tighter`}>Select Reporting Window</Text>
-              <View className="flex-row flex-wrap justify-between">
-                 {MONTHS.map((m, i) => (
-                    <TouchableOpacity 
-                       key={m}
-                       onPress={() => { setSelectedMonth(i); setShowMonthSelector(false); }}
-                       className={`w-[48%] py-4 rounded-[24px] mb-4 items-center border-2 ${selectedMonth === i ? 'border-brand-pink bg-brand-pink' : (isDark ? 'border-white/5 bg-white/5' : 'border-gray-50 bg-gray-50')}`}
-                    >
-                       <Text className={`font-black uppercase tracking-widest text-[10px] ${selectedMonth === i ? 'text-white' : colors.textSecondary}`}>{m}</Text>
-                    </TouchableOpacity>
-                 ))}
+      {/* Month & Year Selector Modal */}
+      <Modal visible={showMonthSelector} transparent animationType="fade" onRequestClose={() => setShowMonthSelector(false)}>
+        <TouchableOpacity
+          activeOpacity={1}
+          onPress={() => setShowMonthSelector(false)}
+          className="flex-1 bg-black/50 items-center justify-center px-6"
+        >
+          <TouchableOpacity
+            activeOpacity={1}
+            onPress={() => {}}
+            className={`${isDark ? 'bg-[#1E293B]' : 'bg-white'} w-full rounded-[28px] p-5`}
+            style={{ elevation: 20 }}
+          >
+            <View className="flex-row items-center justify-between mb-4">
+              <View className="flex-row items-center">
+                <View className="w-10 h-10 rounded-[13px] items-center justify-center mr-3" style={{ backgroundColor: '#EEF2FF' }}>
+                  <Image source={CALENDAR_ICON} style={{ width: 20, height: 20 }} resizeMode="contain" />
+                </View>
+                <View>
+                  <Text className="text-[9px] font-black uppercase tracking-widest" style={{ color: '#9CA3AF' }}>
+                    Reporting Window
+                  </Text>
+                  <Text className="text-[16px] font-black tracking-tight" style={{ color: isDark ? '#FFF' : NAVY }}>
+                    Select Month
+                  </Text>
+                </View>
               </View>
-              <TouchableOpacity 
-                 onPress={() => setShowMonthSelector(false)}
-                 className="mt-6 bg-gray-100 dark:bg-white/10 py-5 rounded-[24px] items-center"
-              >
-                 <Text className="font-black text-gray-400 uppercase tracking-widest text-xs">Close Panel</Text>
-              </TouchableOpacity>
-           </View>
-        </View>
+              <View className="flex-row items-center gap-2">
+                <TouchableOpacity
+                  onPress={() => setSelectedYear(y => y - 1)}
+                  className={`px-2.5 py-1.5 rounded-[10px] ${isDark ? 'bg-white/10' : 'bg-gray-100'}`}
+                >
+                  <Text className={`font-black text-[12px] ${colors.text}`}>‹</Text>
+                </TouchableOpacity>
+                <Text className="font-black text-[14px]" style={{ color: isDark ? '#FFF' : NAVY }}>
+                  {selectedYear}
+                </Text>
+                <TouchableOpacity
+                  onPress={() => setSelectedYear(y => y + 1)}
+                  className={`px-2.5 py-1.5 rounded-[10px] ${isDark ? 'bg-white/10' : 'bg-gray-100'}`}
+                >
+                  <Text className={`font-black text-[12px] ${colors.text}`}>›</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+
+            <View className="flex-row flex-wrap justify-between gap-y-2 mb-4">
+              {SHORT_MONTHS.map((m, i) => {
+                const active = selectedMonth === i;
+                return (
+                  <TouchableOpacity
+                    key={m}
+                    onPress={() => {
+                      setSelectedMonth(i);
+                      setShowMonthSelector(false);
+                    }}
+                    className={`w-[23%] py-3 rounded-[14px] items-center ${isDark && !active ? 'bg-white/5' : !active ? 'bg-gray-50' : ''}`}
+                    style={active ? { backgroundColor: NAVY } : undefined}
+                  >
+                    <Text className="text-[12px] font-black" style={{ color: active ? '#FFFFFF' : (isDark ? '#E2E8F0' : '#334155') }}>
+                      {m}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+
+            <TouchableOpacity
+              onPress={() => setShowMonthSelector(false)}
+              className={`py-3 rounded-[16px] items-center ${isDark ? 'bg-white/10' : 'bg-gray-100'}`}
+            >
+              <Text className={`text-[11px] font-black uppercase tracking-widest ${colors.textTertiary}`}>Close</Text>
+            </TouchableOpacity>
+          </TouchableOpacity>
+        </TouchableOpacity>
       </Modal>
     </View>
   );

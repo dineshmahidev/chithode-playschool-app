@@ -177,12 +177,12 @@ class ExpoNotificationService
         }
 
         // Global master toggle
-        if (isset($settings['enabled']) && $settings['enabled'] === false) {
+        if (array_key_exists('enabled', $settings) && !filter_var($settings['enabled'], FILTER_VALIDATE_BOOLEAN)) {
             return false;
         }
 
         // Specific type toggle
-        if ($type && isset($settings[$type]) && $settings[$type] === false) {
+        if ($type && array_key_exists($type, $settings) && !filter_var($settings[$type], FILTER_VALIDATE_BOOLEAN)) {
             return false;
         }
 

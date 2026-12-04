@@ -35,6 +35,8 @@ class FeeController extends Controller
             'due_date' => 'nullable|string',
             'paid_at' => 'nullable|string',
             'notes' => 'nullable|string',
+            'payer_name' => 'nullable|string',
+            'payment_mode' => 'nullable|string',
         ]);
 
         $fee = Fee::create($validated);
@@ -48,7 +50,7 @@ class FeeController extends Controller
             $service->notifyUser($fee->student_id, $title, $body, [
                 'screen' => 'myFees',
                 'id' => $fee->id
-            ]);
+            ], 'payment');
 
         }
 
@@ -71,7 +73,7 @@ class FeeController extends Controller
             $service->notifyUser($fee->student_id, $title, $body, [
                 'screen' => 'myFees',
                 'id' => $fee->id
-            ]);
+            ], 'payment');
 
         }
 
@@ -84,9 +86,29 @@ class FeeController extends Controller
         return response()->json(['message' => 'Fee record deleted']);
     }
 
-    public function toggleStatus($id)
+    public function toggleStatus(Request $request, $id)
     {
+        // The payment popup lets the office correct the amount that was received
+        $validated = $request->validate([
+            'amount' => 'nullable|numeric|min:0.01',
+            'payer_name' => 'nullable|string',
+            'payment_mode' => 'nullable|string',
+        ]);
+
         $fee = Fee::findOrFail($id);
+
+        if (isset($validated['amount'])) {
+            $fee->amount = $validated['amount'];
+        }
+
+        // Payer and mode are captured with the payment itself
+        if (isset($validated['payer_name'])) {
+            $fee->payer_name = $validated['payer_name'];
+        }
+        if (isset($validated['payment_mode'])) {
+            $fee->payment_mode = $validated['payment_mode'];
+        }
+
         if ($fee->status === 'paid') {
             $fee->status = 'unpaid';
             $fee->paid_at = null;
@@ -106,7 +128,7 @@ class FeeController extends Controller
             $service->notifyUser($fee->student_id, $title, $body, [
                 'screen' => 'myFees',
                 'id' => $fee->id
-            ]);
+            ], 'payment');
 
         }
 

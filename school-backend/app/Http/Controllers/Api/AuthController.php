@@ -42,6 +42,43 @@ class AuthController extends Controller
         return response()->json(['message' => 'Invalid credentials'], 401);
     }
 
+    /**
+     * Self-service password reset.
+     * Email delivery is not available in this deployment, so the account is
+     * verified with the username and the date of birth held on record.
+     */
+    public function resetPassword(Request $request)
+    {
+        $validated = $request->validate([
+            'username' => 'required|string',
+            'date_of_birth' => 'required|date',
+            'password' => 'required|string|min:6|confirmed',
+        ]);
+
+        $user = User::where('username', $validated['username'])
+            ->orWhere('email', $validated['username'])
+            ->first();
+
+        $dobMatches = $user && $user->date_of_birth
+            && \Illuminate\Support\Carbon::parse($user->date_of_birth)->toDateString()
+                === \Illuminate\Support\Carbon::parse($validated['date_of_birth'])->toDateString();
+
+        // Same message for unknown user and wrong date, so accounts cannot be probed
+        if (!$dobMatches) {
+            return response()->json([
+                'message' => 'We could not verify that username and date of birth. Please contact the school office.',
+            ], 422);
+        }
+
+        $user->password = $validated['password'];
+        $user->save();
+
+        // Force a fresh login on every device
+        $user->tokens()->delete();
+
+        return response()->json(['message' => 'Password updated. Please sign in with your new password.']);
+    }
+
     public function logout(Request $request)
     {
         $request->user()->currentAccessToken()->delete();

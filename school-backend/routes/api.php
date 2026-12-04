@@ -19,6 +19,7 @@ use App\Http\Controllers\Api\CameraController;
 
 // Public routes
 Route::post('/login', [AuthController::class, 'login'])->name('login');
+Route::post('/password/reset', [AuthController::class, 'resetPassword']);
 
 // Protected routes
 Route::middleware('auth:sanctum')->group(function () {
@@ -63,6 +64,7 @@ Route::middleware('auth:sanctum')->group(function () {
     // Attendance
     Route::get('/attendance', [AttendanceController::class, 'index']);
     Route::post('/attendance', [AttendanceController::class, 'store']);
+    Route::post('/attendance/undo', [AttendanceController::class, 'undo']);
 
     // Timetable
     Route::get('/timetable', [TimetableController::class, 'index']);

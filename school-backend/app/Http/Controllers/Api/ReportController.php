@@ -10,7 +10,7 @@ use Carbon\Carbon;
 
 class ReportController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
         // 1. Student Enrollment
         $totalStudents = User::where('role', 'student')->count();
@@ -42,32 +42,68 @@ class ReportController extends Controller
             ->where('created_at', '>=', Carbon::now()->subDays(30))
             ->count();
 
-        // 7. Recent Activity
-        $recentTransactions = Transaction::latest()->take(5)->get()->map(function ($t) {
+        // 7. Recent Activity (optional month=YYYY-MM or from_date/to_date=YYYY-MM-DD filter)
+        $month = $request->query('month');
+        $fromDate = $request->query('from_date');
+        $toDate = $request->query('to_date');
+        $hasFilter = !empty($month) || !empty($fromDate) || !empty($toDate);
+
+        $txQuery = Transaction::query()->latest();
+        $studentQuery = User::where('role', 'student')->latest();
+
+        if (!empty($month) && preg_match('/^\d{4}-\d{2}$/', $month)) {
+            $start = Carbon::createFromFormat('Y-m', $month)->startOfMonth();
+            $end = (clone $start)->endOfMonth();
+            $txQuery->whereBetween('created_at', [$start, $end]);
+            $studentQuery->whereBetween('created_at', [$start, $end]);
+        } else {
+            if (!empty($fromDate)) {
+                $start = Carbon::parse($fromDate)->startOfDay();
+                $txQuery->where('created_at', '>=', $start);
+                $studentQuery->where('created_at', '>=', $start);
+            }
+            if (!empty($toDate)) {
+                $end = Carbon::parse($toDate)->endOfDay();
+                $txQuery->where('created_at', '<=', $end);
+                $studentQuery->where('created_at', '<=', $end);
+            }
+        }
+
+        $limit = $hasFilter ? 50 : 15;
+
+        $recentTransactions = $txQuery->take($limit)->get()->map(function ($t) {
             return [
+                'id' => 'tx-' . $t->id,
                 'type' => 'payment',
                 'title' => 'Fee Payment Received',
                 'description' => $t->name . ' paid ₹' . number_format($t->amount),
-                'time' => $t->created_at->diffForHumans(),
+                'time' => $t->created_at ? $t->created_at->diffForHumans() : '',
+                'date' => $t->created_at ? $t->created_at->toDateString() : ($t->date ?? ''),
+                'timestamp' => $t->created_at ? $t->created_at->timestamp : 0,
                 'icon' => 'currency-inr',
                 'color' => 'bg-green-500'
             ];
         });
 
-        $recentStudents = User::where('role', 'student')->latest()->take(5)->get()->map(function ($s) {
+        $recentStudents = $studentQuery->take($limit)->get()->map(function ($s) {
             return [
+                'id' => 'st-' . $s->id,
                 'type' => 'enrollment',
                 'title' => 'New Student Enrolled',
                 'description' => $s->name . ' - ' . ($s->category ?? 'General'),
-                'time' => $s->created_at->diffForHumans(),
+                'time' => $s->created_at ? $s->created_at->diffForHumans() : '',
+                'date' => $s->created_at ? $s->created_at->toDateString() : '',
+                'timestamp' => $s->created_at ? $s->created_at->timestamp : 0,
                 'icon' => 'account-plus',
                 'color' => 'bg-blue-500'
             ];
         });
 
-        $recentActivity = $recentTransactions->concat($recentStudents)->sortByDesc(function ($item) {
-            return $item['time'];
-        })->values()->take(5);
+        $recentActivity = $recentTransactions
+            ->concat($recentStudents)
+            ->sortByDesc('timestamp')
+            ->values()
+            ->take($limit);
 
         return response()->json([
             'overview' => [

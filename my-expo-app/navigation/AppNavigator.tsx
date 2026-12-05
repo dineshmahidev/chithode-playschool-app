@@ -49,8 +49,10 @@ import TeacherAttendanceReportScreen from '../screens/admin/TeacherAttendanceRep
 import SplashScreen from '../screens/auth/SplashScreen';
 import PrivacyPolicyScreen from '../screens/auth/PrivacyPolicyScreen';
 import NotificationSettingsScreen from '../screens/NotificationSettingsScreen';
+import WebsiteCmsScreen from '../screens/admin/WebsiteCmsScreen';
+import AdmissionsEnquiriesScreen from '../screens/admin/AdmissionsEnquiriesScreen';
 
-type ScreenType = 'login' | 'privacyPolicy' | 'home' | 'quickAction' | 'account' | 'userManagement' | 'feesManagement' | 'announcements' | 'reports' | 'backup' | 'settings' | 'attendance' | 'activityFeed' | 'liveCamera' | 'homework' | 'emergencyContact' | 'myFees' | 'rewards' | 'profile' | 'timetable' | 'postHomework' | 'takeAttendance' | 'postActivity' | 'viewSubmissions' | 'classSchedule' | 'parentMessages' | 'studentList' | 'studentDetail' | 'incomeExpense' | 'myAttendance' | 'studentAttendanceReport' | 'teacherAttendanceReport' | 'notificationSettings';
+type ScreenType = 'login' | 'privacyPolicy' | 'home' | 'quickAction' | 'account' | 'userManagement' | 'feesManagement' | 'announcements' | 'reports' | 'backup' | 'settings' | 'attendance' | 'activityFeed' | 'liveCamera' | 'homework' | 'emergencyContact' | 'myFees' | 'rewards' | 'profile' | 'timetable' | 'postHomework' | 'takeAttendance' | 'postActivity' | 'viewSubmissions' | 'classSchedule' | 'parentMessages' | 'studentList' | 'studentDetail' | 'incomeExpense' | 'myAttendance' | 'studentAttendanceReport' | 'teacherAttendanceReport' | 'notificationSettings' | 'websiteCms' | 'admissionsEnquiries';
 
 export default function AppNavigator() {
   const { user, announcements, isLoading } = useAuth();
@@ -224,7 +226,9 @@ export default function AppNavigator() {
     parentMessages: 'account',
     myAttendance: 'quickAction',
     studentAttendanceReport: 'quickAction',
-    teacherAttendanceReport: 'quickAction'
+    teacherAttendanceReport: 'quickAction',
+    websiteCms: 'quickAction',
+    admissionsEnquiries: 'quickAction'
   };
 
   const isTabScreen = ['home', 'quickAction', 'account'].includes(currentScreen) && !!user;
@@ -305,6 +309,8 @@ export default function AppNavigator() {
       case 'parentMessages': return <ParentMessagesScreen navigation={navigation} />;
       case 'incomeExpense': return <IncomeExpenseScreen navigation={navigation} />;
       case 'notificationSettings': return <NotificationSettingsScreen navigation={navigation} />;
+      case 'websiteCms': return <WebsiteCmsScreen navigation={navigation} />;
+      case 'admissionsEnquiries': return <AdmissionsEnquiriesScreen navigation={navigation} />;
       default: return <AdminHomeScreen navigation={{ navigate, goBack }} />;
     }
   };

@@ -346,18 +346,28 @@ export default function TakeAttendanceScreen({ navigation }: TakeAttendanceScree
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [statusModal, setStatusModal] = useState({ visible: false, title: '', message: '', type: 'error' as any });
   const [choiceModal, setChoiceModal] = useState({ visible: false, title: '', message: '', options: [] as any[], iconName: '', accentColor: '' });
-  const [pendingOptionsFor, setPendingOptionsFor] = useState<string | null>(null);
   const insets = useSafeAreaInsets();
 
   const [refreshing, setRefreshing] = useState(false);
-  
-  const fetchData = useCallback(async () => {
-    try {
+  const dateCacheRef = useRef<Record<string, Record<string, StudentAttendance>>>({});
+  const hasLoadedOnceRef = useRef(false);
+
+  const fetchData = useCallback(async (forceRefreshUsers = false) => {
+    const cached = dateCacheRef.current[selectedDate];
+    if (cached && !forceRefreshUsers) {
+      setAttendanceRecords(cached);
+    } else if (!hasLoadedOnceRef.current) {
       setInitialLoading(true);
-      await refreshUsers();
-      const response = await api.get(`/attendance?date=${selectedDate}`);
-      
-      const data = response.data;
+    }
+
+    try {
+      const attendancePromise = api.get(`/attendance?date=${selectedDate}`);
+      const usersPromise = (forceRefreshUsers || stateRef.current.users.length === 0)
+        ? refreshUsers()
+        : Promise.resolve();
+
+      const [response] = await Promise.all([attendancePromise, usersPromise]);
+      const data = Array.isArray(response.data) ? response.data : [];
       const records: Record<string, StudentAttendance> = {};
       data.forEach((item: any) => {
         records[item.student_id] = {
@@ -368,9 +378,11 @@ export default function TakeAttendanceScreen({ navigation }: TakeAttendanceScree
           droppedBy: item.dropped_by_name,
           droppedByType: item.dropped_by_type,
           pickedBy: item.picked_by_name,
-          pickedByType: item.picked_by_type
+          pickedByType: item.picked_by_type,
         };
       });
+      dateCacheRef.current[selectedDate] = records;
+      hasLoadedOnceRef.current = true;
       setAttendanceRecords(records);
     } catch (error) {
       console.error('Error fetching attendance:', error);
@@ -535,9 +547,14 @@ export default function TakeAttendanceScreen({ navigation }: TakeAttendanceScree
         picked_by_name: newRecord.pickedBy
       });
 
-      // After a check-in, surface the options popup once this render settles
+      // Show 1-second auto-hiding success popup on Mark IN (do not open Attendance Options)
       if (markingType === 'IN') {
-        setPendingOptionsFor(studentId);
+        setStatusModal({
+          visible: true,
+          title: 'Marked IN',
+          message: `${student?.name || 'Student'} checked in at ${time}.`,
+          type: 'success',
+        });
       }
     } catch (error) {
       console.error('Error auto-submitting attendance present:', error);
@@ -684,12 +701,14 @@ export default function TakeAttendanceScreen({ navigation }: TakeAttendanceScree
     });
   }, [undoAttendance]);
 
-  // Surface the options popup once a saved check-in has rendered
+  // Auto-hide success popup after 1 second
   useEffect(() => {
-    if (!pendingOptionsFor) return;
-    openAttendanceOptions(pendingOptionsFor);
-    setPendingOptionsFor(null);
-  }, [pendingOptionsFor, openAttendanceOptions]);
+    if (!statusModal.visible || statusModal.type !== 'success') return;
+    const timer = setTimeout(() => {
+      setStatusModal(prev => (prev.visible ? { ...prev, visible: false } : prev));
+    }, 1000);
+    return () => clearTimeout(timer);
+  }, [statusModal.visible, statusModal.type]);
 
   const markAbsent = useCallback((studentId: string) => {
     if (selectedDate !== getTodayDateString()) {

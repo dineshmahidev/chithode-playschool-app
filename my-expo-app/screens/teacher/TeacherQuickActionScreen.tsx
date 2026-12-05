@@ -66,6 +66,14 @@ export default function TeacherQuickActionScreen({ navigation }: TeacherQuickAct
       screen: 'studentAttendanceReport',
     },
     {
+      id: 'admissionsEnquiries',
+      title: 'Admissions',
+      subtitle: 'Enquiries & remarks',
+      icon: require('../../assets/icons/discussion (1).png'),
+      tint: '#FEF3C7',
+      screen: 'admissionsEnquiries',
+    },
+    {
       id: 'postActivity',
       title: 'Social Feed',
       subtitle: 'Share moments',

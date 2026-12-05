@@ -592,7 +592,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         formData.append('media_file', {
           uri: activity.mediaUrl,
           name: filename,
-          type: activity.mediaType === 'video' ? 'video/mp4' : 'image/jpeg'
+          type: activity.mediaType === 'video'
+            ? 'video/mp4'
+            : (filename.toLowerCase().endsWith('.webp') ? 'image/webp' : 'image/jpeg')
         });
         // HACK: Send a placeholder value to bypass outdated server-side "required" validation
         formData.append('media_url', 'uploading_file');
@@ -607,7 +609,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         formData.append('thumbnail_file', {
           uri: activity.thumbnailUrl,
           name: thumbName,
-          type: 'image/jpeg'
+          type: thumbName.toLowerCase().endsWith('.webp') ? 'image/webp' : 'image/jpeg'
         });
       } else if (activity.thumbnailUrl) {
         formData.append('thumbnail_url', activity.thumbnailUrl);

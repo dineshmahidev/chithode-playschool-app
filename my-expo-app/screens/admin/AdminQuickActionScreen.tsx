@@ -77,6 +77,15 @@ const SECTIONS: ActionSection[] = [
       { id: 'backup', title: 'Backup', subtitle: 'System vault', icon: require('../../assets/icons/database.png'), tint: '#FEF3C7', screen: 'backup' },
     ],
   },
+  {
+    key: 'website',
+    title: 'Website',
+    icon: require('../../assets/icons/education.png'),
+    actions: [
+      { id: 'websiteCms', title: 'CMS', subtitle: 'Website content', icon: require('../../assets/icons/painting.png'), tint: '#EEF2FF', screen: 'websiteCms' },
+      { id: 'admissionsEnquiries', title: 'Admissions', subtitle: 'Enquiries & remarks', icon: require('../../assets/icons/discussion (1).png'), tint: '#FEF3C7', screen: 'admissionsEnquiries' },
+    ],
+  },
 ];
 
 export default function AdminQuickActionScreen({ navigation }: AdminQuickActionScreenProps) {

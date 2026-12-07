@@ -188,7 +188,7 @@ export default function StudentListScreen({ navigation }: StudentListScreenProps
                       {student.avatar ? (
                         <Image source={{ uri: student.avatar }} className="w-full h-full" resizeMode="cover" />
                       ) : (
-                        <MaterialCommunityIcons name="account-child" size={40} color={isDark ? '#444' : '#E5E7EB'} />
+                        <Image source={require('../../assets/icons/student.png')} style={{ width: 34, height: 34 }} resizeMode="contain" />
                       )}
                     </View>
 

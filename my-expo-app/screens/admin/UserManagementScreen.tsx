@@ -15,6 +15,7 @@ import ChoiceModal from '../../components/ChoiceModal';
 interface NavigationProps { navigate: (screen: string) => void; goBack: () => void; }
 interface UserManagementScreenProps { navigation: NavigationProps; }
 
+const NAVY = '#1E3A8A';
 const STUDENT_CATEGORIES = ['Playschool', 'PreKG', 'Daycare'] as const;
 type CategoryType = typeof STUDENT_CATEGORIES[number];
 
@@ -451,10 +452,10 @@ const UserItem = memo(({ user, colors, theme, isMenuOpen, onMenuToggle, getRoleI
 
         <View className="ml-5 flex-1">
             <View className="flex-row items-center justify-between">
-                <Text className="text-xl font-black tracking-tighter" style={{ color: theme === 'dark' ? '#FFFFFF' : '#111827' }} numberOfLines={1}>{user.name}</Text>
-                <View className={`px-2.5 py-1 rounded-full ${user.status === 'active' ? 'bg-green-100 dark:bg-green-500/20' : 'bg-red-100 dark:bg-red-500/20'}`}>
-                    <Text className={`text-[9px] font-black uppercase tracking-widest ${user.status === 'active' ? 'text-green-700 dark:text-green-300' : 'text-red-700 dark:text-red-300'}`}>
-                        {user.status}
+                <Text className="text-[14px] font-black tracking-tight" style={{ color: theme === 'dark' ? '#FFFFFF' : '#111827' }} numberOfLines={1}>{user.name}</Text>
+                <View className={`px-2.5 py-1 rounded-full ${user.status === 'active' ? 'bg-[#DCFCE7]' : 'bg-[#FEE2E2]'}`}>
+                    <Text className={`text-[9px] font-black uppercase tracking-widest ${user.status === 'active' ? 'text-[#166534]' : 'text-[#991B1B]'}`}>
+                        {user.status === 'active' ? 'active' : user.role === 'student' ? 'alumni' : 'inactive'}
                     </Text>
                 </View>
             </View>
@@ -532,8 +533,8 @@ const UserItem = memo(({ user, colors, theme, isMenuOpen, onMenuToggle, getRoleI
                         color={user.status === 'active' ? "#EF4444" : "#10B981"} 
                     />
                 </View>
-                <Text className={`text-[10px] font-black mt-2 uppercase tracking-widest ${user.status === 'active' ? 'text-red-500/70' : 'text-green-600/70'}`}>
-                    {user.status === 'active' ? 'Halt' : 'Live'}
+                <Text className={`text-[9px] font-black mt-1.5 uppercase tracking-widest ${user.status === 'active' ? 'text-[#991B1B]' : 'text-[#166534]'}`}>
+                    {user.status === 'active' ? 'Inactive' : 'Active'}
                 </Text>
             </TouchableOpacity>
 
@@ -577,6 +578,8 @@ export default function UserManagementScreen({ navigation }: UserManagementScree
   const [activeMenuId,  setActiveMenuId]  = useState<string | null>(null);
   const [filter,        setFilter]        = useState<'all' | 'student' | 'teacher'>('all');
   const [search,        setSearch]        = useState('');
+  const [userSort,      setUserSort]      = useState<'name-asc' | 'name-desc' | 'old-new' | 'new-old'>('name-asc');
+  const [showSortModal, setShowSortModal] = useState(false);
   const [statusModal, setStatusModal] = useState({ visible: false, title: '', message: '', type: 'error' as any });
   const [choiceModal, setChoiceModal] = useState({ visible: false, title: '', message: '', options: [] as any[], iconName: '', accentColor: '' });
 
@@ -800,12 +803,40 @@ export default function UserManagementScreen({ navigation }: UserManagementScree
         (u.email && u.email.toLowerCase().includes(q))
       );
     }
-    return list.sort((a, b) => {
-      if (a.status === 'active' && b.status !== 'active') return -1;
-      if (a.status !== 'active' && b.status === 'active') return 1;
-      return 0;
+    // Sort modes: name A–Z / Z–A, oldest → newest, newest → oldest.
+    // Inactive members always sit at the bottom, regardless of sort mode.
+    return [...list].sort((a, b) => {
+      const aInactive = a.status !== 'active';
+      const bInactive = b.status !== 'active';
+      if (aInactive !== bInactive) return aInactive ? 1 : -1;
+
+      if (userSort === 'old-new' || userSort === 'new-old') {
+        const ta = a.createdAt ? new Date(a.createdAt).getTime() : NaN;
+        const tb = b.createdAt ? new Date(b.createdAt).getTime() : NaN;
+        let cmp: number;
+        if (!isNaN(ta) && !isNaN(tb) && ta !== tb) {
+          cmp = ta - tb;
+        } else {
+          cmp = (parseInt(a.id, 10) || 0) - (parseInt(b.id, 10) || 0);
+        }
+        return userSort === 'old-new' ? cmp : -cmp;
+      }
+
+      const cmp = (a.name || '').localeCompare(b.name || '', undefined, { sensitivity: 'base' });
+      return userSort === 'name-desc' ? -cmp : cmp;
     });
-  }, [users, filter, search]);
+  }, [users, filter, search, userSort]);
+
+  const SORT_OPTIONS: Array<{ id: 'name-asc' | 'name-desc' | 'old-new' | 'new-old'; label: string; icon: string }> = [
+    { id: 'name-asc',  label: 'A to Z',     icon: 'sort-alphabetical-ascending' },
+    { id: 'name-desc', label: 'Z to A',     icon: 'sort-alphabetical-descending' },
+    { id: 'old-new',   label: 'Old to New', icon: 'sort-clock-ascending-outline' },
+    { id: 'new-old',   label: 'New to Old', icon: 'sort-clock-descending-outline' },
+  ];
+  const userSortIcon =
+    userSort === 'name-asc' ? 'sort-alphabetical-ascending' :
+    userSort === 'name-desc' ? 'sort-alphabetical-descending' :
+    userSort === 'old-new' ? 'sort-clock-ascending-outline' : 'sort-clock-descending-outline';
 
   const ListHeader = useMemo(() => (
     <View className={`${theme === 'dark' ? 'bg-[#1c1c14]' : 'bg-white'}`}>
@@ -928,10 +959,15 @@ export default function UserManagementScreen({ navigation }: UserManagementScree
             <Text className="text-brand-pink text-[9px] font-black uppercase tracking-widest">CLEAR ALL</Text>
           </TouchableOpacity>
         )}
+        {/* Sort */}
+        <TouchableOpacity onPress={() => setShowSortModal(true)} activeOpacity={0.8}
+          className={`w-11 h-11 rounded-[15px] items-center justify-center border ml-2 ${theme === 'dark' ? 'bg-white/5 border-white/10' : 'bg-white border-[#E5E7EB]'}`}>
+          <MaterialCommunityIcons name={userSortIcon as any} size={18} color={NAVY} />
+        </TouchableOpacity>
       </View>
     </View>
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  ), [stats.students, stats.teachers, theme, colors, filter, search, displayedUsers.length]);
+  ), [stats.students, stats.teachers, theme, colors, filter, search, displayedUsers.length, userSort]);
 
   const renderItem: ListRenderItem<User> = useCallback(({ item }) => (
     <View style={{ paddingHorizontal: 24 }}>
@@ -1049,6 +1085,66 @@ export default function UserManagementScreen({ navigation }: UserManagementScree
         type={statusModal.type}
         onClose={() => setStatusModal(prev => ({ ...prev, visible: false }))}
       />
+
+      {/* Sort popup */}
+      <Modal visible={showSortModal} transparent animationType="fade" onRequestClose={() => setShowSortModal(false)}>
+        <TouchableOpacity
+          activeOpacity={1}
+          onPress={() => setShowSortModal(false)}
+          className="flex-1 bg-black/50 items-center justify-center px-8"
+        >
+          <View
+            className={`w-full rounded-[24px] p-5 border ${theme === 'dark' ? 'bg-[#1E293B] border-gray-800' : 'bg-white border-[#E5E7EB]'}`}
+            style={{ maxWidth: 340, elevation: 12 }}
+          >
+            <View className="flex-row items-center mb-4">
+              <View className="w-10 h-10 rounded-[13px] items-center justify-center mr-3" style={{ backgroundColor: '#EEF2FF' }}>
+                <MaterialCommunityIcons name="sort-variant" size={20} color={NAVY} />
+              </View>
+              <View className="flex-1">
+                <Text className="text-[15px] font-black tracking-tight" style={{ color: theme === 'dark' ? '#FFFFFF' : '#111827' }}>
+                  Sort Members
+                </Text>
+                <Text className="text-[9px] font-bold uppercase tracking-widest" style={{ color: '#9CA3AF' }}>
+                  Choose order
+                </Text>
+              </View>
+              <TouchableOpacity onPress={() => setShowSortModal(false)} className="w-8 h-8 rounded-full items-center justify-center" style={{ backgroundColor: theme === 'dark' ? 'rgba(255,255,255,0.06)' : '#F1F5F9' }}>
+                <MaterialCommunityIcons name="close" size={16} color="#9CA3AF" />
+              </TouchableOpacity>
+            </View>
+
+            {SORT_OPTIONS.map((opt) => {
+              const active = userSort === opt.id;
+              return (
+                <TouchableOpacity
+                  key={opt.id}
+                  activeOpacity={0.85}
+                  onPress={() => { setUserSort(opt.id); setShowSortModal(false); }}
+                  className={`flex-row items-center px-3.5 py-3 rounded-[14px] mb-2 border ${active ? 'border-[#1E3A8A]' : 'border-transparent'}`}
+                  style={{ backgroundColor: active ? '#EEF2FF' : (theme === 'dark' ? 'rgba(255,255,255,0.04)' : '#F8FAFC') }}
+                >
+                  <MaterialCommunityIcons name={opt.icon as any} size={18} color={active ? NAVY : '#9CA3AF'} />
+                  <Text
+                    className="flex-1 ml-2.5 text-[12px] font-black"
+                    style={{ color: active ? NAVY : (theme === 'dark' ? '#E5E7EB' : '#374151') }}
+                  >
+                    {opt.label}
+                  </Text>
+                  {active && <MaterialCommunityIcons name="check-circle" size={18} color={NAVY} />}
+                </TouchableOpacity>
+              );
+            })}
+
+            <View className="flex-row items-center justify-center mt-2">
+              <MaterialCommunityIcons name="information-outline" size={12} color="#9CA3AF" />
+              <Text className="text-[9px] font-bold ml-1" style={{ color: '#9CA3AF' }}>
+                Inactive members always appear last
+              </Text>
+            </View>
+          </View>
+        </TouchableOpacity>
+      </Modal>
     </View>
   );
 }

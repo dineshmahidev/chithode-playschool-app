@@ -12,9 +12,12 @@ Notifications.setNotificationHandler({
   }),
 });
 
-export async function registerForPushNotificationsAsync() {
-  let token;
+export interface PushRegistrationResult {
+  token?: string;
+  error?: string;
+}
 
+async function ensureAndroidChannel() {
   if (Platform.OS === 'android') {
     await Notifications.setNotificationChannelAsync('default', {
       name: 'default',
@@ -23,39 +26,62 @@ export async function registerForPushNotificationsAsync() {
       lightColor: '#FF231F7C',
     });
   }
+}
 
-  if (Device.isDevice) {
-    const { status: existingStatus } = await Notifications.getPermissionsAsync();
-    let finalStatus = existingStatus;
-    if (existingStatus !== 'granted') {
-      const { status } = await Notifications.requestPermissionsAsync();
-      finalStatus = status;
-    }
-    if (finalStatus !== 'granted') {
-      console.log('Failed to get push token for push notification!');
-      return;
-    }
-    
-    // Check if projectId is available
-    const projectId = Constants.expoConfig?.extra?.eas?.projectId ?? Constants.easConfig?.projectId;
-    
-    if (!projectId) {
-      console.log('Project ID not found in app config');
-      return;
-    }
-
-    try {
-      token = (await Notifications.getExpoPushTokenAsync({
-        projectId: projectId,
-      })).data;
-      console.log('Expo Push Token:', token);
-    } catch (e) {
-      console.log('Error getting push token', e);
-    }
-  } else {
-    console.log('Must use physical device for Push Notifications');
+/**
+ * Full push-registration flow with a readable reason on failure.
+ * Used by the "Send Test Notification" button so the user can see exactly
+ * why a device is not receiving pushes (emulator, permission, FCM, etc.).
+ */
+export async function getPushRegistrationResult(): Promise<PushRegistrationResult> {
+  try {
+    await ensureAndroidChannel();
+  } catch (e) {
+    // Channel setup is best-effort; token registration can still proceed.
   }
 
+  if (!Device.isDevice) {
+    return {
+      error: 'Push notifications require a physical device. Emulators cannot receive them.',
+    };
+  }
+
+  const { status: existingStatus } = await Notifications.getPermissionsAsync();
+  let finalStatus = existingStatus;
+  if (existingStatus !== 'granted') {
+    const { status } = await Notifications.requestPermissionsAsync();
+    finalStatus = status;
+  }
+  if (finalStatus !== 'granted') {
+    return {
+      error: 'Notification permission was not granted. Enable notifications for CHK in system settings.',
+    };
+  }
+
+  const projectId = Constants.expoConfig?.extra?.eas?.projectId ?? Constants.easConfig?.projectId;
+  if (!projectId) {
+    return { error: 'EAS projectId is missing. Add expo.extra.eas.projectId in app.json.' };
+  }
+
+  try {
+    const token = (await Notifications.getExpoPushTokenAsync({ projectId })).data;
+    console.log('Expo Push Token:', token);
+    return { token };
+  } catch (e: any) {
+    console.error('Error getting push token', e);
+    return {
+      error: e?.message
+        ? `Could not get push token: ${e.message}`
+        : 'Could not get push token. Check Android FCM / google-services configuration.',
+    };
+  }
+}
+
+export async function registerForPushNotificationsAsync() {
+  const { token, error } = await getPushRegistrationResult();
+  if (error) {
+    console.warn('[push]', error);
+  }
   return token;
 }
 

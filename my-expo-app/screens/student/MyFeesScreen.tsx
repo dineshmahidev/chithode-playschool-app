@@ -10,6 +10,13 @@ import { useTheme } from '../../contexts/ThemeContext';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
+import { buildFeeReceiptHtml, getChkLogoBase64, A4_PRINT_OPTIONS } from '../../utils/feeReceiptHtml';
+import Card from '../../components/ui/Card';
+import ScreenHeader from '../../components/ui/ScreenHeader';
+import StickerIcon from '../../components/ui/StickerIcon';
+import AuroraBackground from '../../components/ui/AuroraBackground';
+import ReceiptPreviewModal from '../../components/ReceiptPreviewModal';
+import { palette, fontSize } from '../../components/ui/tokens';
 
 export default function MyFeesScreen({ navigation }: any) {
   const { user, transactions, fees, feeStructures } = useAuth();
@@ -19,6 +26,8 @@ export default function MyFeesScreen({ navigation }: any) {
 
   const [activeTab, setActiveTab] = useState<'dashboard' | 'history'>('dashboard');
   const [pdfLoading, setPdfLoading] = useState(false);
+  const [receiptVisible, setReceiptVisible] = useState(false);
+  const [selectedReceipt, setSelectedReceipt] = useState<any>(null);
 
   const studentTransactions = useMemo(() => {
     if (!user) return [];
@@ -56,51 +65,56 @@ export default function MyFeesScreen({ navigation }: any) {
     return { paid: paidSum, pending: pendingSum };
   }, [user, fees, studentTransactions]);
 
-  const generateInvoiceHtml = (tx: any) => `
-    <html>
-      <head>
-        <style>
-          @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap');
-          body { font-family: 'Inter', sans-serif; padding: 40px; color: #1F2937; line-height: 1.5; }
-          .header { text-align: center; margin-bottom: 50px; }
-          .logo { background: #F472B6; color: white; width: 60px; height: 60px; border-radius: 15px; display: inline-flex; align-items: center; justify-content: center; font-weight: 900; font-size: 24px; margin-bottom: 10px; }
-          .title { font-size: 28px; font-weight: 900; color: #111827; letter-spacing: -1px; }
-          .subtitle { color: #F472B6; font-weight: 700; text-transform: uppercase; font-size: 12px; letter-spacing: 2px; }
-          .receipt-box { border: 2px solid #F3F4F6; border-radius: 24px; padding: 30px; margin-top: 30px; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); }
-          .row { display: flex; justify-content: space-between; margin-bottom: 15px; border-bottom: 1px dashed #E5E7EB; padding-bottom: 10px; }
-          .label { font-size: 10px; font-weight: 900; color: #9CA3AF; text-transform: uppercase; letter-spacing: 1px; }
-          .value { font-size: 14px; font-weight: 700; color: #1F2937; }
-          .amount-box { background: #FDF2F8; border: 1px solid #FBCFE8; padding: 20px; border-radius: 20px; text-align: center; margin-top: 40px; }
-          .paid-stamp { border: 3px solid #10B981; color: #10B981; display: inline-block; padding: 5px 20px; border-radius: 10px; font-weight: 900; transform: rotate(-10deg); position: absolute; top: 100px; right: 80px; font-size: 24px; opacity: 0.5; }
-          .footer { margin-top: 80px; text-align: center; font-size: 10px; color: #9CA3AF; border-top: 1px solid #F3F4F6; padding-top: 20px; }
-        </style>
-      </head>
-      <body>
-        <div class="paid-stamp">PAID</div>
-        <div class="header">
-          <div class="logo">H</div>
-          <div class="title">CHITHODE HAPPYKIDS</div>
-          <div class="subtitle">Official Fee Receipt</div>
-        </div>
-        <div class="receipt-box">
-          <div class="row"><span class="label">Date</span><span class="value">${tx.date}</span></div>
-          <div class="row"><span class="label">Student</span><span class="value">${user?.name}</span></div>
-          <div class="row"><span class="label">Payment For</span><span class="value">${tx.name}</span></div>
-        </div>
-        <div class="amount-box">
-            <div class="amount-value" style="font-size: 32px; font-weight: 900; color: #F472B6;">₹${tx.amount.toLocaleString()}</div>
-        </div>
-        <div class="footer">Issued on ${new Date().toLocaleDateString()}</div>
-      </body>
-    </html>
-  `;
+  const pendingFees = useMemo(() => {
+    if (!user) return [];
+    const dbId = user.id?.toString();
+    const schoolId = user.studentId?.toString();
+    return fees
+      .filter(
+        (f) =>
+          (f.student_id?.toString() === dbId || f.student_id?.toString() === schoolId) &&
+          f.status === 'unpaid'
+      )
+      .sort((a, b) =>
+        (a.due_date || a.date || '').localeCompare(b.due_date || b.date || '')
+      );
+  }, [fees, user]);
 
-  const handleDownload = async (tx: any) => {
+  const isOverdueFee = (fee: any) => {
+    if (!fee?.due_date) return false;
+    const due = new Date(fee.due_date);
+    if (isNaN(due.getTime())) return false;
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    due.setHours(0, 0, 0, 0);
+    return due < today;
+  };
+
+  const buildReceiptPayment = (item: any) => ({
+    ...item,
+    student_name: item.student_name || user?.name || 'Student',
+    student_id: item.student_id || user?.studentId || user?.id,
+    payer_name: item.payer_name || user?.parentName || user?.fatherName || 'Parent',
+    phone: item.phone || user?.phone || user?.fatherPhone || user?.motherPhone || '',
+    grade: item.grade || user?.category || 'Playschool / Pre-KG',
+  });
+
+  const openReceipt = (item: any) => {
+    setSelectedReceipt(buildReceiptPayment(item));
+    setReceiptVisible(true);
+  };
+
+  const handleReceiptAction = async (payment: any, mode: 'view' | 'download') => {
     try {
       setPdfLoading(true);
-      const html = generateInvoiceHtml(tx);
-      const { uri } = await Print.printToFileAsync({ html });
-      await Sharing.shareAsync(uri);
+      const logoBase64 = await getChkLogoBase64();
+      const html = buildFeeReceiptHtml(payment, { logoBase64 });
+      if (mode === 'view') {
+        await Print.printAsync({ html, ...A4_PRINT_OPTIONS });
+      } else {
+        const { uri } = await Print.printToFileAsync({ html, ...A4_PRINT_OPTIONS });
+        await Sharing.shareAsync(uri, { UTI: '.pdf', mimeType: 'application/pdf' });
+      }
     } catch (e) {
       Alert.alert('Error', 'Failed to generate invoice.');
     } finally {
@@ -144,6 +158,74 @@ export default function MyFeesScreen({ navigation }: any) {
         </LinearGradient>
       </View>
 
+      {/* Pending / Overdue Fees */}
+      {pendingFees.length > 0 && (
+        <View className="mb-6">
+          <View className="flex-row items-center justify-between mb-4">
+            <Text className={`text-[10px] font-black uppercase tracking-[4px] ${colors.textTertiary} opacity-60`}>
+              Pending &amp; Overdue
+            </Text>
+            <View className="px-2.5 py-1 rounded-full" style={{ backgroundColor: '#FEF2F2' }}>
+              <Text className="text-[9px] font-black uppercase tracking-wider" style={{ color: '#B91C1C' }}>
+                {pendingFees.length} {pendingFees.length === 1 ? 'Fee' : 'Fees'}
+              </Text>
+            </View>
+          </View>
+
+          {pendingFees.map((fee, idx) => {
+            const overdue = isOverdueFee(fee);
+            return (
+              <TouchableOpacity
+                key={fee.id || idx}
+                activeOpacity={0.9}
+                onPress={() => openReceipt({ ...fee, status: 'unpaid' })}
+                className={`${isDark ? 'bg-[#1E293B] border-gray-800' : 'bg-white border-[#E5E7EB]'} p-4 mb-3 border rounded-[20px]`}
+                style={{ elevation: 2 }}
+              >
+                <View className="flex-row items-center justify-between">
+                  <View className="flex-row items-center flex-1 mr-3">
+                    <View
+                      className="w-12 h-12 rounded-[16px] items-center justify-center mr-3"
+                      style={{ backgroundColor: overdue ? '#FEF2F2' : '#EEF2FF' }}
+                    >
+                      <MaterialCommunityIcons
+                        name={overdue ? 'alert-circle-outline' : 'calendar-clock'}
+                        size={24}
+                        color={overdue ? '#EF4444' : '#1E3A8A'}
+                      />
+                    </View>
+                    <View className="flex-1">
+                      <Text className={`font-black ${colors.text} text-[13px] tracking-tight`} numberOfLines={1}>
+                        {fee.type}
+                      </Text>
+                      <Text className={`text-[10px] font-black uppercase tracking-widest mt-0.5 ${colors.textTertiary} opacity-70`}>
+                        Due {fee.due_date || fee.date || '—'}
+                      </Text>
+                    </View>
+                  </View>
+                  <View className="items-end">
+                    <Text className={`font-black text-[15px] tracking-tight ${colors.text}`}>
+                      ₹{(fee.amount || 0).toLocaleString()}
+                    </Text>
+                    <View
+                      className="mt-1.5 rounded-[10px] py-1 px-2.5"
+                      style={{ backgroundColor: overdue ? '#FEE2E2' : '#FEF3C7' }}
+                    >
+                      <Text
+                        className="font-black uppercase tracking-widest"
+                        style={{ fontSize: 8, color: overdue ? '#B91C1C' : '#B45309' }}
+                      >
+                        {overdue ? 'Overdue' : 'Due'}
+                      </Text>
+                    </View>
+                  </View>
+                </View>
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+      )}
+
       {/* Structure Section */}
       <View className="mb-6">
         <Text className={`text-[10px] font-black uppercase tracking-[4px] ${colors.textTertiary} mb-6 opacity-60`}>Fee Architecture</Text>
@@ -182,8 +264,8 @@ export default function MyFeesScreen({ navigation }: any) {
           <TouchableOpacity 
             key={idx}
             activeOpacity={0.95}
-            onPress={() => handleDownload(tx)}
-            className={`${isDark ? 'bg-[#1a1a18] border-gray-800' : 'bg-white border-white'} p-6 mb-6 border-2 rounded-[40px] shadow-2xl relative overflow-hidden`}
+            onPress={() => openReceipt({ ...tx, type: tx.name, status: 'paid', paid_at: tx.date })}
+            className={`${isDark ? 'bg-[#1E293B] border-gray-800' : 'bg-white border-[#E5E7EB]'} p-4 mb-3 border rounded-[20px] relative overflow-hidden`}
           >
             <View className="absolute top-0 right-0 opacity-10">
                 <MaterialCommunityIcons name="finance" size={120} color="#10B981" />
@@ -199,9 +281,10 @@ export default function MyFeesScreen({ navigation }: any) {
                 </View>
               </View>
               <View className="items-end">
-                <Text className="font-black text-2xl tracking-tighter text-green-500">+ ₹{tx.amount.toLocaleString()}</Text>
-                <View className="bg-green-100 dark:bg-green-500/20 px-2 py-0.5 rounded-lg mt-1">
-                  <Text className="text-[8px] font-black text-green-700 dark:text-green-400 uppercase tracking-widest">SUCCESS</Text>
+                <Text className="font-black text-[16px] tracking-tight" style={{ color: '#166534' }}>+ ₹{tx.amount.toLocaleString()}</Text>
+                <View className="mt-1.5 rounded-[12px] py-1 px-2.5 flex-row items-center" style={{ backgroundColor: '#1E3A8A' }}>
+                  <MaterialCommunityIcons name="eye-outline" size={12} color="white" />
+                  <Text className="text-white font-black uppercase tracking-widest ml-1" style={{ fontSize: 8 }}>View Receipt</Text>
                 </View>
               </View>
             </View>
@@ -293,6 +376,15 @@ export default function MyFeesScreen({ navigation }: any) {
            </View>
         </View>
       )}
+
+      <ReceiptPreviewModal
+        visible={receiptVisible}
+        onClose={() => setReceiptVisible(false)}
+        payment={selectedReceipt}
+        student={user}
+        theme={appTheme}
+        onDownload={handleReceiptAction}
+      />
     </View>
   );
 }

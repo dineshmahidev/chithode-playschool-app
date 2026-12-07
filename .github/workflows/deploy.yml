@@ -1,9 +1,7 @@
 name: Auto Deployment
 
 on:
-  push:
-    branches:
-      - main
+  workflow_dispatch:
 
 jobs:
   deploy:
@@ -41,6 +39,7 @@ jobs:
               --exclude='chithode-playschool-app-firebase-adminsdk-fbsvc-*.json' \
               --exclude='google-services.json' \
               --exclude='storage/' \
+              --exclude='public/uploads/' \
               --exclude='node_modules/' \
               --exclude='vendor/' \
               --exclude='database/*.sqlite' \

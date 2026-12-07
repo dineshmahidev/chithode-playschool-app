@@ -10,3 +10,6 @@ Artisan::command('inspire', function () {
 use Illuminate\Support\Facades\Schedule;
 
 Schedule::command('app:refresh-imou-cameras')->hourly();
+
+// Send overdue fee reminders every morning at 9:00.
+Schedule::command('fees:notify-overdue')->dailyAt('09:00');

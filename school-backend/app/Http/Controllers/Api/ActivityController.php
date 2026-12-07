@@ -66,7 +66,9 @@ class ActivityController extends Controller
         elseif (isset($request->all()['media_url']) && str_starts_with($request->media_url, 'data:')) {
             Log::info('Saving base64 media data...');
             $data = explode(',', $request->media_url)[1];
-            $ext = str_contains($request->media_url, 'video') ? 'mp4' : 'jpg';
+            $ext = str_contains($request->media_url, 'video')
+                ? 'mp4'
+                : (str_contains($request->media_url, 'image/webp') ? 'webp' : 'jpg');
             $filename = 'activity_' . time() . '.' . $ext;
             Storage::disk('public')->put('activities/' . $filename, base64_decode($data));
             $validated['media_url'] = 'activities/' . $filename;

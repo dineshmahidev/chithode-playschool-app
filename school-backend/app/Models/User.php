@@ -31,6 +31,7 @@ class User extends Authenticatable
         'student_id',
         'teacher_id',
         'parent_name',
+        'guardian_relation',
         'mother_name',
         'mother_phone',
         'father_name',

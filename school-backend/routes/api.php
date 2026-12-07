@@ -16,9 +16,12 @@ use App\Http\Controllers\Api\ReportController;
 use App\Http\Controllers\Api\FeeController;
 use App\Http\Controllers\Api\FeeStructureController;
 use App\Http\Controllers\Api\CameraController;
+use App\Http\Controllers\Api\WebsiteCmsController;
+use App\Http\Controllers\Api\IdCardPdfController;
 
 // Public routes
 Route::post('/login', [AuthController::class, 'login'])->name('login');
+Route::post('/password/reset', [AuthController::class, 'resetPassword']);
 
 // Protected routes
 Route::middleware('auth:sanctum')->group(function () {
@@ -26,6 +29,10 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/me', [AuthController::class, 'me']);
     Route::post('/update-push-token', [AuthController::class, 'updatePushToken']);
     Route::post('/update-notification-settings', [AuthController::class, 'updateNotificationSettings']);
+    Route::post('/notifications/test', [AuthController::class, 'sendTestNotification']);
+
+    // ID card PDF (exact CR80 size, generated from view-shot image)
+    Route::post('/id-card/pdf', [IdCardPdfController::class, 'store']);
 
     // Users Management
     Route::get('/users', [UserController::class, 'index']);
@@ -63,6 +70,7 @@ Route::middleware('auth:sanctum')->group(function () {
     // Attendance
     Route::get('/attendance', [AttendanceController::class, 'index']);
     Route::post('/attendance', [AttendanceController::class, 'store']);
+    Route::post('/attendance/undo', [AttendanceController::class, 'undo']);
 
     // Timetable
     Route::get('/timetable', [TimetableController::class, 'index']);
@@ -92,4 +100,24 @@ Route::middleware('auth:sanctum')->group(function () {
     // Cameras
     Route::post('cameras/refresh', [CameraController::class, 'refresh']);
     Route::apiResource('cameras', CameraController::class);
+});
+
+// Website CMS & Admissions/Enquiries (prefix: /api/web/*)
+Route::prefix('web')->group(function () {
+    Route::get('/site-content', [WebsiteCmsController::class, 'index']);
+    Route::post('/submit-enquiry', [WebsiteCmsController::class, 'submitEnquiry']);
+    Route::post('/track-visit', [WebsiteCmsController::class, 'trackVisit']);
+    Route::post('/login', [WebsiteCmsController::class, 'login']);
+
+    Route::middleware('auth:sanctum')->group(function () {
+        Route::post('/logout', [WebsiteCmsController::class, 'logout']);
+        Route::get('/user', [WebsiteCmsController::class, 'user']);
+        Route::post('/site-content', [WebsiteCmsController::class, 'update']);
+        Route::post('/upload-image', [WebsiteCmsController::class, 'uploadImage']);
+        Route::get('/media', [WebsiteCmsController::class, 'listMedia']);
+        Route::get('/traffic', [WebsiteCmsController::class, 'trafficStats']);
+        Route::get('/enquiries', [WebsiteCmsController::class, 'enquiries']);
+        Route::put('/enquiries/{id}', [WebsiteCmsController::class, 'updateEnquiry']);
+        Route::delete('/enquiries/{id}', [WebsiteCmsController::class, 'deleteEnquiry']);
+    });
 });

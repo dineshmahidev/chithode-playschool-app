@@ -53,15 +53,27 @@ class AttendanceController extends Controller
             $validated
         );
 
-        // Send push notification to the individual student/parent
+        // Send push notification to the individual student/parent.
+        // Each event gets its own clear title so parents can tell them apart (client feedback VI).
         $statusLabel = ucfirst($attendance->status);
         $title = "Attendance Marked: " . $statusLabel;
         $body = "Attendance for " . $attendance->date . " has been marked as " . $statusLabel . ".";
 
-        if ($attendance->in_time && !$attendance->out_time) {
-            $body = "Staff/Student marked IN at " . $attendance->in_time . " by " . $attendance->dropped_by_type . " (" . $attendance->dropped_by_name . ")";
+        if ($attendance->status === 'absent') {
+            $title = "Marked Absent ⚠️";
+            $body = "Attendance for " . $attendance->date . " is marked ABSENT. Please contact the school office if this is incorrect.";
         } elseif ($attendance->out_time) {
-            $body = "Staff/Student marked OUT at " . $attendance->out_time . " by " . $attendance->picked_by_type . " (" . $attendance->picked_by_name . ")";
+            $title = "Checked OUT 👋";
+            $body = "Picked up at " . $attendance->out_time
+                . ($attendance->picked_by_name ? " by " . $attendance->picked_by_name : "")
+                . ($attendance->picked_by_type ? " (" . $attendance->picked_by_type . ")" : "")
+                . " on " . $attendance->date . ".";
+        } elseif ($attendance->in_time) {
+            $title = "Checked IN ✅";
+            $body = "Dropped at " . $attendance->in_time
+                . ($attendance->dropped_by_name ? " by " . $attendance->dropped_by_name : "")
+                . ($attendance->dropped_by_type ? " (" . $attendance->dropped_by_type . ")" : "")
+                . " on " . $attendance->date . ".";
         }
 
         // Distinguish between student and teacher attendance for targeted notifications
@@ -70,10 +82,11 @@ class AttendanceController extends Controller
 
         if ($isTeacher) {
             // Teacher In/Out: Only notify Admins
-            $this->notificationService->notifyRole('admin', "Staff Attendance: " . ($attendance->student_name ?: "Teacher #$attendance->student_id"), $body, [
+            $this->notificationService->notifyRole('admin', "Staff Attendance: " . ($attendance->student_name ?: "Teacher #$attendance->student_id"), $body,             [
                 'screen' => 'teacherAttendanceReport',
                 'student_id' => $attendance->student_id,
-            ]);
+                'type' => 'attendance',
+            ], 'attendance');
         } elseif ($isStudent) {
             // Student Attendance: Only notify Parent/Student
             $this->notificationService->notifyUser($attendance->student_id, $title, $body, [
@@ -83,5 +96,57 @@ class AttendanceController extends Controller
         }
 
         return response()->json($attendance, 201);
+    }
+
+    /**
+     * Undo a check-in, a check-out, or the whole day's record.
+     * Used by the attendance option popups on the teacher roster.
+     */
+    public function undo(Request $request)
+    {
+        $validated = $request->validate([
+            'student_id' => 'required|integer',
+            'date' => 'required|date',
+            'action' => 'required|in:in,out,all',
+        ]);
+
+        $attendance = Attendance::where('student_id', $validated['student_id'])
+            ->where('date', $validated['date'])
+            ->first();
+
+        if (!$attendance) {
+            return response()->json(['message' => 'No attendance record for this date'], 404);
+        }
+
+        switch ($validated['action']) {
+            case 'out':
+                // Keep the check-in, only clear the pick-up
+                $attendance->update([
+                    'out_time' => null,
+                    'picked_by_type' => null,
+                    'picked_by_name' => null,
+                ]);
+                break;
+
+            case 'in':
+                // A record with a check-out cannot lose its check-in; undo the OUT first
+                if ($attendance->out_time) {
+                    return response()->json([
+                        'message' => 'Undo the check-out before undoing the check-in',
+                    ], 422);
+                }
+
+                $attendance->delete();
+                return response()->json(['message' => 'Check-in undone', 'attendance' => null]);
+
+            case 'all':
+                $attendance->delete();
+                return response()->json(['message' => 'Attendance undone', 'attendance' => null]);
+        }
+
+        return response()->json([
+            'message' => 'Check-out undone',
+            'attendance' => $attendance->fresh(),
+        ]);
     }
 }

@@ -36,6 +36,7 @@ export interface User {
   guardianPhoto?: string;
   fees?:          string;
   admissionDate?: string;
+  createdAt?:     string;
   fee_due_day?:   string;
   notification_settings?: {
     enabled?: boolean;
@@ -311,6 +312,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     guardianPhoto: getMediaUrl(u.guardian_photo),
     fees:          u.fees,
     admissionDate: u.admission_date,
+    createdAt:     u.created_at,
     fee_due_day:   u.fee_due_day,
     notification_settings: u.notification_settings || {
       enabled: true,

@@ -1,10 +1,23 @@
 import React, { useState, useRef } from 'react';
 import { View, Text, TouchableOpacity, ScrollView, Animated, Switch, ActivityIndicator, Alert, Image, Dimensions } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '../contexts/AuthContext';
 import { useTheme } from '../contexts/ThemeContext';
-import { LinearGradient } from 'expo-linear-gradient';
+import api from '../services/api';
+import { getPushRegistrationResult, savePushToken } from '../services/notifications';
+import Card from '../components/ui/Card';
+import ScreenHeader from '../components/ui/ScreenHeader';
+import SectionHeader from '../components/ui/SectionHeader';
+import StickerIcon from '../components/ui/StickerIcon';
+import AuroraBackground from '../components/ui/AuroraBackground';
+import { palette, fontSize } from '../components/ui/tokens';
+
+const BELL = require('../assets/icons/bell (1).png');
+const WALLET = require('../assets/icons/wallet.png');
+const NOTE_BOOK = require('../assets/icons/note-book.png');
+const FAMILY = require('../assets/icons/family.png');
 
 const { width } = Dimensions.get('window');
 
@@ -32,6 +45,7 @@ export default function NotificationSettingsScreen({ navigation }: any) {
     ...user?.notification_settings
   });
   const [isSaving, setIsSaving] = useState(false);
+  const [isTesting, setIsTesting] = useState(false);
 
   // Sync with user data if it changes
   React.useEffect(() => {
@@ -72,35 +86,54 @@ export default function NotificationSettingsScreen({ navigation }: any) {
     }
   };
 
-  const SettingItem = ({ icon, title, subtitle, value, onToggle, disabled = false, bgIcon }: any) => (
-    <View 
-      className={`flex-row items-center justify-between p-5 rounded-[32px] mb-5 border shadow-sm ${colors.surface}`}
-      style={{ 
-        opacity: disabled ? 0.4 : 1,
-        borderColor: theme === 'dark' ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.03)',
-        elevation: 2
-      }}
-    >
-      <View className="flex-row items-center flex-1">
-        <View 
-            className="w-14 h-14 rounded-2xl items-center justify-center mr-4"
-            style={{ backgroundColor: bgIcon || 'rgba(244, 114, 182, 0.1)' }}
-        >
-          <MaterialCommunityIcons name={icon} size={28} color={bgIcon ? '#FFF' : '#F472B6'} />
+  const handleTestNotification = async () => {
+    setIsTesting(true);
+    try {
+      // Make sure this device has a fresh token saved before asking the
+      // backend to push to it. This also surfaces the exact failure reason.
+      const { token, error } = await getPushRegistrationResult();
+      if (!token) {
+        Alert.alert('Push Not Enabled', error || 'No push token could be created for this device.');
+        return;
+      }
+
+      const saved = await savePushToken(token);
+      if (!saved) {
+        Alert.alert('Push Not Enabled', 'The push token could not be saved to the server. Check your connection.');
+        return;
+      }
+
+      const res = await api.post('/notifications/test');
+      Alert.alert('Notification Sent', res.data?.message || 'Test notification sent to this device.');
+    } catch (error: any) {
+      Alert.alert(
+        'Notification Failed',
+        error?.response?.data?.message || 'Could not send the test notification. Check your connection and try again.'
+      );
+    } finally {
+      setIsTesting(false);
+    }
+  };
+
+  const SettingItem = ({ sticker, title, subtitle, value, onToggle, disabled = false, tint }: any) => (
+    <Card className="mb-3" style={{ opacity: disabled ? 0.4 : 1 }}>
+      <View className="flex-row items-center justify-between">
+        <View className="flex-row items-center flex-1 mr-3">
+          <StickerIcon source={sticker} box={44} size={24} tint={tint || '#EEF2FF'} />
+          <View className="flex-1 ml-3">
+            <Text className={`font-black tracking-tight ${colors.text}`} style={{ fontSize: fontSize.body }} numberOfLines={1}>{title}</Text>
+            <Text className={`font-bold ${colors.textSecondary}`} style={{ fontSize: fontSize.tiny }} numberOfLines={1}>{subtitle}</Text>
+          </View>
         </View>
-        <View className="flex-1">
-          <Text className={`font-black text-lg tracking-tight ${colors.text}`}>{title}</Text>
-          <Text className={`text-[11px] font-bold opacity-60 ${colors.textSecondary}`}>{subtitle}</Text>
-        </View>
+        <Switch
+          value={value}
+          onValueChange={onToggle}
+          disabled={disabled}
+          trackColor={{ false: '#CBD5E1', true: '#F472B6' }}
+          thumbColor="#FFF"
+        />
       </View>
-      <Switch
-        value={value}
-        onValueChange={onToggle}
-        disabled={disabled}
-        trackColor={{ false: '#CBD5E1', true: '#F472B6' }}
-        thumbColor="#FFF"
-      />
-    </View>
+    </Card>
   );
 
   return (
@@ -250,7 +283,22 @@ export default function NotificationSettingsScreen({ navigation }: any) {
               </LinearGradient>
             </TouchableOpacity>
           </Animated.View>
-          <View className="h-32" />
+
+          <TouchableOpacity
+            className="mb-10 rounded-[18px] py-4 items-center justify-center border-2"
+            activeOpacity={0.85}
+            onPress={handleTestNotification}
+            disabled={isTesting}
+            style={{ borderColor: palette.navy, backgroundColor: theme === 'dark' ? 'rgba(255,255,255,0.04)' : '#EEF2FF' }}
+          >
+            {isTesting ? <ActivityIndicator color={palette.navy} /> : (
+              <View className="flex-row items-center">
+                <MaterialCommunityIcons name="bell-ring-outline" size={20} color={palette.navy} />
+                <Text className="font-black text-[13px] ml-2 tracking-tight" style={{ color: palette.navy }}>Send Test Notification</Text>
+              </View>
+            )}
+          </TouchableOpacity>
+          <View className="h-28" />
         </ScrollView>
       </SafeAreaView>
     </View>

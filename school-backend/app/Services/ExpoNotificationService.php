@@ -10,6 +10,11 @@ class ExpoNotificationService
     protected $url = 'https://exp.host/--/api/v2/push/send';
 
     /**
+     * Human-readable reason for the most recent failure, if any.
+     */
+    public ?string $lastError = null;
+
+    /**
      * Send a notification to one or more users.
      *
      * @param string|array $to Single Expo push token or array of tokens
@@ -84,18 +89,164 @@ class ExpoNotificationService
         }
 
         try {
-            $response = Http::post($this->url, $messages);
+            $response = Http::timeout(15)->post($this->url, $messages);
 
-            if ($response->successful()) {
-                return true;
-            } else {
-                Log::error('Expo Notification Error:', $response->json());
+            if (!$response->successful()) {
+                $this->lastError = 'Expo HTTP ' . $response->status() . ': '
+                    . ($response->json('errors.0.message') ?? $response->body());
+                Log::error('Expo Notification Error: ' . $this->lastError, (array) ($response->json() ?: []));
                 return false;
             }
+
+            // Expo returns HTTP 200 even when individual tickets fail. Inspect
+            // the ticket status so callers get an honest success/failure value.
+            $ticketError = $this->extractTicketErrors((array) $response->json());
+            if ($ticketError !== null) {
+                $this->lastError = $ticketError;
+                Log::error('Expo Notification Ticket Error: ' . $ticketError, (array) ($response->json() ?: []));
+                return false;
+            }
+
+            return true;
         } catch (\Exception $e) {
+            $this->lastError = $e->getMessage();
             Log::error('Expo Notification Exception: ' . $e->getMessage());
             return false;
         }
+    }
+
+    /**
+     * Send a pre-built batch of Expo push messages in a single request.
+     * Each item must contain at least: to, title, body.
+     *
+     * @return bool True only when every message was accepted by Expo.
+     */
+    public function sendBatch(array $messages): bool
+    {
+        $results = $this->sendBatchDetailed($messages);
+
+        if (empty($results)) {
+            return false;
+        }
+
+        foreach ($results as $result) {
+            if (!$result['ok']) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * Send a batch and return a per-message result, indexed exactly like the
+     * input array. Used to mark only the successfully delivered students.
+     *
+     * @return array<int, array{ok: bool, error: ?string}>
+     */
+    public function sendBatchDetailed(array $messages): array
+    {
+        $messages = array_values($messages);
+        $results = [];
+
+        if (empty($messages)) {
+            return $results;
+        }
+
+        foreach ($messages as $index => $message) {
+            $results[$index] = ['ok' => false, 'error' => 'Notification was not sent.'];
+        }
+
+        try {
+            $response = Http::timeout(15)->post($this->url, $messages);
+
+            if (!$response->successful()) {
+                $error = 'Expo HTTP ' . $response->status() . ': '
+                    . ($response->json('errors.0.message') ?? $response->body());
+                $this->lastError = $error;
+                Log::error('Expo Batch Notification Error: ' . $error, (array) ($response->json() ?: []));
+
+                foreach ($results as $index => $result) {
+                    $results[$index]['error'] = $error;
+                }
+
+                return $results;
+            }
+
+            $tickets = $response->json('data');
+            if (!is_array($tickets)) {
+                $tickets = [];
+            }
+            // A single message may come back as one ticket object.
+            if (isset($tickets['status'])) {
+                $tickets = [$tickets];
+            }
+
+            foreach ($messages as $index => $message) {
+                $ticket = $tickets[$index] ?? null;
+
+                if (is_array($ticket) && ($ticket['status'] ?? '') === 'ok') {
+                    $results[$index] = ['ok' => true, 'error' => null];
+                } else {
+                    $results[$index] = [
+                        'ok' => false,
+                        'error' => is_array($ticket)
+                            ? ($ticket['message'] ?? ($ticket['details']['error'] ?? 'Unknown push error'))
+                            : 'Expo returned no ticket for this message.',
+                    ];
+                }
+            }
+
+            $errors = array_filter(array_column($results, 'error'));
+            if (!empty($errors)) {
+                $this->lastError = implode('; ', array_unique($errors));
+            }
+
+            return $results;
+        } catch (\Exception $e) {
+            $this->lastError = $e->getMessage();
+            Log::error('Expo Batch Notification Exception: ' . $e->getMessage());
+
+            foreach ($results as $index => $result) {
+                $results[$index]['error'] = $e->getMessage();
+            }
+
+            return $results;
+        }
+    }
+
+    /**
+     * Extract the first useful error message from an Expo ticket response.
+     */
+    protected function extractTicketErrors(array $json): ?string
+    {
+        $tickets = $json['data'] ?? null;
+
+        if (!is_array($tickets)) {
+            return $json['errors'][0]['message'] ?? null;
+        }
+
+        // A single message may come back as one ticket object.
+        if (isset($tickets['status'])) {
+            $tickets = [$tickets];
+        }
+
+        $errors = [];
+        foreach ($tickets as $ticket) {
+            if (is_array($ticket) && ($ticket['status'] ?? '') === 'error') {
+                $errors[] = $ticket['message'] ?? ($ticket['details']['error'] ?? 'Unknown push error');
+            }
+        }
+
+        return $errors ? implode('; ', array_unique($errors)) : null;
+    }
+
+    /**
+     * Public wrapper around the per-user preference check.
+     */
+    public function canNotify($user, $type = null): bool
+    {
+        return $this->shouldNotify($user, $type);
     }
 
     /**

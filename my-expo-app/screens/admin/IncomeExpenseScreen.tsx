@@ -15,6 +15,10 @@ import DateTimePicker from '@react-native-community/datetimepicker';
 import api from '../../services/api';
 import ChoiceModal from '../../components/ChoiceModal';
 import PremiumPopup from '../../components/PremiumPopup';
+import Card from '../../components/ui/Card';
+import SectionHeader from '../../components/ui/SectionHeader';
+import { A4_PRINT_OPTIONS, getChkLogoBase64 } from '../../utils/feeReceiptHtml';
+import { buildTransactionPdfHtml, buildFinanceReportPdfHtml } from '../../utils/incomeExpensePdfHtml';
 
 interface NavigationProps { navigate: (screen: string) => void; goBack: () => void; }
 interface IncomeExpenseScreenProps { navigation: NavigationProps; }
@@ -440,53 +444,18 @@ export default function IncomeExpenseScreen({ navigation }: IncomeExpenseScreenP
   const [typeFilter,   setTypeFilter]   = useState<'all' | 'income' | 'expense'>('all');
   const [pdfLoading,   setPdfLoading]   = useState(false);
 
-  const generateInvoiceHtml = (item: any) => `
-    <html>
-      <head>
-        <style>
-          @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap');
-          body { font-family: 'Inter', sans-serif; padding: 40px; color: #1F2937; line-height: 1.5; }
-          .header { text-align: center; margin-bottom: 50px; }
-          .logo { background: #F472B6; color: white; width: 60px; height: 60px; border-radius: 15px; display: inline-flex; align-items: center; justify-content: center; font-weight: 900; font-size: 24px; margin-bottom: 10px; }
-          .title { font-size: 28px; font-weight: 900; color: #111827; letter-spacing: -1px; }
-          .subtitle { color: #F472B6; font-weight: 700; text-transform: uppercase; font-size: 12px; letter-spacing: 2px; }
-          .receipt-box { border: 2px solid #F3F4F6; border-radius: 24px; padding: 30px; margin-top: 30px; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); }
-          .row { display: flex; justify-content: space-between; margin-bottom: 15px; border-bottom: 1px dashed #E5E7EB; padding-bottom: 10px; }
-          .label { font-size: 10px; font-weight: 900; color: #9CA3AF; text-transform: uppercase; letter-spacing: 1px; }
-          .value { font-size: 14px; font-weight: 700; color: #1F2937; }
-          .amount-box { background: #FDF2F8; border: 1px solid #FBCFE8; padding: 20px; border-radius: 20px; text-align: center; margin-top: 40px; }
-          .paid-stamp { border: 3px solid #10B981; color: #10B981; display: inline-block; padding: 5px 20px; border-radius: 10px; font-weight: 900; transform: rotate(-10deg); position: absolute; top: 100px; right: 80px; font-size: 24px; opacity: 0.5; }
-          .footer { margin-top: 80px; text-align: center; font-size: 10px; color: #9CA3AF; border-top: 1px solid #F3F4F6; padding-top: 20px; }
-        </style>
-      </head>
-      <body>
-        <div class="paid-stamp">PAID</div>
-        <div class="header">
-          <div class="logo">H</div>
-          <div class="title">CHITHODE HAPPYKIDS</div>
-          <div class="subtitle">Official Fee Receipt</div>
-        </div>
-        <div class="receipt-box">
-          <div class="row"><span class="label">Payment Date</span><span class="value">${item.date}</span></div>
-          <div class="row" style="margin-top: 20px;"><span class="label">Reference</span><span class="value" style="font-size: 18px;">${item.name}</span></div>
-          <div class="row"><span class="label">Classification</span><span class="value">${item.category}</span></div>
-        </div>
-        <div class="amount-box">
-            <div class="amount-value">₹${item.amount.toLocaleString('en-IN')}</div>
-        </div>
-        <div class="footer">Computer Generated Document • Issued on ${new Date().toLocaleDateString()}</div>
-      </body>
-    </html>
-  `;
+  const generateInvoiceHtml = (item: any, logoBase64?: string | null) =>
+    buildTransactionPdfHtml(item, logoBase64);
 
   const handleInvoiceAction = async (item: Transaction, mode: 'view' | 'download') => {
     try {
       setPdfLoading(true);
-      const html = generateInvoiceHtml(item);
+      const logoBase64 = await getChkLogoBase64();
+      const html = generateInvoiceHtml(item, logoBase64);
       if (mode === 'view') {
-        await Print.printAsync({ html });
+        await Print.printAsync({ html, ...A4_PRINT_OPTIONS });
       } else {
-        const { uri } = await Print.printToFileAsync({ html });
+        const { uri } = await Print.printToFileAsync({ html, ...A4_PRINT_OPTIONS });
         await Sharing.shareAsync(uri, { UTI: '.pdf', mimeType: 'application/pdf' });
       }
     } catch (err) {
@@ -566,48 +535,24 @@ export default function IncomeExpenseScreen({ navigation }: IncomeExpenseScreenP
 
   const generatePDF = useCallback(async () => {
     setPdfLoading(true);
-    const html = `
-      <html><body style="font-family: sans-serif; padding: 40px; color: #1F2937;">
-        <h1 style="color:#F472B6; text-align:center; font-size:32px; font-weight:900;">Academic Financial Audit</h1>
-        <hr style="border:0; border-top:2px solid #E5E7EB; margin:20px 0;"/>
-        <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:20px; margin:40px 0;">
-          <div style="background:#f0fdf4; padding:24px; border-radius:16px; border:1px solid #bbf7d0; text-align:center;">
-            <div style="font-size:10px; font-weight:900; color:#166534; text-transform:uppercase; letter-spacing:2px;">Total Income</div>
-            <div style="font-size:24px; font-weight:900; color:#14532D; margin-top:8px;">₹${totalIncome.toLocaleString()}</div>
-          </div>
-          <div style="background:#fef2f2; padding:24px; border-radius:16px; border:1px solid #fecaca; text-align:center;">
-             <div style="font-size:10px; font-weight:900; color:#991b1b; text-transform:uppercase; letter-spacing:2px;">Total Expense</div>
-             <div style="font-size:24px; font-weight:900; color:#7f1d1d; margin-top:8px;">₹${totalExpense.toLocaleString()}</div>
-          </div>
-          <div style="background:#eff6ff; padding:24px; border-radius:16px; border:1px solid #bfdbfe; text-align:center;">
-             <div style="font-size:10px; font-weight:900; color:#1e40af; text-transform:uppercase; letter-spacing:2px;">Net Balance</div>
-             <div style="font-size:24px; font-weight:900; color:#1e3a8a; margin-top:8px;">₹${net.toLocaleString()}</div>
-          </div>
-        </div>
-        <table style="width:100%; border-collapse:collapse; margin-top:40px;">
-          <tr style="background:#F9FAFB; text-align:left; border-bottom:2px solid #E5E7EB;">
-            <th style="padding:16px; font-size:10px; font-weight:900; color:#9CA3AF; text-transform:uppercase;">Date</th>
-            <th style="padding:16px; font-size:10px; font-weight:900; color:#9CA3AF; text-transform:uppercase;">Description</th>
-            <th style="padding:16px; font-size:10px; font-weight:900; color:#9CA3AF; text-transform:uppercase;">Type</th>
-            <th style="padding:16px; font-size:10px; font-weight:900; color:#9CA3AF; text-transform:uppercase; text-align:right;">Amount</th>
-          </tr>
-          ${filtered.map(t => `<tr style="border-bottom:1px solid #F3F4F6;">
-            <td style="padding:16px; font-weight:700;">${t.date}</td>
-            <td style="padding:16px; font-weight:700;">${t.name}<br/><span style="font-size:10px; color:#9CA3AF; font-weight:400;">${t.category.toUpperCase()}</span></td>
-            <td style="padding:16px; font-weight:900; color:${t.type === 'income' ? '#10B981' : '#EF4444'};">${t.type.toUpperCase()}</td>
-            <td style="padding:16px; font-weight:900; text-align:right;">₹${t.amount.toLocaleString()}</td>
-          </tr>`).join('')}
-        </table>
-        <div style="margin-top:60px; text-align:center; font-size:10px; color:#9CA3AF; font-weight:900; letter-spacing:2px; text-transform:uppercase;">
-           Official Institutional Document • Generated ${new Date().toLocaleDateString()}
-        </div>
-      </body></html>`;
     try {
-      const { uri } = await Print.printToFileAsync({ html });
-      await Sharing.shareAsync(uri);
+      const logoBase64 = await getChkLogoBase64();
+      const html = buildFinanceReportPdfHtml(
+        {
+          transactions: filtered,
+          totalIncome,
+          totalExpense,
+          net,
+          fromDate,
+          toDate,
+        },
+        logoBase64
+      );
+      const { uri } = await Print.printToFileAsync({ html, ...A4_PRINT_OPTIONS });
+      await Sharing.shareAsync(uri, { UTI: '.pdf', mimeType: 'application/pdf' });
     } catch { Alert.alert('Error', 'Audit report generation failed.'); }
     finally { setPdfLoading(false); }
-  }, [filtered, totalIncome, totalExpense, net]);
+  }, [filtered, totalIncome, totalExpense, net, fromDate, toDate]);
 
   const rupee = (n: number) => `₹${Math.round(n).toLocaleString('en-IN')}`;
 

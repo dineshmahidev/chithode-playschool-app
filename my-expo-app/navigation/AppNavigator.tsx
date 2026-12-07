@@ -20,6 +20,7 @@ import ReportsScreen from '../screens/admin/ReportsScreen';
 import BackupScreen from '../screens/admin/BackupScreen';
 import SettingsScreen from '../screens/admin/SettingsScreen';
 import StudentListScreen from '../screens/admin/StudentListScreen';
+import AlumniScreen from '../screens/admin/AlumniScreen';
 import StudentDetailScreen from '../screens/admin/StudentDetailScreen';
 import IncomeExpenseScreen from '../screens/admin/IncomeExpenseScreen';
 import StudentHomeScreen from '../screens/student/StudentHomeScreen';
@@ -51,7 +52,7 @@ import PrivacyPolicyScreen from '../screens/auth/PrivacyPolicyScreen';
 import NotificationSettingsScreen from '../screens/NotificationSettingsScreen';
 import ChoiceModal from '../components/ChoiceModal';
 
-type ScreenType = 'login' | 'privacyPolicy' | 'home' | 'quickAction' | 'account' | 'userManagement' | 'feesManagement' | 'announcements' | 'reports' | 'backup' | 'settings' | 'attendance' | 'activityFeed' | 'liveCamera' | 'homework' | 'emergencyContact' | 'myFees' | 'rewards' | 'profile' | 'timetable' | 'postHomework' | 'takeAttendance' | 'postActivity' | 'viewSubmissions' | 'classSchedule' | 'parentMessages' | 'studentList' | 'studentDetail' | 'incomeExpense' | 'myAttendance' | 'studentAttendanceReport' | 'teacherAttendanceReport' | 'notificationSettings';
+type ScreenType = 'login' | 'privacyPolicy' | 'home' | 'quickAction' | 'account' | 'userManagement' | 'feesManagement' | 'announcements' | 'reports' | 'backup' | 'settings' | 'attendance' | 'activityFeed' | 'liveCamera' | 'homework' | 'emergencyContact' | 'myFees' | 'rewards' | 'profile' | 'timetable' | 'postHomework' | 'takeAttendance' | 'postActivity' | 'viewSubmissions' | 'classSchedule' | 'parentMessages' | 'studentList' | 'studentDetail' | 'incomeExpense' | 'myAttendance' | 'studentAttendanceReport' | 'teacherAttendanceReport' | 'notificationSettings' | 'websiteCms' | 'admissionsEnquiries' | 'alumni';
 
 export default function AppNavigator() {
   const { user, announcements, isLoading } = useAuth();
@@ -201,6 +202,7 @@ export default function AppNavigator() {
     backup: 'quickAction',
     postActivity: 'quickAction',
     studentList: 'quickAction',
+    alumni: 'quickAction',
     studentDetail: 'quickAction',
     incomeExpense: 'quickAction',
     // Teacher screens
@@ -271,6 +273,7 @@ export default function AppNavigator() {
       case 'backup': return <BackupScreen navigation={navigation} />;
       case 'settings': return <SettingsScreen navigation={navigation} />;
       case 'studentList': return <StudentListScreen navigation={navigation} />;
+      case 'alumni': return <AlumniScreen navigation={navigation} />;
       case 'studentDetail': return <StudentDetailScreen navigation={navigation} route={{ params }} />;
       case 'attendance': return <AttendanceScreen navigation={navigation} />;
       case 'activityFeed': return <ActivityFeedScreen navigation={navigation} route={{ params }} />;

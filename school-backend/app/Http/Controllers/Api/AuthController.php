@@ -118,4 +118,35 @@ class AuthController extends Controller
             'settings' => $user->notification_settings
         ]);
     }
+
+    /**
+     * Send a one-off push notification to the authenticated device so the
+     * user can verify that delivery is working.
+     */
+    public function sendTestNotification(Request $request)
+    {
+        $user = $request->user();
+
+        if (!$user->push_token) {
+            return response()->json([
+                'success' => false,
+                'message' => 'No push token saved. Open the app on a physical device and allow notifications first.',
+            ], 422);
+        }
+
+        $service = app(\App\Services\ExpoNotificationService::class);
+        $ok = $service->send(
+            $user->push_token,
+            'Test Notification',
+            'Push notifications are working for ' . $user->name . '.',
+            ['screen' => 'notificationSettings']
+        );
+
+        return response()->json([
+            'success' => $ok,
+            'message' => $ok
+                ? 'Test notification sent to this device.'
+                : 'Expo rejected the notification: ' . ($service->lastError ?: 'Unknown error.'),
+        ], $ok ? 200 : 500);
+    }
 }

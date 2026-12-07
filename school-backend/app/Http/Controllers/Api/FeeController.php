@@ -5,11 +5,21 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Fee;
+use App\Services\OverdueFeeNotifier;
+use Illuminate\Support\Facades\Log;
 
 class FeeController extends Controller
 {
     public function index(Request $request)
     {
+        // Opportunistically dispatch overdue reminders (once per day) so they
+        // still arrive even if the scheduler is not running on this host.
+        try {
+            app(OverdueFeeNotifier::class)->notify(true);
+        } catch (\Throwable $e) {
+            Log::warning('Overdue fee scan failed: ' . $e->getMessage());
+        }
+
         $query = Fee::query();
 
         if ($request->has('search')) {

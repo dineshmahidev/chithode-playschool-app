@@ -1,12 +1,29 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, TextInput, Alert, Image, Dimensions, ActivityIndicator, RefreshControl } from 'react-native';
+import { View, ScrollView, TouchableOpacity, Alert, Image, Dimensions, ActivityIndicator, RefreshControl } from 'react-native';
+import { Text, TextInput } from '../../components/ui/AppText';
 import PremiumPopup from '../../components/PremiumPopup';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useAuth } from '../../contexts/AuthContext';
 import { useTheme } from '../../contexts/ThemeContext';
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import api from '../../services/api';
+import Card from '../../components/ui/Card';
+import ScreenHeader from '../../components/ui/ScreenHeader';
+import SectionHeader from '../../components/ui/SectionHeader';
+import { ActionTile } from '../../components/ui/ListRow';
+import StickerIcon from '../../components/ui/StickerIcon';
+import { palette, fontSize } from '../../components/ui/tokens';
+import RoleAuroraBackground from '../../components/ui/RoleAuroraBackground';
+
+const ICONS = {
+  teacher: require('../../assets/icons/teacher.png'),
+  student: require('../../assets/icons/student.png'),
+  noteBook: require('../../assets/icons/note-book.png'),
+  calendar: require('../../assets/icons/calendar.png'),
+  painting: require('../../assets/icons/painting.png'),
+  family: require('../../assets/icons/family.png'),
+  megaphone: require('../../assets/icons/megaphone.png'),
+};
 
 interface NavigationProps {
   navigate: (screen: string) => void;
@@ -181,407 +198,309 @@ export default function TeacherHomeScreen({ navigation }: TeacherHomeScreenProps
   };
 
   const renderAnnouncements = (list: any[], sectionTitle: string, hint: string) => {
-    const screenWidth = Dimensions.get('window').width;
-    const cardWidth = screenWidth - 48;
+    const cardWidth = Dimensions.get('window').width - 48;
 
     return (
-      <View className="mt-8">
-        <View className="flex-row items-center justify-between mb-5 px-1">
-          <Text className={`text-xl font-black ${colors.text} uppercase tracking-widest opacity-60 ml-6`}>{sectionTitle} 📢</Text>
-          <TouchableOpacity 
-            onPress={() => navigation.navigate('announcements')}
-            className="bg-brand-pink/10 px-4 py-1.5 rounded-full border border-brand-pink/20"
-          >
-             <Text className="text-brand-pink text-[9px] font-black uppercase tracking-widest">See All</Text>
-          </TouchableOpacity>
+      <View className="mb-6">
+        <View className="px-6">
+          <SectionHeader
+            title={sectionTitle}
+            actionLabel="See All"
+            onAction={() => navigation.navigate('announcements')}
+          />
         </View>
-        
+
         {list.length > 0 ? (
-          <ScrollView 
-            horizontal 
+          <ScrollView
+            horizontal
             showsHorizontalScrollIndicator={false}
-            contentContainerStyle={{ paddingHorizontal: 24, paddingBottom: 24 }}
+            contentContainerStyle={{ paddingHorizontal: 24 }}
             snapToInterval={cardWidth + 12}
             snapToAlignment="center"
             decelerationRate="fast"
             disableIntervalMomentum={true}
           >
             {list.map((item) => (
-              <TouchableOpacity 
+              <TouchableOpacity
                 key={item.id}
                 activeOpacity={0.9}
-                style={{ width: cardWidth, aspectRatio: 16 / 9 }}
-                className="mr-3 bg-brand-pink relative overflow-hidden rounded-[40px] border-2 border-white shadow-2xl"
+                style={{ width: cardWidth, aspectRatio: 16 / 9, borderColor: palette.border }}
+                className="mr-3 bg-white relative overflow-hidden rounded-[20px] border"
                 onPress={() => setSelectedNotice(item)}
               >
                 {item.image ? (
-                  <Image 
-                    source={{ uri: item.image }} 
+                  <Image
+                    source={{ uri: item.image }}
                     style={{ width: '100%', height: '100%' }}
                     resizeMode="cover"
                   />
                 ) : (
-                  <View className="flex-1 items-center justify-center bg-brand-pink/20">
-                    <MaterialCommunityIcons name="bullhorn-outline" size={80} color="#F472B6" />
+                  <View className="flex-1 items-center justify-center" style={{ backgroundColor: '#FEF9E7' }}>
+                    <StickerIcon source={ICONS.megaphone} box={60} size={40} tint="#FEF3C7" />
                   </View>
                 )}
-                
-                <LinearGradient
-                  colors={['transparent', 'rgba(0,0,0,0.8)']}
-                  className="absolute inset-x-0 bottom-0 h-40 justify-end p-8"
+
+                <View
+                  className="absolute left-0 right-0 bottom-0 p-4"
+                  style={{ backgroundColor: 'rgba(15,23,42,0.6)' }}
                 >
-                  <View className="bg-white/20 self-start px-3 py-1.5 rounded-xl mb-3 flex-row items-center border border-white/10">
-                    <MaterialCommunityIcons name="calendar-clock" size={14} color="white" />
-                    <Text className="text-white text-[10px] font-black uppercase tracking-widest ml-2">{item.date}</Text>
-                  </View>
-                  <Text className="text-white text-3xl font-black tracking-tighter" numberOfLines={2}>
+                  <Text
+                    className="text-white font-bold"
+                    style={{ fontSize: fontSize.micro }}
+                  >
+                    {item.date}
+                  </Text>
+                  <Text
+                    className="text-white font-black tracking-tight mt-0.5"
+                    style={{ fontSize: fontSize.body }}
+                    numberOfLines={1}
+                  >
                     {item.title}
                   </Text>
-                  <View className="flex-row items-center mt-2">
-                    <View className="bg-brand-yellow w-5 h-5 rounded-full items-center justify-center mr-2">
-                        <MaterialCommunityIcons name="account-tie" size={12} color="#92400E" />
-                    </View>
-                    <Text className="text-white/80 text-[11px] font-black uppercase tracking-[2px]">{item.author || 'School Admin'}</Text>
-                  </View>
-                </LinearGradient>
+                </View>
               </TouchableOpacity>
             ))}
           </ScrollView>
         ) : (
           <View className="px-6">
-            <LinearGradient
-              colors={theme === 'dark' ? ['#1e1e1e', '#1a1a14'] : ['#FFF5F8', '#FFFFFF']}
-              style={{ width: '100%', aspectRatio: 16 / 9 }}
-              className="items-center justify-center rounded-[40px] border-2 border-brand-pink/10 border-dashed"
-            >
-              <View className="bg-brand-pink/10 w-20 h-20 rounded-full items-center justify-center mb-4">
-                <MaterialCommunityIcons name="bullhorn-variant-outline" size={42} color="#F472B6" />
-              </View>
-              <Text className={`text-xl font-black ${colors.text} tracking-tighter`}>Mission Complete! ✨</Text>
-              <Text className="mt-1 font-black text-brand-pink/40 uppercase text-[8px] tracking-[3px]">No Active {hint}</Text>
-            </LinearGradient>
+            <Card className="items-center py-8">
+              <StickerIcon source={ICONS.megaphone} box={56} size={38} tint="#FEF3C7" />
+              <Text
+                className="font-black mt-3"
+                style={{ fontSize: fontSize.body, color: palette.navy }}
+              >
+                All caught up
+              </Text>
+              <Text className="font-bold mt-1" style={{ fontSize: fontSize.micro, color: palette.subtle }}>
+                No active {hint}
+              </Text>
+            </Card>
           </View>
         )}
       </View>
     );
   };
 
-
   return (
-    <View className={`flex-1 ${theme === 'dark' ? 'bg-[#1c1c14]' : 'bg-white'}`}>
-        <ScrollView 
-            className="flex-1" 
-            showsVerticalScrollIndicator={false}
-            refreshControl={
-                <RefreshControl 
-                    refreshing={isRefreshing} 
-                    onRefresh={onRefresh}
-                    colors={['#F472B6']}
-                    tintColor={theme === 'dark' ? '#FFF' : '#F472B6'}
-                />
-            }
-        >
-          {/* ── Background Gradient & 3D Illustration ── */}
-          <View className="absolute top-0 left-0 right-0 h-[500px] overflow-hidden">
-            <LinearGradient
-                colors={[theme === 'dark' ? '#1e3a8a' : '#FDF2F8', theme === 'dark' ? '#1c1c14' : '#FFFFFF']}
-                className="absolute inset-0"
-            />
-            <Image 
-                source={require('../../assets/images/playschool_3d.png')} 
-                style={{ width: '100%', height: '100%', opacity: theme === 'dark' ? 0.15 : 0.25, transform: [{ scale: 1.3 }, { translateY: -30 }] }}
-                resizeMode="cover"
-            />
-            <View className="absolute -top-20 -left-20 w-80 h-80 bg-brand-pink/10 rounded-full blur-3xl" />
-            
-            <LinearGradient
-                colors={['transparent', theme === 'dark' ? '#1c1c14' : '#FFFFFF']}
-                className="absolute bottom-0 left-0 right-0 h-60"
-            />
-          </View>
+    <View className="flex-1" style={{ backgroundColor: '#FAFAF8' }}>
+      <RoleAuroraBackground />
+      <ScrollView
+        className="flex-1"
+        showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl
+            refreshing={isRefreshing}
+            onRefresh={onRefresh}
+            colors={[palette.navy]}
+            tintColor={palette.navy}
+          />
+        }
+      >
+        <ScreenHeader
+          eyebrow="Educator Hub"
+          title={user?.name || 'Teacher'}
+          subtitle="Core Faculty"
+          right={
+            <TouchableOpacity
+              className="w-16 h-16 rounded-[22px] items-center justify-center overflow-hidden border"
+              style={{ backgroundColor: palette.surface, borderColor: palette.border }}
+              onPress={updateAvatar}
+            >
+              {user?.avatar ? (
+                <StickerIcon source={{ uri: user.avatar }} size={64} box={64} tint="transparent" />
+              ) : (
+                <StickerIcon source={ICONS.teacher} size={44} box={64} tint="transparent" />
+              )}
+              <View
+                className="absolute bottom-0 right-0 p-1 rounded-lg"
+                style={{ backgroundColor: palette.amber }}
+              >
+                <MaterialCommunityIcons name="camera" size={10} color={palette.navy} />
+              </View>
+            </TouchableOpacity>
+          }
+        />
 
-          {/* Header */}
-          <View style={{ paddingTop: Math.max(useSafeAreaInsets().top, 20) }} className="px-6 pb-6">
-            <View className="flex-row items-center justify-between">
-              <View className="flex-1">
-                <Text className={`text-xl font-black ${colors.textSecondary} uppercase tracking-[3px]`}>
-                  Educator Hub 🍎
+        {renderAnnouncements(teacherNotices, 'Faculty Notices', 'notices')}
+
+        {/* ── Class stats ── */}
+        <View className="px-6 mb-6">
+          <SectionHeader title="My Class" actionLabel="Roster" onAction={() => navigation.navigate('studentList')} />
+          <View className="flex-row justify-between">
+            <TouchableOpacity activeOpacity={0.9} className="w-[48.5%]" onPress={() => navigation.navigate('studentList')}>
+              <Card>
+                <StickerIcon source={ICONS.student} box={40} size={26} tint="#EEF2FF" />
+                <Text className="font-black mt-2.5" style={{ fontSize: fontSize.hero, color: palette.navy }}>
+                  {studentStats.total}
                 </Text>
-                <View className="flex-row items-center mt-1">
-                  <Text className={`text-4xl font-black ${colors.text} tracking-tighter`}>
-                    {user?.name || 'Teacher'}
+                <Text className="font-bold" style={{ fontSize: fontSize.micro, color: palette.muted }}>
+                  Total Kids
+                </Text>
+              </Card>
+            </TouchableOpacity>
+
+            <TouchableOpacity activeOpacity={0.9} className="w-[48.5%]" onPress={() => navigation.navigate('takeAttendance')}>
+              <Card>
+                <StickerIcon source={ICONS.noteBook} box={40} size={26} tint="#DCFCE7" />
+                <Text className="font-black mt-2.5" style={{ fontSize: fontSize.hero, color: palette.navy }}>
+                  {studentStats.present}
+                </Text>
+                <Text className="font-bold" style={{ fontSize: fontSize.micro, color: palette.muted }}>
+                  Present Now
+                </Text>
+              </Card>
+            </TouchableOpacity>
+          </View>
+        </View>
+
+        {/* ── Teaching pulse ── */}
+        <View className="px-6 mb-6">
+          <SectionHeader title="Teaching Pulse" actionLabel="Timetable" onAction={() => navigation.navigate('timetable')} />
+          <TouchableOpacity activeOpacity={0.9} onPress={() => navigation.navigate('timetable')}>
+            <Card>
+              <View className="flex-row items-center">
+                <StickerIcon source={ICONS.calendar} box={48} size={30} tint="#DBEAFE" />
+                <View className="flex-1 ml-3">
+                  <Text className="font-black tracking-tight" style={{ fontSize: fontSize.body, color: palette.navy }} numberOfLines={1}>
+                    {todaySchedule ? todaySchedule.activity : 'No session scheduled'}
                   </Text>
-                  <TouchableOpacity 
-                    onPress={() => navigation.navigate('profile')}
-                    className="ml-3 bg-brand-pink/10 p-2.5 rounded-2xl"
-                  >
-                    <MaterialCommunityIcons name="pencil-box-multiple-outline" size={22} color="#F472B6" />
-                  </TouchableOpacity>
+                  <Text className="font-bold mt-1" style={{ fontSize: fontSize.micro, color: palette.muted }} numberOfLines={1}>
+                    {todaySchedule ? `${todaySchedule.time} · ${todaySchedule.room || 'Classroom'}` : 'Standby'}
+                  </Text>
                 </View>
-                <View className="bg-brand-pink/20 self-start px-4 py-1.5 rounded-full mt-3 border border-brand-pink/10 shadow-sm">
-                    <Text className="text-brand-pink text-[10px] font-black uppercase tracking-[2px]">Core Faculty</Text>
-                </View>
+                <MaterialCommunityIcons name="chevron-right" size={20} color={palette.chevron} />
               </View>
-              <TouchableOpacity 
-                className="bg-brand-yellow w-24 h-24 rounded-[36px] items-center justify-center shadow-2xl border-4 border-white rotate-3 relative overflow-hidden"
-                onPress={updateAvatar}
-              >
-                {user?.avatar ? (
-                  <Image source={{ uri: user.avatar }} style={{ width: '100%', height: '100%' }} />
-                ) : (
-                  <MaterialCommunityIcons name="face-woman-outline" size={48} color="#92400E" />
-                )}
-                <View className="absolute -bottom-1 -right-1 bg-brand-pink p-2 rounded-xl border-2 border-white">
-                  <MaterialCommunityIcons name="camera" size={14} color="white" />
-                </View>
-              </TouchableOpacity>
-            </View>
-          </View>
+            </Card>
+          </TouchableOpacity>
+        </View>
 
-          {/* ── Official Notices ── */}
-          {renderAnnouncements(teacherNotices, 'Faculty Notices', 'notices')}
-
-          {/* Quick Stats - Premium Cards */}
-          <View className="px-6 py-4 flex-row justify-between">
-            <TouchableOpacity 
-              activeOpacity={0.9}
-              onPress={() => navigation.navigate('studentList')}
-              className="w-[48%] rounded-[40px] overflow-hidden shadow-2xl"
-              style={{ elevation: 15 }}
-            >
-              <LinearGradient
-                  colors={theme === 'dark' ? ['#1e40af', '#1e1b4b'] : ['#FBBF24', '#D97706']}
-                  className="p-6 h-40 justify-between"
-              >
-                <View className="flex-row justify-between items-start">
-                  <View className="bg-white/20 p-2.5 rounded-2xl">
-                    <MaterialCommunityIcons name="account-group-outline" size={28} color="white" />
-                  </View>
-                  <Text className="text-white/40 text-[10px] font-black uppercase tracking-widest">My Class</Text>
-                </View>
-                <View>
-                  <Text className="text-white text-5xl font-black font-mono tracking-tighter">{studentStats.total}</Text>
-                  <Text className="text-white/80 text-[11px] font-black uppercase mt-1 tracking-widest">Total Kids</Text>
-                </View>
-                <View className="absolute -bottom-6 -right-6 opacity-10">
-                  <MaterialCommunityIcons name="baby-face-outline" size={100} color="white" />
-                </View>
-              </LinearGradient>
-            </TouchableOpacity>
-
-            <TouchableOpacity 
-              activeOpacity={0.9}
+        {/* ── Daily actions ── */}
+        <View className="px-6 mb-6">
+          <SectionHeader title="Daily Actions" />
+          <View className="flex-row justify-between">
+            <ActionTile
+              className="w-[31.5%]"
+              icon={ICONS.noteBook}
+              tint="#EEF2FF"
+              label="Attendance"
               onPress={() => navigation.navigate('takeAttendance')}
-              className="w-[48%] rounded-[40px] overflow-hidden shadow-2xl"
-              style={{ elevation: 15 }}
-            >
-              <LinearGradient
-                  colors={theme === 'dark' ? ['#701a75', '#4a044e'] : ['#F472B6', '#BE185D']}
-                  className="p-6 h-40 justify-between"
-              >
-                <View className="flex-row justify-between items-start">
-                  <View className="bg-white/20 p-2.5 rounded-2xl">
-                    <MaterialCommunityIcons name="account-check-outline" size={28} color="white" />
-                  </View>
-                  <Text className="text-white/40 text-[10px] font-black uppercase tracking-widest">Attendance</Text>
-                </View>
-                <View>
-                  <Text className="text-white text-5xl font-black font-mono tracking-tighter">{studentStats.present}</Text>
-                  <Text className="text-white/80 text-[11px] font-black uppercase mt-1 tracking-widest">Present Now</Text>
-                </View>
-                <View className="absolute -bottom-6 -right-6 opacity-10">
-                  <MaterialCommunityIcons name="check-decagram" size={100} color="white" />
-                </View>
-              </LinearGradient>
-            </TouchableOpacity>
+            />
+            <ActionTile
+              className="w-[31.5%]"
+              icon={ICONS.painting}
+              tint="#FEF3C7"
+              label="Post Activity"
+              onPress={() => navigation.navigate('postActivity')}
+            />
+            <ActionTile
+              className="w-[31.5%]"
+              icon={ICONS.family}
+              tint="#DCFCE7"
+              label="Highlights"
+              onPress={() => navigation.navigate('activityFeed')}
+            />
           </View>
+        </View>
 
-          {/* Today's Pulse Card */}
-          <View className="px-6 mt-6">
-            <View className="flex-row items-center justify-between mb-4 px-1">
-                <Text className={`text-xl font-black ${colors.text} tracking-tighter`}>Teaching Pulse 📡</Text>
-                <TouchableOpacity onPress={() => navigation.navigate('timetable')}>
-                    <Text className="text-brand-pink font-bold text-xs tracking-tighter">View Timetable</Text>
-                </TouchableOpacity>
-            </View>
+        {/* ── Duty log ── */}
+        <View className="px-6 pb-12">
+          <SectionHeader title="Duty Log" />
 
-            <TouchableOpacity 
-              activeOpacity={0.9}
-              onPress={() => navigation.navigate('timetable')}
-              className="rounded-[40px] overflow-hidden shadow-2xl"
-              style={{ elevation: 20 }}
-            >
-              <LinearGradient
-                  colors={theme === 'dark' ? ['#312e81', '#1e1b4b'] : ['#6366F1', '#4F46E5']}
-                  start={{ x: 0, y: 0 }}
-                  end={{ x: 1, y: 1 }}
-                  className="p-7"
-              >
-                <View className="flex-row items-center justify-between relative z-10">
-                  <View className="flex-1 mr-4">
-                    <View className="flex-row items-center mb-1">
-                      <View className="bg-white/20 p-1.5 rounded-lg mr-2">
-                        <MaterialCommunityIcons name="calendar-clock" size={14} color="white" />
-                      </View>
-                      <Text className="text-white font-black uppercase text-[10px] tracking-[2px] opacity-80">
-                        {todaySchedule ? "Ongoing Session" : "Operations Ready"}
-                      </Text>
-                    </View>
-                    <Text className="text-white text-2xl font-black mt-2 tracking-tighter" numberOfLines={1}>
-                      {todaySchedule ? todaySchedule.activity : "No sessions mentioned"}
-                    </Text>
-                    <View className="flex-row items-center mt-4">
-                      <View className="bg-white/20 self-start px-4 py-2 rounded-2xl flex-row items-center mr-3 border border-white/10">
-                         <MaterialCommunityIcons name="clock-outline" size={14} color="white" />
-                         <Text className="text-white text-[12px] font-black ml-2" numberOfLines={1}>
-                           {todaySchedule ? todaySchedule.time : "Standby"}
-                         </Text>
-                      </View>
-                      <View className="bg-white/20 self-start px-4 py-2 rounded-2xl flex-row items-center border border-white/10">
-                         <MaterialCommunityIcons name="map-marker-outline" size={14} color="white" />
-                         <Text className="text-white text-[12px] font-black ml-2" numberOfLines={1}>
-                            {todaySchedule ? (todaySchedule.room || 'Classroom') : "Main Site"}
-                         </Text>
-                      </View>
-                    </View>
-                  </View>
-                  <View className="bg-white/30 w-18 h-18 rounded-[28px] items-center justify-center border-4 border-white/10 shadow-lg rotate-6">
-                    <MaterialCommunityIcons 
-                      name={todaySchedule ? (todaySchedule.icon || "book-open-variant") : "calendar-blank"} 
-                      size={42} 
-                      color="white" 
-                    />
-                  </View>
-                </View>
-                <View className="absolute -bottom-6 -right-6 opacity-10">
-                  <MaterialCommunityIcons name="pencil-ruler" size={150} color="white" />
-                </View>
-              </LinearGradient>
-            </TouchableOpacity>
-          </View>
-
-          {/* Quick Actions Panel */}
-          <View className="px-6 py-8">
-            <View className="flex-row items-center justify-between mb-6 px-1">
-                <Text className={`text-xl font-black ${colors.text} tracking-tighter`}>Daily Actions ⚙️</Text>
-                <View className="bg-brand-pink/10 px-3 py-1 rounded-full">
-                    <Text className="text-brand-pink text-[9px] font-black uppercase tracking-widest">Faculty Tools</Text>
-                </View>
-            </View>
-
-            <View className="flex-row justify-between">
-              {[
-                { label: 'Attendance', icon: 'calendar-check', color: '#F472B6', bg: 'bg-brand-pink/10', screen: 'takeAttendance' },
-                { label: 'Post Activity', icon: 'camera-plus', color: '#EAB308', bg: 'bg-brand-yellow/10', screen: 'postActivity' },
-                { label: 'Highlights', icon: 'newspaper-variant', color: '#10B981', bg: 'bg-green-100/10', screen: 'activityFeed' }
-              ].map((action, idx) => (
-                <TouchableOpacity
-                  key={idx}
-                  activeOpacity={0.9}
-                  className={`${theme === 'dark' ? 'bg-[#1e1e1e]' : 'bg-white'} py-6 px-2 rounded-3xl shadow-xl items-center w-[31%] border ${theme === 'dark' ? 'border-gray-800' : 'border-gray-50'}`}
-                  onPress={() => navigation.navigate(action.screen as any)}
+          {isLoading ? (
+            <ActivityIndicator size="large" color={palette.navy} className="my-10" />
+          ) : (
+            <Card>
+              <View className="flex-row justify-between">
+                <View
+                  className="flex-1 mr-1.5 items-center py-3 rounded-[16px] border"
+                  style={{ backgroundColor: '#F8FAFF', borderColor: palette.border }}
                 >
-                  <View className={`${action.bg} p-4 rounded-2xl mb-3`}>
-                    <MaterialCommunityIcons name={action.icon as any} size={28} color={action.color} />
-                  </View>
-                  <Text className={`text-[10px] font-black ${colors.text} text-center uppercase tracking-tighter`}>{action.label}</Text>
-                </TouchableOpacity>
-              ))}
-            </View>
-          </View>
-
-          {/* Teacher Duty Log - Premium Card */}
-          <View className="px-6 pb-12">
-            <View className="flex-row items-center justify-between mb-6 px-1">
-                <Text className={`text-xl font-black ${colors.text} tracking-tighter`}>Duty Log 📅</Text>
-                <View className="bg-brand-pink/10 px-3 py-1 rounded-full">
-                    <Text className="text-brand-pink text-[9px] font-black uppercase tracking-widest">Official Entry</Text>
+                  <Text className="font-black uppercase tracking-widest" style={{ fontSize: fontSize.micro, color: palette.muted }}>
+                    Clock In
+                  </Text>
+                  <Text className="font-black mt-1" style={{ fontSize: fontSize.section, color: palette.navy }}>
+                    {clockInTime || '--:--'}
+                  </Text>
                 </View>
-            </View>
-
-            {isLoading ? (
-              <ActivityIndicator size="large" color="#F472B6" className="my-10" />
-            ) : (
-              <View className={`${theme === 'dark' ? 'bg-[#1e1e1e]' : 'bg-white'} p-8 rounded-[40px] shadow-2xl border ${theme === 'dark' ? 'border-gray-800' : 'border-brand-pink/10'} relative overflow-hidden`}>
-                <View className="flex-row justify-between mb-8">
-                  <View className={`${theme === 'dark' ? 'bg-white/5' : 'bg-yellow-50/50'} p-5 rounded-3xl flex-1 mr-2 items-center border ${theme === 'dark' ? 'border-white/5' : 'border-yellow-100'}`}>
-                    <Text className={`text-[9px] font-black uppercase text-amber-600 tracking-[3px]`}>Clock In</Text>
-                    <Text className={`text-2xl font-black ${colors.text} mt-2`}>{clockInTime || '--:--'}</Text>
-                  </View>
-                  <View className={`${theme === 'dark' ? 'bg-white/5' : 'bg-pink-50/50'} p-5 rounded-3xl flex-1 ml-2 items-center border ${theme === 'dark' ? 'border-white/5' : 'border-pink-100'}`}>
-                    <Text className={`text-[9px] font-black uppercase text-brand-pink tracking-[3px]`}>Clock Out</Text>
-                    <Text className={`text-2xl font-black ${colors.text} mt-2`}>{clockOutTime || '--:--'}</Text>
-                  </View>
-                </View>
-
-                {!clockInTime ? (
-                  <TouchableOpacity
-                    onPress={handleClockIn}
-                    activeOpacity={0.9}
-                    className="overflow-hidden rounded-[32px] shadow-xl"
-                  >
-                    <LinearGradient
-                      colors={['#F472B6', '#BE185D']}
-                      className="py-6 items-center flex-row justify-center"
-                    >
-                      <MaterialCommunityIcons name="login-variant" size={24} color="white" />
-                      <Text className="text-white font-black text-xl ml-3 uppercase tracking-tighter">Start Duty</Text>
-                    </LinearGradient>
-                  </TouchableOpacity>
-                ) : !clockOutTime ? (
-                  <TouchableOpacity
-                    onPress={handleClockOut}
-                    activeOpacity={0.9}
-                    className="overflow-hidden rounded-[32px] shadow-xl"
-                  >
-                    <LinearGradient
-                      colors={['#FBBF24', '#D97706']}
-                      className="py-6 items-center flex-row justify-center"
-                    >
-                      <MaterialCommunityIcons name="logout-variant" size={24} color="#92400E" />
-                      <Text className="text-amber-900 font-black text-xl ml-3 uppercase tracking-tighter">End Duty</Text>
-                    </LinearGradient>
-                  </TouchableOpacity>
-                ) : (
-                  <View className="bg-green-500/10 py-6 rounded-3xl items-center border border-green-500/20 flex-row justify-center">
-                      <MaterialCommunityIcons name="check-decagram-outline" size={32} color="#10B981" />
-                      <Text className="text-green-600 font-black text-lg ml-3 tracking-tighter">Duty Logged ✨</Text>
-                  </View>
-                )}
-                
-                <View className="absolute -bottom-4 -right-4 opacity-5">
-                   <MaterialCommunityIcons name="clipboard-check" size={120} color={colors.text} />
+                <View
+                  className="flex-1 ml-1.5 items-center py-3 rounded-[16px] border"
+                  style={{ backgroundColor: '#FFFBEB', borderColor: '#FDE68A' }}
+                >
+                  <Text className="font-black uppercase tracking-widest" style={{ fontSize: fontSize.micro, color: palette.amberInk }}>
+                    Clock Out
+                  </Text>
+                  <Text className="font-black mt-1" style={{ fontSize: fontSize.section, color: palette.navy }}>
+                    {clockOutTime || '--:--'}
+                  </Text>
                 </View>
               </View>
-            )}
 
+              {!clockInTime ? (
+                <TouchableOpacity onPress={handleClockIn} activeOpacity={0.9} className="mt-4 rounded-[16px] overflow-hidden">
+                  <LinearGradient colors={[palette.navy, palette.navyDeep]} className="py-3.5 flex-row items-center justify-center">
+                    <MaterialCommunityIcons name="login-variant" size={18} color="#FFFFFF" />
+                    <Text className="text-white font-black ml-2" style={{ fontSize: fontSize.body }}>
+                      Start Duty
+                    </Text>
+                  </LinearGradient>
+                </TouchableOpacity>
+              ) : !clockOutTime ? (
+                <TouchableOpacity onPress={handleClockOut} activeOpacity={0.9} className="mt-4 rounded-[16px] overflow-hidden">
+                  <LinearGradient colors={[palette.amber, '#D97706']} className="py-3.5 flex-row items-center justify-center">
+                    <MaterialCommunityIcons name="logout-variant" size={18} color={palette.navy} />
+                    <Text className="font-black ml-2" style={{ fontSize: fontSize.body, color: palette.navy }}>
+                      End Duty
+                    </Text>
+                  </LinearGradient>
+                </TouchableOpacity>
+              ) : (
+                <View
+                  className="mt-4 py-3.5 rounded-[16px] flex-row items-center justify-center border"
+                  style={{ backgroundColor: '#ECFDF5', borderColor: '#A7F3D0' }}
+                >
+                  <MaterialCommunityIcons name="check-decagram-outline" size={18} color={palette.green} />
+                  <Text className="font-black ml-2" style={{ fontSize: fontSize.body, color: palette.green }}>
+                    Duty Logged
+                  </Text>
+                </View>
+              )}
+            </Card>
+          )}
+        </View>
 
+        <View className="h-28" />
+      </ScrollView>
+
+      <PremiumPopup
+        visible={!!selectedNotice}
+        onClose={() => setSelectedNotice(null)}
+        title={selectedNotice?.title || ''}
+        message={selectedNotice?.content}
+        type="info"
+        icon="bullhorn"
+      >
+        {selectedNotice?.date && (
+          <View
+            className="self-center px-4 py-1.5 rounded-full border mb-4 flex-row items-center"
+            style={{ backgroundColor: '#FFFBEB', borderColor: '#FDE68A' }}
+          >
+            <MaterialCommunityIcons name="calendar-clock" size={12} color={palette.navy} />
+            <Text
+              className="font-black uppercase tracking-widest ml-2"
+              style={{ fontSize: fontSize.tiny, color: palette.amberInk }}
+            >
+              {selectedNotice.date}
+            </Text>
           </View>
-          <View className="h-32" />
-        </ScrollView>
-
-        <PremiumPopup
-          visible={!!selectedNotice}
-          onClose={() => setSelectedNotice(null)}
-          title={selectedNotice?.title || ''}
-          message={selectedNotice?.content}
-          type="info"
-          icon="bullhorn"
-        >
-          {selectedNotice?.date && (
-            <View className="bg-blue-50/50 dark:bg-blue-500/10 self-center px-4 py-1.5 rounded-full border border-blue-100 dark:border-blue-500/20 mb-4 flex-row items-center">
-              <MaterialCommunityIcons name="calendar-clock" size={12} color="#3B82F6" />
-              <Text className="text-blue-500 text-[10px] font-black uppercase tracking-widest ml-2">{selectedNotice.date}</Text>
-            </View>
-          )}
-          {selectedNotice?.image && (
-            <Image 
-              source={{ uri: selectedNotice.image }} 
-              style={{ width: '100%', height: 200, borderRadius: 24, marginBottom: 16 }}
-              resizeMode="cover"
-            />
-          )}
-        </PremiumPopup>
+        )}
+        {selectedNotice?.image && (
+          <Image
+            source={{ uri: selectedNotice.image }}
+            style={{ width: '100%', height: 200, borderRadius: 24, marginBottom: 16 }}
+            resizeMode="cover"
+          />
+        )}
+      </PremiumPopup>
     </View>
   );
 }

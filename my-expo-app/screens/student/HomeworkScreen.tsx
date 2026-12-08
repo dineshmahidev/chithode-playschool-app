@@ -1,8 +1,14 @@
 import React from 'react';
-import { View, Text, ScrollView, TouchableOpacity } from 'react-native';
+import { View, ScrollView, TouchableOpacity } from 'react-native';
+import { Text } from '../../components/ui/AppText';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useTheme } from '../../contexts/ThemeContext';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import Card from '../../components/ui/Card';
+import ScreenHeader from '../../components/ui/ScreenHeader';
+import StickerIcon from '../../components/ui/StickerIcon';
+import AuroraBackground from '../../components/ui/AuroraBackground';
+import { palette, fontSize } from '../../components/ui/tokens';
 
 interface NavigationProps {
   navigate: (screen: string) => void;
@@ -12,6 +18,8 @@ interface NavigationProps {
 interface HomeworkScreenProps {
   navigation: NavigationProps;
 }
+
+const NOTE_BOOK = require('../../assets/icons/note-book.png');
 
 export default function HomeworkScreen({ navigation }: HomeworkScreenProps) {
   const { colors, theme } = useTheme();
@@ -46,83 +54,80 @@ export default function HomeworkScreen({ navigation }: HomeworkScreenProps) {
     },
   ];
 
-  const getPriorityColor = (priority: string) => {
+  const getPriorityStyle = (priority: string) => {
     switch (priority) {
-      case 'high': return 'bg-red-500';
-      case 'medium': return 'bg-orange-500';
-      case 'low': return 'bg-green-500';
-      default: return 'bg-gray-500';
+      case 'high': return { bg: '#FEE2E2', ink: '#991B1B' };
+      case 'medium': return { bg: '#FEF3C7', ink: '#92400E' };
+      case 'low': return { bg: '#DCFCE7', ink: '#166534' };
+      default: return { bg: '#F1F5F9', ink: '#475569' };
     }
   };
 
   return (
-    <SafeAreaView className={`flex-1 ${colors.background}`}>
-      {/* Consistent Header */}
-      <View className="px-6 pt-4 pb-4">
-        <View className="flex-row items-center justify-between">
-          <View className="flex-1">
-            <TouchableOpacity 
-              onPress={() => navigation.goBack()} 
-              className={`mb-4 ${colors.surface} w-12 h-12 rounded-2xl items-center justify-center border ${colors.border}`}
+    <SafeAreaView className="flex-1" style={{ backgroundColor: theme === 'dark' ? colors.backgroundHex : '#FAFAF8' }}>
+      <AuroraBackground />
+      <ScreenHeader
+        eyebrow="Assignments"
+        title="My Homework"
+        subtitle="Pending tasks"
+        right={
+          <View className="flex-row items-center">
+            <TouchableOpacity
+              onPress={() => navigation.goBack()}
+              className="w-14 h-14 rounded-[18px] items-center justify-center border mr-2"
+              style={{ backgroundColor: palette.surface, borderColor: palette.border }}
               activeOpacity={0.7}
             >
-              <MaterialCommunityIcons name="arrow-left" size={28} color={theme === 'dark' ? '#FFF' : '#000'} />
+              <MaterialCommunityIcons name="arrow-left" size={24} color={palette.navy} />
             </TouchableOpacity>
-            <Text className={`text-4xl font-black ${colors.text} tracking-tighter`}>My</Text>
-            <Text className="text-2xl font-bold text-brand-pink">Homework 📚</Text>
+            <StickerIcon source={NOTE_BOOK} box={48} size={30} tint="#EEF2FF" />
           </View>
-          <View className="bg-brand-pink w-16 h-16 rounded-3xl items-center justify-center">
-            <MaterialCommunityIcons name="book-open-page-variant" size={32} color="white" />
-          </View>
-        </View>
-      </View>
+        }
+      />
 
       <ScrollView className="flex-1 px-6" showsVerticalScrollIndicator={false}>
-        <Text className={`text-xl font-black ${colors.text} mb-4 ml-1 uppercase tracking-widest opacity-60`}>
-          Assignments 📝
-        </Text>
-
-        {homeworkList.map((homework) => (
-          <View 
-            key={homework.id} 
-            className={`${colors.surface} rounded-2xl p-5 mb-4 border ${colors.border}`}
-          >
-            <View className="flex-row items-start justify-between mb-3">
-              <View className="flex-1">
-                <View className="flex-row items-center mb-2">
-                  <View className={`${getPriorityColor(homework.priority)} px-3 py-1 rounded-full mr-2`}>
-                    <Text className="text-white text-xs font-black uppercase">{homework.priority}</Text>
-                  </View>
-                  {homework.status === 'completed' && (
-                    <View className="bg-green-500/10 px-3 py-1 rounded-full">
-                      <Text className="text-green-600 text-xs font-black uppercase">✓ Done</Text>
+        {homeworkList.map((homework) => {
+          const p = getPriorityStyle(homework.priority);
+          return (
+            <Card key={homework.id} className="mb-3">
+              <View className="flex-row items-start justify-between mb-2">
+                <View className="flex-1 mr-3">
+                  <View className="flex-row items-center mb-1.5">
+                    <View className="px-2.5 py-1 rounded-full mr-2" style={{ backgroundColor: p.bg }}>
+                      <Text className="font-black uppercase" style={{ color: p.ink, fontSize: fontSize.micro }}>{homework.priority}</Text>
                     </View>
-                  )}
-                </View>
-                <Text className={`text-xs ${colors.textSecondary} mb-1 uppercase tracking-wider`}>
-                  {homework.subject}
-                </Text>
-                <Text className={`text-lg font-black ${colors.text} mb-2`}>{homework.title}</Text>
-                <Text className={`text-sm ${colors.textSecondary} mb-3`}>{homework.description}</Text>
-                <View className="flex-row items-center">
-                  <MaterialCommunityIcons name="calendar" size={16} color={theme === 'dark' ? '#9CA3AF' : '#6B7280'} />
-                  <Text className={`text-xs ${colors.textTertiary} ml-2`}>Due: {homework.dueDate}</Text>
+                    {homework.status === 'completed' && (
+                      <View className="px-2.5 py-1 rounded-full" style={{ backgroundColor: '#DCFCE7' }}>
+                        <Text className="font-black uppercase" style={{ color: '#166534', fontSize: fontSize.micro }}>Done</Text>
+                      </View>
+                    )}
+                  </View>
+                  <Text className="uppercase tracking-widest" style={{ color: colors.textSecondary, fontSize: fontSize.micro }}>
+                    {homework.subject}
+                  </Text>
+                  <Text className="font-black tracking-tight mt-1" style={{ color: palette.ink, fontSize: fontSize.body }}>{homework.title}</Text>
+                  <Text className="mt-1" style={{ color: colors.textSecondary, fontSize: fontSize.small }}>{homework.description}</Text>
+                  <View className="flex-row items-center mt-2">
+                    <StickerIcon source={require('../../assets/icons/calendar.png')} box={22} size={14} tint="#FEF3C7" />
+                    <Text className="ml-1.5" style={{ color: colors.textTertiary, fontSize: fontSize.tiny }}>Due: {homework.dueDate}</Text>
+                  </View>
                 </View>
               </View>
-            </View>
 
-            {homework.status === 'pending' && (
-              <TouchableOpacity
-                className="bg-brand-yellow py-3 rounded-2xl items-center mt-2"
-                activeOpacity={0.7}
-              >
-                <Text className="text-amber-900 font-black text-sm">Mark as Complete</Text>
-              </TouchableOpacity>
-            )}
-          </View>
-        ))}
+              {homework.status === 'pending' && (
+                <TouchableOpacity
+                  className="rounded-[16px] py-3 items-center mt-1"
+                  style={{ backgroundColor: palette.navy }}
+                  activeOpacity={0.85}
+                >
+                  <Text className="text-white font-black" style={{ fontSize: fontSize.small }}>Mark as Complete</Text>
+                </TouchableOpacity>
+              )}
+            </Card>
+          );
+        })}
 
-        <View className="h-32" />
+        <View className="h-28" />
       </ScrollView>
     </SafeAreaView>
   );

@@ -1,8 +1,10 @@
 import React from 'react';
-import { View, Text, ScrollView, TouchableOpacity } from 'react-native';
+import { View, ScrollView, TouchableOpacity } from 'react-native';
+import { Text } from '../../components/ui/AppText';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useTheme } from '../../contexts/ThemeContext';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import AuroraBackground from '../../components/ui/AuroraBackground';
 
 interface NavigationProps {
   navigate: (screen: string) => void;
@@ -24,20 +26,21 @@ export default function ViewSubmissionsScreen({ navigation }: ViewSubmissionsScr
 
   return (
     <SafeAreaView className={`flex-1 ${colors.background}`}>
+      <AuroraBackground />
       <View className="px-6 pt-4 pb-4">
         <View className="flex-row items-center justify-between">
           <View className="flex-1">
             <TouchableOpacity 
               onPress={() => navigation.goBack()} 
-              className={`mb-4 ${colors.surface} w-12 h-12 rounded-2xl items-center justify-center border ${colors.border}`}
+              className={`mb-4 ${colors.surface} w-12 h-12 rounded-[15px] items-center justify-center border ${colors.border}`}
               activeOpacity={0.7}
             >
               <MaterialCommunityIcons name="arrow-left" size={28} color={theme === 'dark' ? '#FFF' : '#000'} />
             </TouchableOpacity>
-            <Text className={`text-4xl font-black ${colors.text} tracking-tighter`}>View</Text>
-            <Text className="text-2xl font-bold text-brand-pink">Submissions 📋</Text>
+            <Text className={`text-[26px] font-black ${colors.text} tracking-tight`}>View</Text>
+            <Text className="text-[18px] font-bold text-[#1E3A8A]">Submissions 📋</Text>
           </View>
-          <View className="bg-pink-600 w-16 h-16 rounded-3xl items-center justify-center">
+          <View className="bg-amber-600 w-16 h-16 rounded-[18px] items-center justify-center">
             <MaterialCommunityIcons name="clipboard-check" size={32} color="white" />
           </View>
         </View>
@@ -45,7 +48,7 @@ export default function ViewSubmissionsScreen({ navigation }: ViewSubmissionsScr
 
       <ScrollView className="flex-1 px-6" showsVerticalScrollIndicator={false}>
         {submissions.map((sub) => (
-          <View key={sub.id} className={`${colors.surface} rounded-2xl p-5 mb-4 border ${colors.border}`}>
+          <View key={sub.id} className={`${colors.surface} rounded-[15px] p-5 mb-4 border ${colors.border}`}>
             <View className="flex-row items-center justify-between mb-3">
               <View className="flex-1">
                 <Text className={`font-black ${colors.text} text-base mb-1`}>{sub.student}</Text>

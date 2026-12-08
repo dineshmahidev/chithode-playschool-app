@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
-import { View, Text, Image, StyleSheet, Dimensions } from 'react-native';
+import { View, Image, StyleSheet, Dimensions } from 'react-native';
+import { Text } from '../../components/ui/AppText';
 import Animated, { 
   useSharedValue, 
   useAnimatedStyle, 
@@ -135,7 +136,7 @@ const SplashScreen = () => {
              <View style={styles.loaderLineBackground} />
              <Animated.View style={[styles.loaderLine, { 
                width: '40%', 
-               backgroundColor: '#F472B6' 
+               backgroundColor: '#1E3A8A' 
              }]} />
           </View>
           <Text style={styles.loadingText}>Initializing Experience...</Text>

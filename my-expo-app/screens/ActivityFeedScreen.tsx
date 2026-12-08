@@ -1,10 +1,12 @@
 import React, { useState, useCallback } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, Image, Dimensions, RefreshControl } from 'react-native';
+import { View, ScrollView, TouchableOpacity, Image, Dimensions, RefreshControl } from 'react-native';
+import { Text } from '../components/ui/AppText';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useAuth, Activity } from '../contexts/AuthContext';
 import { useTheme } from '../contexts/ThemeContext';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useEffect } from 'react';
+import AuroraBackground from '../components/ui/AuroraBackground';
 
 interface NavigationProps {
   navigate: (screen: string) => void;
@@ -48,7 +50,7 @@ export default function ActivityFeedScreen({ navigation }: ActivityFeedScreenPro
       {/* Feed Header */}
       <View className="px-6 py-4 flex-row items-center justify-between">
         <View className="flex-row items-center">
-          <View className="w-10 h-10 rounded-full bg-brand-pink items-center justify-center mr-3">
+          <View className="w-10 h-10 rounded-full bg-brand-gold items-center justify-center mr-3">
              <MaterialCommunityIcons name="account-tie" size={24} color="white" />
           </View>
           <View>
@@ -107,17 +109,17 @@ export default function ActivityFeedScreen({ navigation }: ActivityFeedScreenPro
         
         {/* Tagged Students */}
         <View className="flex-row flex-wrap items-center">
-          <Text className={`text-[10px] font-black uppercase text-brand-pink mr-2 tracking-widest`}>In this post:</Text>
+          <Text className={`text-[10px] font-black uppercase text-brand-gold mr-2 tracking-widest`}>In this post:</Text>
           <View className="flex-row">
             {activity.studentIds.map((sid, index) => {
               const student = getStudentInfo(sid);
               if (!student) return null;
               return (
-                <View key={sid} className={`w-8 h-8 rounded-full border-2 border-white -ml-${index === 0 ? '0' : '2'} bg-brand-pink/10 items-center justify-center shadow-sm overflow-hidden`} style={{ marginLeft: index === 0 ? 0 : -10 }}>
+                <View key={sid} className={`w-8 h-8 rounded-full border-2 border-white -ml-${index === 0 ? '0' : '2'} bg-brand-gold/10 items-center justify-center shadow-sm overflow-hidden`} style={{ marginLeft: index === 0 ? 0 : -10 }}>
                   {student.studentPhoto ? (
                     <Image source={{ uri: student.studentPhoto }} className="w-full h-full" />
                   ) : (
-                    <Text className="text-[10px] font-black text-brand-pink">{student.name[0]}</Text>
+                    <Text className="text-[10px] font-black text-brand-gold">{student.name[0]}</Text>
                   )}
                 </View>
               );
@@ -130,13 +132,14 @@ export default function ActivityFeedScreen({ navigation }: ActivityFeedScreenPro
 
   return (
     <SafeAreaView className={`flex-1 ${colors.background}`}>
+      <AuroraBackground />
       <View className="px-6 pt-4 pb-4">
         <View className="flex-row items-center justify-between mb-8">
           <View>
             <Text className={`text-4xl font-black ${colors.text} tracking-tighter`}>Kids</Text>
-            <Text className="text-2xl font-bold text-brand-pink tracking-tight">Activity Feed ✨</Text>
+            <Text className="text-2xl font-bold text-brand-gold tracking-tight">Activity Feed ✨</Text>
           </View>
-          <View className="bg-brand-pink w-14 h-14 rounded-2xl items-center justify-center shadow-lg border-2 border-white">
+          <View className="bg-brand-gold w-14 h-14 rounded-2xl items-center justify-center shadow-lg border-2 border-white">
             <MaterialCommunityIcons name="camera-iris" size={32} color="white" />
           </View>
         </View>
@@ -146,7 +149,7 @@ export default function ActivityFeedScreen({ navigation }: ActivityFeedScreenPro
           <View className={`${colors.surface} p-4 rounded-3xl border ${colors.border} flex-row items-center justify-between shadow-sm`}>
             <View className="flex-row items-center">
               <View className="bg-brand-yellow/20 p-2 rounded-xl mr-3">
-                 <MaterialCommunityIcons name="heart-multiple" size={20} color="#92400E" />
+                 <MaterialCommunityIcons name="heart-multiple" size={20} color="#1E3A8A" />
               </View>
               <View>
                 <Text className={`font-black ${colors.text}`}>My Kid Only</Text>
@@ -170,8 +173,8 @@ export default function ActivityFeedScreen({ navigation }: ActivityFeedScreenPro
             <RefreshControl 
                 refreshing={isRefreshing} 
                 onRefresh={onRefresh}
-                colors={['#F472B6']}
-                tintColor={theme === 'dark' ? '#FFF' : '#F472B6'}
+                colors={['#1E3A8A']}
+                tintColor={theme === 'dark' ? '#FFF' : '#1E3A8A'}
             />
         }
     >

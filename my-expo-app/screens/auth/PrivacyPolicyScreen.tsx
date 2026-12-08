@@ -1,13 +1,16 @@
 import React from 'react';
-import { View, Text, ScrollView, StyleSheet, TouchableOpacity, SafeAreaView, Platform } from 'react-native';
+import { View, ScrollView, StyleSheet, TouchableOpacity, SafeAreaView, Platform } from 'react-native';
+import { Text } from '../../components/ui/AppText';
 import { StatusBar } from 'expo-status-bar';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
+import AuroraBackground from '../../components/ui/AuroraBackground';
 
 const PrivacyPolicyScreen = ({ navigation }: { navigation: any }) => {
 
   return (
     <SafeAreaView style={styles.container}>
+      <AuroraBackground />
       <StatusBar style="dark" />
       
       {/* Header */}
@@ -28,10 +31,10 @@ const PrivacyPolicyScreen = ({ navigation }: { navigation: any }) => {
         contentContainerStyle={styles.scrollContent}
       >
         <LinearGradient
-          colors={['#FDF2F8', '#FFFFFF']}
+          colors={['#FAFAF8', '#FFFFFF']}
           style={styles.banner}
         >
-          <MaterialCommunityIcons name="shield-check" size={48} color="#F472B6" />
+          <MaterialCommunityIcons name="shield-check" size={48} color="#1E3A8A" />
           <Text style={styles.bannerTitle}>Your Privacy Matters</Text>
           <Text style={styles.bannerSubtitle}>Last Updated: March 24, 2026</Text>
         </LinearGradient>
@@ -133,7 +136,7 @@ const PrivacyPolicyScreen = ({ navigation }: { navigation: any }) => {
           <Text style={styles.text}>
             If you have any questions regarding this Privacy Policy, you may contact the school office at:
           </Text>
-          <Text style={[styles.text, { fontWeight: '700', color: '#F472B6', marginTop: 8 }]}>
+          <Text style={[styles.text, { fontWeight: '700', color: '#1E3A8A', marginTop: 8 }]}>
             Chithode Happykids PlaySchool
           </Text>
           <Text style={styles.text}>Phone: +91 97877 51430</Text>
@@ -153,7 +156,7 @@ const PrivacyPolicyScreen = ({ navigation }: { navigation: any }) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#FAFAF8',
   },
   header: {
     flexDirection: 'row',
@@ -222,7 +225,7 @@ const styles = StyleSheet.create({
   },
   bullet: {
     fontSize: 15,
-    color: '#F472B6',
+    color: '#1E3A8A',
     marginRight: 10,
     fontWeight: '900',
   },

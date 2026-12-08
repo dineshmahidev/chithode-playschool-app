@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback, memo } from 'react';
-import { View, Text, TouchableOpacity, Alert, ScrollView, Modal, TextInput, ActivityIndicator, FlatList, StatusBar, Dimensions, RefreshControl } from 'react-native';
+import { View, TouchableOpacity, Alert, ScrollView, Modal, ActivityIndicator, FlatList, StatusBar, Dimensions, RefreshControl, Image } from 'react-native';
+import { Text, TextInput } from '../../components/ui/AppText';
 import { LinearGradient } from 'expo-linear-gradient';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -8,8 +9,11 @@ import { Video, ResizeMode, Audio } from 'expo-av';
 import { useTheme } from '../../contexts/ThemeContext';
 import { useAuth } from '../../contexts/AuthContext';
 import api from '../../services/api';
+import AuroraBackground from '../../components/ui/AuroraBackground';
 
 const CAMERA_ICONS = ['youtube', 'twitch', 'video', 'eye', 'security'];
+
+const NAVY = '#1E3A8A';
 
 interface Camera {
   id: string;
@@ -26,14 +30,13 @@ const CameraCard = memo(({ camera, onSelect, onEdit, onDelete, isAdmin, colors, 
   return (
     <TouchableOpacity
       activeOpacity={0.9}
-      className={`mb-6 rounded-[40px] overflow-hidden shadow-2xl ${camera.status === 'offline' ? 'opacity-40' : ''}`}
-      style={{ elevation: 20 }}
+      className={`mb-4 rounded-[20px] overflow-hidden border border-[#E5E7EB] ${camera.status === 'offline' ? 'opacity-40' : ''}`}
+      style={{ elevation: 3 }}
       onPress={() => onSelect(camera)}
       disabled={camera.status === 'offline'}
     >
       <LinearGradient
-        colors={theme === 'dark' ? ['#25251d', '#1c1c14'] : ['#FFFFFF', '#F9FAFB']}
-        className="border border-white/5"
+        colors={theme === 'dark' ? ['#1E293B', '#1E293B'] : ['#FFFFFF', '#FFFFFF']}
       >
         {/* Live Preview / Thumbnail Section */}
         <View className="h-48 w-full bg-black relative overflow-hidden">
@@ -78,7 +81,7 @@ const CameraCard = memo(({ camera, onSelect, onEdit, onDelete, isAdmin, colors, 
               
               {!isReady && !loadError && (
                 <View className="absolute inset-0 items-center justify-center bg-black/60">
-                  <ActivityIndicator color="#F472B6" size="small" />
+                  <ActivityIndicator color="#1E3A8A" size="small" />
                 </View>
               )}
 
@@ -115,10 +118,10 @@ const CameraCard = memo(({ camera, onSelect, onEdit, onDelete, isAdmin, colors, 
           )}
         </View>
 
-        <View className="p-6 flex-row items-center justify-between">
-          <View className="flex-1">
-            <Text className={`text-xl font-black ${colors.text} tracking-tighter`}>{camera.name}</Text>
-            <Text className={`text-[10px] font-bold ${colors.textTertiary} uppercase tracking-[1px] mt-1`}>
+        <View className="p-4 flex-row items-center justify-between">
+          <View className="flex-1 mr-3">
+            <Text className={`text-[14px] font-black ${colors.text} tracking-tight`} numberOfLines={1}>{camera.name}</Text>
+            <Text className={`text-[10px] font-bold ${colors.textTertiary} uppercase tracking-widest mt-0.5`}>
               {camera.id ? `${camera.id.toString().substring(0, 8)}...` : 'ID Loading...'} • {camera.status === 'online' ? 'Ready to stream' : 'Device unavailable'}
             </Text>
           </View>
@@ -127,20 +130,20 @@ const CameraCard = memo(({ camera, onSelect, onEdit, onDelete, isAdmin, colors, 
             <View className="flex-row">
               <TouchableOpacity 
                  onPress={() => onEdit(camera)}
-                 className={`w-10 h-10 rounded-xl items-center justify-center mr-2 ${theme === 'dark' ? 'bg-white/5' : 'bg-gray-100'} border border-brand-pink/10`}
+                 className={`w-11 h-11 rounded-[15px] items-center justify-center mr-2 ${theme === 'dark' ? 'bg-white/5' : 'bg-[#EEF2FF]'}`}
               >
-                <MaterialCommunityIcons name="pencil-outline" size={20} color="#F472B6" />
+                <MaterialCommunityIcons name="pencil-outline" size={18} color={NAVY} />
               </TouchableOpacity>
               <TouchableOpacity 
                  onPress={() => onDelete(camera.id)}
-                 className="w-10 h-10 rounded-xl items-center justify-center bg-red-500/10 border border-red-500/10"
+                 className="w-11 h-11 rounded-[15px] items-center justify-center bg-[#FEE2E2]"
               >
-                <MaterialCommunityIcons name="trash-can-outline" size={20} color="#EF4444" />
+                <MaterialCommunityIcons name="trash-can-outline" size={18} color="#EF4444" />
               </TouchableOpacity>
             </View>
           ) : (
-            <View className={`w-10 h-10 rounded-xl items-center justify-center ${theme === 'dark' ? 'bg-white/5' : 'bg-gray-100 shadow-sm'} border border-brand-pink/10`}>
-              <MaterialCommunityIcons name="chevron-right" size={24} color="#F472B6" />
+            <View className={`w-11 h-11 rounded-[15px] items-center justify-center ${theme === 'dark' ? 'bg-white/5' : 'bg-[#EEF2FF]'}`}>
+              <MaterialCommunityIcons name="chevron-right" size={20} color={NAVY} />
             </View>
           )}
         </View>
@@ -542,10 +545,10 @@ export default function LiveCameraScreen({ navigation, route }: any) {
                    />
                    {!isStreamReady && (
                      <View className="absolute inset-0 items-center justify-center bg-black">
-                        <MaterialCommunityIcons name="video" size={80} color="#F472B6" />
-                        <Text className="text-brand-pink text-xs font-black uppercase tracking-[5px] mt-6">Secure Feed</Text>
-                        <Text className="text-brand-pink/60 text-[10px] font-bold uppercase tracking-[2px] mt-2">Connecting to Video Server...</Text>
-                        <ActivityIndicator color="#F472B6" size="small" style={{ marginTop: 20 }} />
+                        <MaterialCommunityIcons name="video" size={80} color="#1E3A8A" />
+                        <Text className="text-brand-gold text-xs font-black uppercase tracking-[5px] mt-6">Secure Feed</Text>
+                        <Text className="text-brand-gold/60 text-[10px] font-bold uppercase tracking-[2px] mt-2">Connecting to Video Server...</Text>
+                        <ActivityIndicator color="#1E3A8A" size="small" style={{ marginTop: 20 }} />
                      </View>
                    )}
                  </View>
@@ -584,7 +587,7 @@ export default function LiveCameraScreen({ navigation, route }: any) {
                  <TouchableOpacity 
                    onPress={() => setRotation(rotation === 0 ? 90 : 0)}
                    style={{ transform: [{ rotate: `${rotation}deg` }] }}
-                   className="w-16 h-16 rounded-[24px] bg-brand-pink items-center justify-center shadow-xl shadow-pink-500/30 border-2 border-white/20"
+                   className="w-16 h-16 rounded-[24px] bg-brand-gold items-center justify-center shadow-xl shadow-amber-500/30 border-2 border-white/20"
                  >
                    <MaterialCommunityIcons 
                      name={rotation === 0 ? "phone-rotate-landscape" : "phone-rotate-portrait"} 
@@ -635,29 +638,48 @@ export default function LiveCameraScreen({ navigation, route }: any) {
 
   return (
     <View className={`flex-1 ${colors.background}`}>
+      <AuroraBackground />
       <View style={{ paddingTop: Math.max(insets.top, 20) }} className="px-6 pb-4">
+        <TouchableOpacity 
+          onPress={() => navigation.goBack()} 
+          className={`mb-4 ${colors.surface} w-14 h-14 rounded-[18px] items-center justify-center border ${colors.border}`}
+        >
+          <MaterialCommunityIcons name="arrow-left" size={24} color={theme === 'dark' ? '#FFF' : NAVY} />
+        </TouchableOpacity>
         <View className="flex-row items-center justify-between">
-          <View className="flex-1">
-            <TouchableOpacity 
-              onPress={() => navigation.goBack()} 
-              className={`mb-4 ${colors.surface} w-12 h-12 rounded-2xl items-center justify-center border ${colors.border} shadow-sm`}
+          <View className="flex-1 mr-4">
+            <Text className="text-[11px] font-bold uppercase tracking-[2px]" style={{ color: '#9CA3AF' }}>
+              Live Monitoring
+            </Text>
+            <Text className={`text-[26px] font-black tracking-tight mt-1 ${colors.text}`} numberOfLines={1}>
+              Cameras
+            </Text>
+
+            <View
+              className="self-start flex-row items-center px-3 py-1.5 rounded-full mt-3"
+              style={{ backgroundColor: '#EEF2FF' }}
             >
-              <MaterialCommunityIcons name="arrow-left" size={28} color={theme === 'dark' ? '#FFF' : '#000'} />
-            </TouchableOpacity>
-            <Text className={`text-5xl font-black ${colors.text} tracking-tighter`}>Live</Text>
-            <Text className="text-2xl font-bold text-brand-pink tracking-tight">Monitoring 📹</Text>
+              <MaterialCommunityIcons name="cctv" size={12} color={NAVY} />
+              <Text className="text-[10px] font-bold uppercase tracking-widest ml-1.5" style={{ color: NAVY }}>
+                Secure Feed
+              </Text>
+            </View>
           </View>
-          <View className="bg-brand-yellow w-16 h-16 rounded-3xl items-center justify-center shadow-2xl border-4 border-white -rotate-6">
-            <MaterialCommunityIcons name="video" size={32} color="#92400E" />
+          <View className={`w-16 h-16 rounded-[22px] items-center justify-center overflow-hidden border ${colors.border}`} style={{ backgroundColor: '#FFFFFF' }}>
+            <Image
+              source={require('../../assets/icons/cctv-camera.png')}
+              style={{ width: 34, height: 34 }}
+              resizeMode="contain"
+            />
           </View>
         </View>
       </View>
 
       <View className="flex-1 px-6">
-        <View className="flex-row items-center justify-between mb-6 mt-4">
-            <Text className={`text-[10px] font-black uppercase tracking-[3px] ${colors.textTertiary}`}>Camera Infrastructure</Text>
+        <View className="flex-row items-center justify-between mb-4 mt-2">
+            <Text className={`text-[16px] font-black tracking-tight ${colors.text}`}>Camera Infrastructure</Text>
             {isAdmin && (
-                <View className="flex-row items-center gap-3">
+                <View className="flex-row items-center">
                     <TouchableOpacity 
                         onPress={async () => {
                             try {
@@ -672,50 +694,52 @@ export default function LiveCameraScreen({ navigation, route }: any) {
                                 setIsActionLoading(false);
                             }
                         }}
-                        className={`p-3 rounded-2xl border ${colors.border} ${theme === 'dark' ? 'bg-white/5' : 'bg-white shadow-sm'}`}
+                        className={`w-11 h-11 rounded-[15px] items-center justify-center border ${colors.border} ${theme === 'dark' ? 'bg-white/5' : 'bg-white'} mr-2`}
                     >
-                        <MaterialCommunityIcons name="refresh" size={24} color="#F472B6" />
+                        <MaterialCommunityIcons name="refresh" size={20} color={NAVY} />
                     </TouchableOpacity>
                     
                     <TouchableOpacity 
                         onPress={() => openModal()}
-                        className="bg-brand-pink p-3 rounded-2xl shadow-lg shadow-pink-200"
+                        className="w-11 h-11 rounded-[15px] items-center justify-center"
+                        style={{ backgroundColor: NAVY }}
                     >
-                        <MaterialCommunityIcons name="plus" size={24} color="white" />
+                        <MaterialCommunityIcons name="plus" size={22} color="white" />
                     </TouchableOpacity>
                 </View>
             )}
         </View>
 
         {isLoading ? (
-            <ActivityIndicator color="#F472B6" size="large" style={{ marginTop: 40 }} />
+            <ActivityIndicator color="#1E3A8A" size="large" style={{ marginTop: 40 }} />
         ) : !isAccessible ? (
             <ScrollView 
-                refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={onRefresh} colors={['#F472B6']} />}
+                refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={onRefresh} colors={['#1E3A8A']} />}
                 contentContainerStyle={{ flex: 1, justifyContent: 'center' }}
             >
-                <View className="items-center justify-center p-8">
-                    <View className="w-full bg-white dark:bg-white/5 p-10 rounded-[50px] items-center border border-brand-pink/20 shadow-2xl">
-                        <View className="bg-brand-pink/10 w-32 h-32 rounded-full items-center justify-center mb-8 border-4 border-white dark:border-white/5">
-                            <MaterialCommunityIcons name="shield-lock-outline" size={64} color="#F472B6" />
+                <View className="items-center justify-center p-6">
+                    <View className="w-full bg-white dark:bg-white/5 p-6 rounded-[24px] items-center border border-[#E5E7EB]">
+                        <View className="w-16 h-16 rounded-[22px] bg-[#EEF2FF] items-center justify-center mb-5">
+                            <MaterialCommunityIcons name="shield-lock-outline" size={30} color={NAVY} />
                         </View>
-                        <Text className={`text-4xl font-black ${colors.text} text-center tracking-tighter mb-4`}>Access Restricted</Text>
-                        <Text className={`text-center font-bold leading-7 ${colors.textSecondary} mb-10`}>
+                        <Text className={`text-[20px] font-black ${colors.text} text-center tracking-tight mb-2`}>Access Restricted</Text>
+                        <Text className={`text-center font-bold text-[11px] leading-5 ${colors.textSecondary} mb-5`}>
                             {attendanceError || "To ensure the safety of all children, camera access is only permitted while your child is actively present inside the school premises."}
                         </Text>
                         
-                        <View className="w-full bg-brand-yellow/10 p-6 rounded-3xl border border-brand-yellow/20 flex-row items-center mb-10">
-                            <MaterialCommunityIcons name="information-outline" size={24} color="#D97706" />
-                            <Text className="flex-1 ml-4 text-[11px] font-black text-brand-yellow-800 uppercase tracking-widest leading-4">
+                        <View className="w-full bg-[#FEF3C7] p-4 rounded-[16px] flex-row items-center mb-5">
+                            <MaterialCommunityIcons name="information-outline" size={20} color="#D97706" />
+                            <Text className="flex-1 ml-3 text-[10px] font-black text-[#92400E] uppercase tracking-widest leading-4">
                                 Access window: Between Clock-In and Clock-Out protocol execution.
                             </Text>
                         </View>
 
                         <TouchableOpacity 
                             onPress={() => fetchCameras()}
-                            className="bg-brand-pink w-full h-18 rounded-3xl items-center justify-center shadow-lg shadow-pink-200"
+                            className="w-full rounded-[18px] py-4 items-center justify-center"
+                            style={{ backgroundColor: NAVY }}
                         >
-                            <Text className="text-white font-black uppercase tracking-[3px] text-xs">Verify Status Again</Text>
+                            <Text className="text-white font-black uppercase tracking-widest text-[12px]">Verify Status Again</Text>
                         </TouchableOpacity>
                     </View>
                 </View>
@@ -725,7 +749,7 @@ export default function LiveCameraScreen({ navigation, route }: any) {
                 data={cameras}
                 keyExtractor={(item) => item.id}
                 showsVerticalScrollIndicator={false}
-                refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={onRefresh} colors={['#F472B6']} tintColor="#F472B6" />}
+                refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={onRefresh} colors={['#1E3A8A']} tintColor="#1E3A8A" />}
                 ListFooterComponent={<View className="h-32" />}
                 renderItem={({ item }) => (
                     <CameraCard 
@@ -739,9 +763,11 @@ export default function LiveCameraScreen({ navigation, route }: any) {
                     />
                 )}
                 ListEmptyComponent={
-                    <View className="items-center justify-center py-20">
-                        <MaterialCommunityIcons name="video-off-outline" size={60} color={colors.textTertiary} />
-                        <Text className={`mt-4 ${colors.textTertiary} font-bold text-lg`}>No cameras configured</Text>
+                    <View className="items-center justify-center py-16">
+                        <View className="w-16 h-16 rounded-[22px] bg-[#EEF2FF] items-center justify-center mb-3">
+                            <MaterialCommunityIcons name="video-off-outline" size={30} color={NAVY} />
+                        </View>
+                        <Text className={`${colors.textTertiary} font-bold text-[13px]`}>No cameras configured</Text>
                     </View>
                 }
             />
@@ -750,25 +776,25 @@ export default function LiveCameraScreen({ navigation, route }: any) {
 
       <Modal visible={modalVisible} transparent animationType="fade">
         <View className="flex-1 bg-black/70 justify-center px-8">
-            <View className={`${colors.surface} rounded-[48px] border ${colors.border} overflow-hidden shadow-2xl shadow-black`}>
+            <View className={`${colors.surface} rounded-[24px] border ${colors.border} overflow-hidden`} style={{ elevation: 8 }}>
                 <ScrollView 
-                    contentContainerStyle={{ padding: 32 }}
+                    contentContainerStyle={{ padding: 24 }}
                     showsVerticalScrollIndicator={false}
                 >
-                    <View className="flex-row justify-between items-center mb-8">
+                    <View className="flex-row justify-between items-center mb-5">
                         <View>
-                            <Text className={`text-3xl font-black ${colors.text} tracking-tighter`}>{editingCamera ? 'Update' : 'Register'}</Text>
-                            <Text className="text-xl font-bold text-brand-pink mt-[-4px]">Live Feed 🔭</Text>
+                            <Text className={`text-[16px] font-black ${colors.text} tracking-tight`}>{editingCamera ? 'Update' : 'Register'}</Text>
+                            <Text className="text-[10px] font-bold uppercase tracking-widest mt-0.5" style={{ color: '#9CA3AF' }}>Live Feed</Text>
                         </View>
-                        <TouchableOpacity onPress={() => setModalVisible(false)} className={`w-12 h-12 rounded-2xl items-center justify-center ${theme === 'dark' ? 'bg-white/5' : 'bg-gray-100'} border border-white/5`}>
-                            <MaterialCommunityIcons name="close" size={24} color={colors.text} />
+                        <TouchableOpacity onPress={() => setModalVisible(false)} className={`w-11 h-11 rounded-[15px] items-center justify-center ${theme === 'dark' ? 'bg-white/5' : 'bg-[#EEF2FF]'}`}>
+                            <MaterialCommunityIcons name="close" size={20} color={NAVY} />
                         </TouchableOpacity>
                     </View>
 
-                    <View className="mb-6">
-                        <Text className={`text-[10px] font-black mb-3 uppercase tracking-[3px] ${colors.textTertiary}`}>Room Name</Text>
+                    <View className="mb-4">
+                        <Text className={`text-[10px] font-black mb-2 uppercase tracking-widest ${colors.textTertiary}`}>Room Name</Text>
                         <TextInput 
-                            className={`p-5 rounded-[24px] border ${colors.border} ${colors.text} font-bold bg-gray-50/50 dark:bg-black/20`}
+                            className={`p-4 rounded-[16px] border ${colors.border} ${colors.text} font-bold bg-gray-50/50 dark:bg-black/20`}
                             placeholder="e.g. Activity Room"
                             placeholderTextColor="#9CA3AF"
                             value={formData.name}
@@ -776,10 +802,10 @@ export default function LiveCameraScreen({ navigation, route }: any) {
                         />
                     </View>
 
-                    <View className="mb-6">
-                        <Text className={`text-[10px] font-black mb-3 uppercase tracking-[3px] ${colors.textTertiary}`}>Streaming URL</Text>
+                    <View className="mb-4">
+                        <Text className={`text-[10px] font-black mb-2 uppercase tracking-widest ${colors.textTertiary}`}>Streaming URL</Text>
                         <TextInput 
-                            className={`p-5 rounded-[24px] border ${colors.border} ${colors.text} font-bold bg-gray-50/50 dark:bg-black/20`}
+                            className={`p-4 rounded-[16px] border ${colors.border} ${colors.text} font-bold bg-gray-50/50 dark:bg-black/20`}
                             placeholder="M3U8, Twitch or YouTube Live URL"
                             placeholderTextColor="#9CA3AF"
                             value={formData.url}
@@ -787,16 +813,16 @@ export default function LiveCameraScreen({ navigation, route }: any) {
                         />
                     </View>
 
-                    <View className="mb-10">
-                        <Text className={`text-[10px] font-black mb-5 uppercase tracking-[3px] ${colors.textTertiary}`}>Channel State</Text>
-                        <View className="flex-row bg-gray-50/50 dark:bg-black/30 p-2 rounded-[28px] border border-gray-100 dark:border-white/10">
+                    <View className="mb-5">
+                        <Text className={`text-[10px] font-black mb-2 uppercase tracking-widest ${colors.textTertiary}`}>Channel State</Text>
+                        <View className="flex-row rounded-[18px] p-1" style={{ backgroundColor: '#EEF2FF' }}>
                             {['online', 'offline'].map((s) => (
                                 <TouchableOpacity
                                     key={s}
                                     onPress={() => setFormData({...formData, status: s as any})}
-                                    className={`flex-1 py-4 rounded-[20px] items-center ${formData.status === s ? 'bg-brand-pink' : ''}`}
+                                    className={`flex-1 py-2.5 rounded-[14px] items-center ${formData.status === s ? 'bg-white shadow-sm' : ''}`}
                                 >
-                                    <Text className={`font-black uppercase text-[10px] tracking-[2px] ${formData.status === s ? 'text-white' : colors.textTertiary}`}>{s}</Text>
+                                    <Text className={`font-black uppercase text-[10px] tracking-widest ${formData.status === s ? 'text-[#1E3A8A]' : 'text-[#94A3B8]'}`}>{s}</Text>
                                 </TouchableOpacity>
                             ))}
                         </View>
@@ -805,18 +831,15 @@ export default function LiveCameraScreen({ navigation, route }: any) {
                     <TouchableOpacity 
                         onPress={handleSaveCamera}
                         disabled={isActionLoading}
-                        className="h-20 rounded-[32px] items-center justify-center shadow-2xl shadow-pink-500/30 relative overflow-hidden"
+                        className="rounded-[18px] py-4 items-center justify-center"
+                        style={{ backgroundColor: NAVY }}
                     >
-                        <LinearGradient
-                            colors={['#F472B6', '#DB2777']}
-                            className="absolute inset-0"
-                        />
                         {isActionLoading ? (
                             <ActivityIndicator color="white" />
                         ) : (
                             <View className="flex-row items-center">
-                                <MaterialCommunityIcons name="cloud-upload-outline" size={24} color="white" />
-                                <Text className="text-white font-black tracking-[4px] uppercase ml-3 text-sm">Save Config</Text>
+                                <MaterialCommunityIcons name="cloud-upload-outline" size={20} color="white" />
+                                <Text className="text-white font-black tracking-widest uppercase ml-2 text-[13px]">Save Config</Text>
                             </View>
                         )}
                     </TouchableOpacity>
@@ -827,7 +850,7 @@ export default function LiveCameraScreen({ navigation, route }: any) {
 
       {isActionLoading && (
           <View className="absolute inset-0 bg-black/20 items-center justify-center z-[100]">
-              <ActivityIndicator size="large" color="#F472B6" />
+              <ActivityIndicator size="large" color="#1E3A8A" />
           </View>
       )}
     </View>

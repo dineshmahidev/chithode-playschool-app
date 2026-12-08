@@ -39,25 +39,42 @@ export default function AdminHomeScreen({ navigation }: AdminHomeScreenProps) {
   const feeStats = useMemo(() => {
     const todayStr = getTodayDateString();
     const currentMonthPrefix = todayStr.substring(0, 8); // "YYYY-MM-"
-    // Only count active students who have a monthly fee assigned
-    const activeStudents = users.filter(u => u.role === 'student' && u.status === 'active' && parseInt(u.fees || '0') > 0);
+    const activeStudents = users.filter(u => u.role === 'student' && u.status === 'active');
 
-    // Count unique students who have a paid record for the current month
-    const paidStudentsCount = activeStudents.filter(student => {
-      const dbId = student.id?.toString();
-      const schoolId = student.studentId?.toString();
+    const matchesStudent = (student: any, f: any) => {
+      const fSid = f.student_id?.toString();
+      if (!fSid) return false;
+      const ids = [student.id, student.studentId, student.student_id]
+        .filter((v) => v !== undefined && v !== null && v !== '')
+        .map((v) => v.toString());
+      return ids.includes(fSid);
+    };
 
-      return fees.some(f =>
-        (dbId && f.student_id?.toString() === dbId || (schoolId && f.student_id?.toString() === schoolId)) &&
-        f.status === 'paid' &&
-        f.date.includes(currentMonthPrefix) &&
-        !(f.type || '').toLowerCase().includes('admission')
-      );
-    }).length;
+    const isCurrentMonthNonAdmission = (f: any) => {
+      if ((f.type || '').toLowerCase().includes('admission')) return false;
+      const targetDate = f.due_date ? String(f.due_date) : String(f.date || '');
+      return targetDate.includes(currentMonthPrefix);
+    };
+
+    // Include active students who have a monthly fee assigned OR a monthly fee record this month
+    const feeStudents = activeStudents.filter(
+      (student) =>
+        parseInt(student.fees || '0', 10) > 0 ||
+        fees.some((f) => matchesStudent(student, f) && isCurrentMonthNonAdmission(f))
+    );
+
+    const paidStudentsCount = feeStudents.filter((student) =>
+      fees.some(
+        (f) =>
+          matchesStudent(student, f) &&
+          (f.status || '').toLowerCase() === 'paid' &&
+          isCurrentMonthNonAdmission(f)
+      )
+    ).length;
 
     return {
-      total: activeStudents.length,
-      paid: paidStudentsCount
+      total: feeStudents.length,
+      paid: paidStudentsCount,
     };
   }, [fees, users, getTodayDateString]);
 
@@ -73,16 +90,25 @@ export default function AdminHomeScreen({ navigation }: AdminHomeScreenProps) {
 
   const fetchTodayAttendance = useCallback(async () => {
     try {
-      const studentIds = users.filter(u => u.role === 'student' && u.status === 'active').map(u => u.id.toString());
-      const res = await api.get('/attendance');
+      const activeStudents = users.filter(u => u.role === 'student' && u.status === 'active');
+      const studentIds = new Set(activeStudents.map(u => u.id.toString()));
+      const res = await api.get(`/attendance?date=${todayStr}`);
       const data = res.data?.data || (Array.isArray(res.data) ? res.data : []);
-      const todayPresent = data.filter(
-        (r: any) =>
-          r.date === todayStr &&
-          r.status === 'present' &&
-          studentIds.includes(r.student_id?.toString())
-      ).length;
-      setPresentToday(todayPresent);
+      const presentIds = new Set<string>();
+      data.forEach((r: any) => {
+        const sid = r.student_id?.toString();
+        const rDate = String(r.date || '').slice(0, 10);
+        const st = (r.status || '').toLowerCase();
+        if (
+          sid &&
+          studentIds.has(sid) &&
+          rDate === todayStr &&
+          (st === 'present' || st === 'late')
+        ) {
+          presentIds.add(sid);
+        }
+      });
+      setPresentToday(presentIds.size);
     } catch {
       // silently fail
     } finally {
@@ -144,7 +170,7 @@ export default function AdminHomeScreen({ navigation }: AdminHomeScreenProps) {
   };
 
   const feePercent = Math.round(totalFeeCount > 0 ? (paidFeeCount / totalFeeCount) * 100 : 0);
-  const attendancePercent = Math.round(studentCount > 0 ? (presentToday / studentCount) * 100 : 100);
+  const attendancePercent = Math.round(studentCount > 0 ? (presentToday / studentCount) * 100 : 0);
 
   const renderAnnouncements = (list: any[], sectionTitle: string, hint: string) => {
     const screenWidth = Dimensions.get('window').width;
@@ -337,7 +363,7 @@ export default function AdminHomeScreen({ navigation }: AdminHomeScreenProps) {
             }}
           >
             <View className="flex-row items-center justify-between mb-4">
-              <Text className="text-[15px] font-black tracking-tight" style={{ color: NAVY }}>
+              <Text className="text-[15px] font-black flex-1 mr-2" style={{ color: NAVY }}>
                 Campus Hub
               </Text>
               <View className="px-2.5 py-1 rounded-full" style={{ backgroundColor: '#EEF2FF' }}>
@@ -400,7 +426,7 @@ export default function AdminHomeScreen({ navigation }: AdminHomeScreenProps) {
         {/* ── School metrics ── */}
         <View className="px-6 mt-7">
           <View className="flex-row items-center justify-between mb-3">
-            <Text className="text-[16px] font-black tracking-tight" style={{ color: NAVY }}>
+            <Text className="text-[16px] font-black flex-1 mr-2" style={{ color: NAVY }}>
               School Metrics
             </Text>
             <Text className="text-[10px] font-black uppercase tracking-widest" style={{ color: '#9CA3AF' }}>
@@ -500,7 +526,7 @@ export default function AdminHomeScreen({ navigation }: AdminHomeScreenProps) {
         {/* ── Main operations ── */}
         <View className="px-6 mt-8">
           <View className="flex-row items-center justify-between mb-3">
-            <Text className="text-[16px] font-black tracking-tight" style={{ color: NAVY }}>
+            <Text className="text-[16px] font-black flex-1 mr-2" style={{ color: NAVY }}>
               Main Operations
             </Text>
             <TouchableOpacity onPress={() => navigation.navigate('quickAction')}>
@@ -541,7 +567,7 @@ export default function AdminHomeScreen({ navigation }: AdminHomeScreenProps) {
         {/* ── Daily pulse ── */}
         <View className="px-6 pt-4 pb-12">
           <View className="flex-row items-center justify-between mb-3">
-            <Text className="text-[16px] font-black tracking-tight" style={{ color: NAVY }}>
+            <Text className="text-[16px] font-black flex-1 mr-2" style={{ color: NAVY }}>
               Daily Pulse
             </Text>
             <TouchableOpacity onPress={() => navigation.navigate('timetable')}>

@@ -139,7 +139,7 @@ export default function LoginScreen({ onLogin, onOpenPrivacy }: LoginScreenProps
     <View style={{ flex: 1, backgroundColor: '#FAFAF8' }}>
       <AuroraBackground />
 
-      {/* Background artwork — full clarity with light edge scrim for readability */}
+      {/* Background artwork — clear top/middle with smooth bottom fade */}
       <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}>
         <Image
           source={require('../../assets/images/playschool_teacher_login_bg.png')}
@@ -148,12 +148,14 @@ export default function LoginScreen({ onLogin, onOpenPrivacy }: LoginScreenProps
         />
         <LinearGradient
           colors={[
-            'rgba(250,250,248,0.35)',
+            'rgba(250,250,248,0.2)',
             'rgba(250,250,248,0)',
             'rgba(250,250,248,0)',
-            'rgba(250,250,248,0.65)',
+            'rgba(250,250,248,0.75)',
+            '#FAFAF8',
+            '#FAFAF8',
           ]}
-          locations={[0, 0.18, 0.62, 1]}
+          locations={[0, 0.14, 0.48, 0.65, 0.78, 1]}
           style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
         />
       </View>

@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, Text, Modal, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, Modal, TouchableOpacity, StyleSheet } from 'react-native';
+import { Text } from './ui/AppText';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useTheme } from '../contexts/ThemeContext';
@@ -39,7 +40,7 @@ export default function StatusModal({
           icon: 'alert-circle',
           color: '#F59E0B',
           bgGradient: ['#FEF3C7', '#FFFFFF'],
-          darkBgGradient: ['#92400e33', 'transparent'],
+          darkBgGradient: ['#1E3A8A33', 'transparent'],
           buttonGradient: ['#F59E0B', '#D97706'],
           shadowColor: '#F59E0B'
         };
@@ -67,7 +68,7 @@ export default function StatusModal({
     >
       <View style={styles.overlay}>
         <View 
-          className={`${isDark ? 'bg-[#1c1c14]' : 'bg-white'} rounded-[48px] w-[75%] overflow-hidden border-4 shadow-2xl`}
+          className={`${isDark ? 'bg-[#1E293B]' : 'bg-white'} rounded-[48px] w-[75%] overflow-hidden border-4 shadow-2xl`}
           style={{ 
             elevation: 30, 
             borderColor: config.color,

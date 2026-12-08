@@ -2,7 +2,7 @@
   "expo": {
     "name": "CHK",
     "slug": "playschool-chithode",
-    "version": "1.0.3",
+    "version": "1.0.4",
     "orientation": "portrait",
     "icon": "./assets/images/chk_logo_4.png",
     "userInterfaceStyle": "light",
@@ -41,7 +41,7 @@
         "backgroundColor": "#FFFFFF"
       },
       "package": "com.chithode.happykids.app",
-      "versionCode": 4,
+      "versionCode": 5,
       "googleServicesFile": "./google-services.json",
       "splash": {
         "image": "./assets/images/splash-logo.png",

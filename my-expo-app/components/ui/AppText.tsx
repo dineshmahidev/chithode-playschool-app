@@ -1,5 +1,6 @@
 import React from 'react';
 import {
+  Platform,
   Text as RNText,
   TextInput as RNTextInput,
   StyleSheet,
@@ -90,6 +91,7 @@ const BaseText = React.forwardRef<any, WithClassName<TextProps>>(
     return (
       <RNText
         ref={ref}
+        textBreakStrategy={Platform.OS === 'android' ? 'simple' : undefined}
         {...props}
         style={fixSpacing ? [props.style, fixSpacing] : props.style}
       />

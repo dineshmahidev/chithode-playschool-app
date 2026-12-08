@@ -88,7 +88,7 @@ export default function TeacherAttendanceReportScreen({ navigation }: TeacherAtt
 
       const attendanceMap: Record<string, any> = {};
       data.forEach((r: any) => {
-        attendanceMap[r.date] = r;
+        if (r?.date) attendanceMap[String(r.date).slice(0, 10)] = r;
       });
 
       const daysInMonth = new Date(selectedYear, selectedMonth + 1, 0).getDate();
@@ -97,16 +97,17 @@ export default function TeacherAttendanceReportScreen({ navigation }: TeacherAtt
       for (let day = 1; day <= daysInMonth; day++) {
         const dateStr = `${selectedYear}-${String(selectedMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
         const dayRecord = attendanceMap[dateStr];
+        if (!dayRecord || !dayRecord.status || dayRecord.status === 'not_marked') continue;
         const dateObj = new Date(selectedYear, selectedMonth, day);
 
         records.push({
           day,
           dayName: dateObj.toLocaleDateString('en-US', { weekday: 'short' }),
           date: dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
-          status: dayRecord?.status || 'not_marked',
-          clockIn: dayRecord?.in_time,
-          clockOut: dayRecord?.out_time,
-          remarks: dayRecord?.remarks,
+          status: dayRecord.status,
+          clockIn: dayRecord.in_time,
+          clockOut: dayRecord.out_time,
+          remarks: dayRecord.remarks,
         });
       }
       setMonthlyRecords(records);
@@ -418,6 +419,14 @@ export default function TeacherAttendanceReportScreen({ navigation }: TeacherAtt
                 keyExtractor={(item) => item.day.toString()}
                 showsVerticalScrollIndicator={false}
                 contentContainerStyle={{ paddingBottom: 100 }}
+                ListEmptyComponent={
+                  <View className="items-center justify-center py-12">
+                    <Image source={INFO_ICON} style={{ width: 42, height: 42, opacity: 0.6 }} resizeMode="contain" />
+                    <Text className="font-black uppercase tracking-widest mt-3 text-[11px]" style={{ color: '#9CA3AF' }}>
+                      No attendance marked for {MONTHS[selectedMonth]} {selectedYear}
+                    </Text>
+                  </View>
+                }
                 renderItem={({ item }) => {
                   const isPresent = item.status === 'present';
                   const isAbsent = item.status === 'absent';

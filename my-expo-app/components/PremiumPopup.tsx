@@ -1,7 +1,9 @@
 import React, { useEffect } from 'react';
-import { View, Text, Modal, TouchableOpacity, StyleSheet, Dimensions, Pressable, StatusBar } from 'react-native';
+import { View, Modal, TouchableOpacity, StyleSheet, Dimensions, Pressable, StatusBar } from 'react-native';
+import { Text } from './ui/AppText';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
+import AppStatusBar from './ui/AppStatusBar';
 import { useTheme } from '../contexts/ThemeContext';
 import Animated, { 
   useSharedValue, 
@@ -80,9 +82,9 @@ export default function PremiumPopup({
     },
     action: {
       defaultIcon: 'gesture-tap',
-      color: '#F472B6',
-      gradient: ['#F472B6', '#BE185D'],
-      bgGradient: isDark ? ['#f472b633', 'transparent'] : ['#FDF2F8', '#FFFFFF']
+      color: '#1E3A8A',
+      gradient: ['#262626', '#111111'],
+      bgGradient: isDark ? ['#1E3A8A33', 'transparent'] : ['#FAFAF8', '#FFFFFF']
     },
     info: {
       defaultIcon: 'information-variant',
@@ -116,7 +118,7 @@ export default function PremiumPopup({
       animationType="none"
       onRequestClose={onClose}
     >
-      <StatusBar barStyle={isDark ? "light-content" : "dark-content"} backgroundColor={mainColor} translucent={false} />
+      <AppStatusBar />
       <View style={styles.overlay}>
         <Pressable style={StyleSheet.absoluteFill} onPress={onClose}>
             <Animated.View 
@@ -128,7 +130,7 @@ export default function PremiumPopup({
           style={[
             styles.container, 
             { 
-              backgroundColor: isDark ? '#1a1a18' : '#FFFFFF',
+              backgroundColor: isDark ? '#1E293B' : '#FFFFFF',
               borderColor: mainColor + '40',
               elevation: 30,
               shadowColor: mainColor

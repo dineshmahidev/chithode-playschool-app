@@ -1,16 +1,16 @@
-import React, { createContext, useContext, useState, useEffect, ReactNode, useMemo } from 'react';
+import React, { createContext, useContext, ReactNode, useMemo, useCallback } from 'react';
 import { ViewStyle, TextStyle } from 'react-native';
 
 export type ThemeType = 'light' | 'dark';
 
 export interface ThemeColors {
   // Background colors
-   background: string;
+  background: string;
   backgroundHex: string;
   surface: string;
   surfaceSecondary: string;
   headerBackground: string;
-  
+
   // Tab Bar
   tabBarActive: string;
   tabBarInactive: string;
@@ -37,60 +37,62 @@ export interface ThemeColors {
   accent: string;
 }
 
+// Light theme: Play School palette (navy primary / amber accent / off-white)
 export const lightTheme: ThemeColors = {
-  background: 'bg-white',
-  backgroundHex: '#FFFFFF',
+  background: 'bg-[#FAFAF8]',
+  backgroundHex: '#FAFAF8',
   surface: 'bg-white',
-  surfaceSecondary: 'bg-white',
-  headerBackground: 'bg-white',
+  surfaceSecondary: 'bg-[#FEF3C7]',
+  headerBackground: 'bg-[#FAFAF8]',
 
-  tabBarActive: '#F472B6',
+  tabBarActive: '#1E3A8A',
   tabBarInactive: '#9CA3AF',
-  tabBarActiveBg: 'bg-pink-100',
-  tabBarInactiveBg: 'bg-white',
+  tabBarActiveBg: '#FEF3C7',
+  tabBarInactiveBg: '#FFFFFF',
 
-  text: 'text-gray-900',
-  textSecondary: 'text-gray-700',
-  textTertiary: 'text-gray-500',
+  text: '#1E3A8A',
+  textSecondary: '#475569',
+  textTertiary: '#9CA3AF',
 
-  profileGradientStart: 'from-brand-yellow',
-  profileGradientEnd: 'to-brand-pink',
+  profileGradientStart: 'from-[#1E3A8A]',
+  profileGradientEnd: 'to-[#152C68]',
 
-  menuItemBackground: 'bg-white',
-  menuItemBorder: 'border-gray-100',
-  menuItemText: 'text-gray-900',
-  menuItemTextSecondary: 'text-gray-600',
+  menuItemBackground: '#FFFFFF',
+  menuItemBorder: '#E5E7EB',
+  menuItemText: '#1E3A8A',
+  menuItemTextSecondary: '#475569',
 
-  border: 'border-gray-200',
-  accent: 'bg-brand-yellow',
+  border: '#E5E7EB',
+  accent: '#FBBF24',
 };
 
+// Dark theme: deep educational palette
 export const darkTheme: ThemeColors = {
-  background: 'bg-[#1c1c14]',
-  backgroundHex: '#1c1c14',
-  surface: 'bg-[#2d2d24]',
-  surfaceSecondary: 'bg-[#3e3e34]',
-  headerBackground: 'bg-[#2d2d24]',
+  background: 'bg-[#152C68]',
+  backgroundHex: '#152C68',
+  surface: 'bg-[#1E3A8A]',
+  surfaceSecondary: 'bg-[#2B4A9E]',
+  headerBackground: 'bg-[#1E3A8A]',
 
-  tabBarActive: '#F472B6',
-  tabBarInactive: '#6B7280',
-  tabBarActiveBg: 'bg-[#3d2d34]',
-  tabBarInactiveBg: 'bg-[#2d2d24]',
+  tabBarActive: '#FBBF24',
+  tabBarInactive: '#94A3B8',
+  tabBarActiveBg: '#2B4A9E',
+  tabBarInactiveBg: '#152C68',
 
-  text: 'text-white',
-  textSecondary: 'text-gray-200',
-  textTertiary: 'text-gray-300',
+  text: '#FFFFFF',
+  textSecondary: '#CBD5E0',
+  textTertiary: '#94A3B8',
 
-  profileGradientStart: 'from-brand-yellow',
-  profileGradientEnd: 'to-brand-pink',
+  profileGradientStart: 'from-[#FBBF24]',
+  profileGradientEnd: 'to-[#D97706]',
 
-  menuItemBackground: 'bg-[#2d2d24]',
-  menuItemBorder: 'border-[#3e3e34]',
-  menuItemText: 'text-white',
-  menuItemTextSecondary: 'text-gray-300',
+  menuItemBackground: '#1E3A8A',
+  menuItemBorder: '#2B4A9E',
+  menuItemText: '#FFFFFF',
+  menuItemTextSecondary: '#CBD5E0',
 
-  border: 'border-[#4e4e44]',
-  accent: 'bg-brand-yellow',
+  border: '#2B4A9E',
+  accent: '#FBBF24',
 };
 
 interface ThemeContextType {
@@ -98,6 +100,7 @@ interface ThemeContextType {
   colors: ThemeColors;
   toggleTheme: () => void;
   setTheme: (theme: ThemeType) => void;
+  setForcedTheme: (forcedTheme: ThemeType | null) => void;
 }
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
@@ -107,40 +110,23 @@ interface ThemeProviderProps {
 }
 
 export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
-  // Determine initial theme based on time of day
-  // Light: 6:00 AM to 6:00 PM (18:00)
-  // Dark: 6:00 PM to 6:00 AM
-  const getAutoTheme = (): ThemeType => {
-    const hour = new Date().getHours();
-    return hour >= 6 && hour < 18 ? 'light' : 'dark';
-  };
+  // The app is light-only. Dark mode has been removed, so the theme is
+  // always 'light' no matter the time of day or any navigation state.
+  const theme: ThemeType = 'light';
+  const colors = lightTheme;
 
-  const [theme, setThemeState] = useState<ThemeType>(getAutoTheme());
-
-  // Check time on mount and update if necessary
-  useEffect(() => {
-    setThemeState(getAutoTheme());
-    
-    // Optional: Refresh periodically or when app returns to foreground
-    // For now, simple on-mount check is most stable
-  }, []);
-
-  const colors = theme === 'light' ? lightTheme : darkTheme;
-
-  const toggleTheme = () => {
-    setThemeState(prev => prev === 'light' ? 'dark' : 'light');
-  };
-
-  const setTheme = (newTheme: ThemeType) => {
-    setThemeState(newTheme);
-  };
+  // Kept for API compatibility; these are intentionally no-ops now.
+  const toggleTheme = useCallback(() => {}, []);
+  const setTheme = useCallback((_newTheme: ThemeType) => {}, []);
+  const setForcedTheme = useCallback((_forcedTheme: ThemeType | null) => {}, []);
 
   const value = useMemo(() => ({
     theme,
     colors,
     toggleTheme,
     setTheme,
-  }), [theme, colors]);
+    setForcedTheme,
+  }), [theme, colors, toggleTheme, setTheme, setForcedTheme]);
 
   return (
     <ThemeContext.Provider value={value}>

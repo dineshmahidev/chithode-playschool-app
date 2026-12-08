@@ -146,6 +146,8 @@ const StudentCard = React.memo(({
          prev.record?.status === next.record?.status &&
          prev.record?.inTime === next.record?.inTime &&
          prev.record?.outTime === next.record?.outTime &&
+         prev.record?.droppedByType === next.record?.droppedByType &&
+         prev.record?.pickedByType === next.record?.pickedByType &&
          prev.colors.surface === next.colors.surface;
 });
 
@@ -398,24 +400,18 @@ export default function TakeAttendanceScreen({ navigation }: TakeAttendanceScree
     }
   }, [selectedDate, refreshUsers]);
 
-  useEffect(() => {
-        if (activeTab === 'day') {
-            fetchData();
-        } else if (activeTab === 'month' && selectedStudentForMonthly) {
-            fetchMonthlyData();
-        }
-    }, [fetchData, fetchMonthlyData, activeTab, selectedStudentForMonthly]);
-
   const fetchMonthlyData = useCallback(async () => {
     if (!selectedStudentForMonthly) return;
     try {
       setIsMonthlyLoading(true);
-      const response = await api.get(`/attendance?student_id=${selectedStudentForMonthly.id}`);
+      const response = await api.get(`/attendance?student_id=${selectedStudentForMonthly.id}&user_role=student`);
       
-      const data = response.data;
+      const data = Array.isArray(response.data) ? response.data : [];
       const attendanceMap: Record<string, any> = {};
       data.forEach((r: any) => {
-        attendanceMap[r.date] = r;
+        if (r?.date) {
+          attendanceMap[String(r.date).slice(0, 10)] = r;
+        }
       });
 
       const daysInMonth = new Date(selectedYear, selectedMonth + 1, 0).getDate();
@@ -426,27 +422,48 @@ export default function TakeAttendanceScreen({ navigation }: TakeAttendanceScree
         const monthStr = (selectedMonth + 1).toString().padStart(2, '0');
         const dateStr = `${selectedYear}-${monthStr}-${dayStr}`;
         const dayRecord = attendanceMap[dateStr];
+        if (!dayRecord || !dayRecord.status || dayRecord.status === 'not_marked') {
+          continue;
+        }
         const dateObj = new Date(selectedYear, selectedMonth, day);
 
         records.push({
           day,
           dayName: dateObj.toLocaleDateString('en-US', { weekday: 'short' }),
           date: dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
-          status: dayRecord?.status || 'not_marked',
-          clockIn: dayRecord?.in_time,
-          clockOut: dayRecord?.out_time,
-          clockInBy: dayRecord?.dropped_by_type,
-          clockOutBy: dayRecord?.picked_by_type,
+          status: dayRecord.status,
+          clockIn: dayRecord.in_time,
+          clockOut: dayRecord.out_time,
+          clockInBy: dayRecord.dropped_by_type,
+          clockOutBy: dayRecord.picked_by_type,
           isWeekend: dateObj.getDay() === 0 || dateObj.getDay() === 6
         });
       }
       setMonthlyRecords(records);
     } catch (error) {
       console.error('Error fetching monthly records:', error);
+      setMonthlyRecords([]);
     } finally {
       setIsMonthlyLoading(false);
     }
   }, [selectedStudentForMonthly?.id, selectedMonth, selectedYear]);
+
+  useEffect(() => {
+    if (activeTab === 'day') {
+      fetchData();
+    } else if (activeTab === 'month' && selectedStudentForMonthly) {
+      fetchMonthlyData();
+    }
+  }, [fetchData, fetchMonthlyData, activeTab, selectedStudentForMonthly]);
+
+  const monthlyStats = useMemo(() => {
+    const present = monthlyRecords.filter((r) => r.status === 'present').length;
+    const absent = monthlyRecords.filter((r) => r.status === 'absent').length;
+    const late = monthlyRecords.filter((r) => r.status === 'late').length;
+    const total = monthlyRecords.length;
+    const rate = total > 0 ? Math.round(((present + late) / total) * 100) : 0;
+    return { total, present, absent, late, rate };
+  }, [monthlyRecords]);
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
@@ -1024,45 +1041,39 @@ export default function TakeAttendanceScreen({ navigation }: TakeAttendanceScree
       <View className="flex-1">
           {activeTab === 'day' ? (
                 <View className="flex-1">
-                {/* loading removed — no pull-refresh / shimmer */}
+                  {SummaryHeader}
 
-                {/* pickers removed */}
+                  <View className="px-6 mb-3">
+                    <SearchInputBar
+                      value={searchQuery}
+                      onChangeText={setSearchQuery}
+                      placeholder="Search student name, ID or class..."
+                    />
+                    <View className="mt-2.5">
+                      <SortPillsBar
+                        options={dailySortOptions}
+                        selected={sortBy}
+                        onSelect={setSortBy}
+                      />
+                    </View>
+                  </View>
 
-                <FlatList
+                  <View className="px-6 flex-row items-center justify-between mb-3 mt-1">
+                    <Text className={`text-[12px] font-black ${colors.text} uppercase tracking-widest`}>
+                      Students ({filteredSortedStudents.length})
+                    </Text>
+                    <Text className="text-[9px] text-[#1E3A8A] font-black uppercase">Long Press to Mark Absent</Text>
+                  </View>
+
+                  <FlatList
                     data={pagedStudents}
-                    keyExtractor={(item) => item.id}
+                    keyExtractor={(item) => String(item.id)}
                     initialNumToRender={8}
                     maxToRenderPerBatch={5}
                     windowSize={5}
                     showsVerticalScrollIndicator={false}
+                    keyboardShouldPersistTaps="handled"
                     ListEmptyComponent={<EmptyList colors={colors} />}
-                    ListHeaderComponent={
-                    <>
-                        {SummaryHeader}
-
-                        <View className="px-6 mb-3">
-                          <SearchInputBar
-                            value={searchQuery}
-                            onChangeText={setSearchQuery}
-                            placeholder="Search student name, ID or class..."
-                          />
-                          <View className="mt-2.5">
-                            <SortPillsBar
-                              options={dailySortOptions}
-                              selected={sortBy}
-                              onSelect={setSortBy}
-                            />
-                          </View>
-                        </View>
-    
-                        <View className="px-6 flex-row items-center justify-between mb-4 mt-1">
-                        <Text className={`text-[12px] font-black ${colors.text} uppercase tracking-widest`}>
-                          Students ({filteredSortedStudents.length})
-                        </Text>
-                        <Text className="text-[9px] text-[#1E3A8A] font-black uppercase">Long Press to Mark Absent</Text>
-                        </View>
-                    </>
-                    }
                     renderItem={renderItem}
                     extraData={attendanceRecords}
                     ListFooterComponent={
@@ -1079,21 +1090,37 @@ export default function TakeAttendanceScreen({ navigation }: TakeAttendanceScree
                         <View className="h-32" />
                       </View>
                     }
-                    /* pull-to-refresh removed */
-                />
+                  />
                 </View>
           ) : (
                 <View className="flex-1">
-                {/* View Selector Dropdown (month mode) removed */}
                 {selectedStudentForMonthly ? (
                     <FlatList
-                    data={monthlyRecords}
+                    data={isMonthlyLoading ? [] : monthlyRecords}
                     keyExtractor={(item) => item.day.toString()}
                     renderItem={renderMonthlyRecord}
                     initialNumToRender={15}
+                    showsVerticalScrollIndicator={false}
+                    ListEmptyComponent={
+                      isMonthlyLoading ? (
+                        <View className="items-center justify-center py-12">
+                          <ActivityIndicator size="large" color="#1E3A8A" />
+                          <Text className="mt-3 text-[10px] font-black uppercase tracking-widest" style={{ color: '#9CA3AF' }}>
+                            Loading Records...
+                          </Text>
+                        </View>
+                      ) : (
+                        <View className="items-center justify-center py-14 px-6">
+                          <MaterialCommunityIcons name="calendar-blank-outline" size={48} color="#9CA3AF" />
+                          <Text className="font-black uppercase tracking-widest mt-3 text-[11px] text-center" style={{ color: '#9CA3AF' }}>
+                            No attendance marked for {MONTHS[selectedMonth]} {selectedYear}
+                          </Text>
+                        </View>
+                      )
+                    }
                     ListHeaderComponent={
-                        <View className="mb-4">
-                        <View className="px-6 flex-row items-center justify-between mb-8">
+                        <View className="mb-3">
+                        <View className="px-6 flex-row items-center justify-between mb-5">
                             <View className="flex-row items-center flex-1">
                             {selectedStudentForMonthly.avatar ? (
                                 <Image 
@@ -1123,13 +1150,28 @@ export default function TakeAttendanceScreen({ navigation }: TakeAttendanceScree
                             </TouchableOpacity>
                         </View>
     
-                        <View className="px-6 mb-5">
-                            {/* Show month + listed month picker */}
+                        <View className="px-6 mb-4">
                             <View className="flex-row items-center justify-between mb-3">
                                 <Text className={`text-[13px] font-black ${colors.text}`}>{MONTHS[selectedMonth]} {selectedYear}</Text>
-                                <TouchableOpacity onPress={() => setSelectedMonth((selectedMonth + 1) % 12)} activeOpacity={0.8} className="px-3 py-1.5 rounded-full" style={{ backgroundColor: '#1E3A8A' }}>
-                                    <Text className="text-white text-[9px] font-black uppercase tracking-widest">{MONTHS[selectedMonth].substring(0,3)}</Text>
-                                </TouchableOpacity>
+                                <View className="flex-row items-center gap-1.5">
+                                  <TouchableOpacity
+                                    onPress={() => setSelectedYear((y) => y - 1)}
+                                    activeOpacity={0.8}
+                                    className="w-7 h-7 rounded-full items-center justify-center border border-[#E5E7EB] bg-white"
+                                  >
+                                    <MaterialCommunityIcons name="chevron-left" size={16} color="#1E3A8A" />
+                                  </TouchableOpacity>
+                                  <View className="px-2.5 py-1 rounded-full" style={{ backgroundColor: '#EEF2FF' }}>
+                                    <Text className="text-[10px] font-black" style={{ color: '#1E3A8A' }}>{selectedYear}</Text>
+                                  </View>
+                                  <TouchableOpacity
+                                    onPress={() => setSelectedYear((y) => y + 1)}
+                                    activeOpacity={0.8}
+                                    className="w-7 h-7 rounded-full items-center justify-center border border-[#E5E7EB] bg-white"
+                                  >
+                                    <MaterialCommunityIcons name="chevron-right" size={16} color="#1E3A8A" />
+                                  </TouchableOpacity>
+                                </View>
                             </View>
                             <ScrollView horizontal showsHorizontalScrollIndicator={false}>
                             {MONTHS.map((month, index) => (
@@ -1144,53 +1186,107 @@ export default function TakeAttendanceScreen({ navigation }: TakeAttendanceScree
                             ))}
                             </ScrollView>
                         </View>
-                        {/* monthly loading removed */}
+
+                        {/* Monthly Stats Card */}
+                        <View className="px-6 mb-4">
+                          <View
+                            className={`rounded-[22px] border p-4 ${
+                              appTheme === 'dark' ? 'bg-[#1E293B] border-gray-800' : 'bg-white border-[#E5E7EB]'
+                            }`}
+                            style={{ elevation: 3 }}
+                          >
+                            <View className="flex-row items-center justify-between mb-3">
+                              <View>
+                                <Text className="text-[10px] font-black uppercase tracking-widest" style={{ color: '#9CA3AF' }}>
+                                  {MONTHS[selectedMonth]} {selectedYear} Summary
+                                </Text>
+                                <Text className={`text-[16px] font-black ${colors.text} mt-0.5`}>
+                                  {monthlyStats.rate}% Attendance
+                                </Text>
+                              </View>
+                              <View className="px-3 py-1 rounded-full" style={{ backgroundColor: '#EEF2FF' }}>
+                                <Text className="text-[10px] font-black uppercase tracking-widest" style={{ color: '#1E3A8A' }}>
+                                  {monthlyStats.total} Marked
+                                </Text>
+                              </View>
+                            </View>
+
+                            <View className="h-1.5 rounded-full overflow-hidden mb-3.5" style={{ backgroundColor: appTheme === 'dark' ? 'rgba(255,255,255,0.08)' : '#F1F5F9' }}>
+                              <View style={{ width: `${monthlyStats.rate}%`, height: '100%', backgroundColor: '#1E3A8A', borderRadius: 99 }} />
+                            </View>
+
+                            <View className="flex-row gap-2">
+                              <View className="flex-1 rounded-[14px] p-2.5 items-center" style={{ backgroundColor: '#DCFCE7' }}>
+                                <Text className="text-[17px] font-black" style={{ color: '#15803D' }}>{monthlyStats.present}</Text>
+                                <Text className="text-[8px] font-black uppercase tracking-widest mt-0.5" style={{ color: '#15803D' }}>Present</Text>
+                              </View>
+                              <View className="flex-1 rounded-[14px] p-2.5 items-center" style={{ backgroundColor: '#FEE2E2' }}>
+                                <Text className="text-[17px] font-black" style={{ color: '#B91C1C' }}>{monthlyStats.absent}</Text>
+                                <Text className="text-[8px] font-black uppercase tracking-widest mt-0.5" style={{ color: '#B91C1C' }}>Absent</Text>
+                              </View>
+                              <View className="flex-1 rounded-[14px] p-2.5 items-center" style={{ backgroundColor: '#FEF3C7' }}>
+                                <Text className="text-[17px] font-black" style={{ color: '#B45309' }}>{monthlyStats.late}</Text>
+                                <Text className="text-[8px] font-black uppercase tracking-widest mt-0.5" style={{ color: '#B45309' }}>Late</Text>
+                              </View>
+                            </View>
+                          </View>
+                        </View>
+
+                        <View className="px-6 flex-row items-center justify-between mb-1">
+                          <Text className={`text-[13px] font-black ${colors.text} tracking-tight`}>
+                            Active Logs
+                          </Text>
+                          <Text className="text-[10px] font-black uppercase tracking-widest" style={{ color: '#9CA3AF' }}>
+                            {monthlyRecords.length} Days
+                          </Text>
+                        </View>
                         </View>
                     }
                     ListFooterComponent={<View className="h-32" />}
                     />
                 ) : (
-                    <FlatList
-                    data={pagedStudents}
-                    keyExtractor={(item) => `monthly-select-${item.id}`}
-                    initialNumToRender={10}
-                    showsVerticalScrollIndicator={false}
-                    ListEmptyComponent={<EmptyList colors={colors} />}
-                    ListHeaderComponent={
-                        <View className="px-6 mb-4 mt-4">
-                            <Text className={`text-[10px] font-black uppercase tracking-[3px] mb-3 ${colors.textTertiary}`}>
-                              Select Student for Report ({filteredSortedStudents.length})
-                            </Text>
-                            <SearchInputBar
-                              value={searchQuery}
-                              onChangeText={setSearchQuery}
-                              placeholder="Search student name, ID or class..."
-                            />
-                            <View className="mt-2.5">
-                              <SortPillsBar
-                                options={monthlySortOptions}
-                                selected={sortBy === 'status' ? 'name_asc' : sortBy}
-                                onSelect={setSortBy}
-                              />
-                            </View>
-                        </View>
-                    }
-                    renderItem={renderMonthlyStudentItem}
-                    ListFooterComponent={
-                      <View className="px-6">
-                        <PaginationBar
-                          currentPage={safePage}
-                          totalPages={totalPages}
-                          totalItems={filteredSortedStudents.length}
-                          pageSize={PAGE_SIZE}
-                          showAll={showAll}
-                          onPageChange={setCurrentPage}
-                          onToggleShowAll={() => setShowAll((prev) => !prev)}
+                    <View className="flex-1">
+                      <View className="px-6 mb-3 mt-2">
+                        <Text className={`text-[10px] font-black uppercase tracking-[3px] mb-2.5 ${colors.textTertiary}`}>
+                          Select Student for Report ({filteredSortedStudents.length})
+                        </Text>
+                        <SearchInputBar
+                          value={searchQuery}
+                          onChangeText={setSearchQuery}
+                          placeholder="Search student name, ID or class..."
                         />
-                        <View className="h-32" />
+                        <View className="mt-2.5">
+                          <SortPillsBar
+                            options={monthlySortOptions}
+                            selected={sortBy === 'status' ? 'name_asc' : sortBy}
+                            onSelect={setSortBy}
+                          />
+                        </View>
                       </View>
-                    }
-                    />
+                      <FlatList
+                        data={pagedStudents}
+                        keyExtractor={(item) => `monthly-select-${item.id}`}
+                        initialNumToRender={10}
+                        showsVerticalScrollIndicator={false}
+                        keyboardShouldPersistTaps="handled"
+                        ListEmptyComponent={<EmptyList colors={colors} />}
+                        renderItem={renderMonthlyStudentItem}
+                        ListFooterComponent={
+                          <View className="px-6">
+                            <PaginationBar
+                              currentPage={safePage}
+                              totalPages={totalPages}
+                              totalItems={filteredSortedStudents.length}
+                              pageSize={PAGE_SIZE}
+                              showAll={showAll}
+                              onPageChange={setCurrentPage}
+                              onToggleShowAll={() => setShowAll((prev) => !prev)}
+                            />
+                            <View className="h-32" />
+                          </View>
+                        }
+                      />
+                    </View>
                 )}
                 </View>
           )}

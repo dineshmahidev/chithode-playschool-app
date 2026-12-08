@@ -139,16 +139,21 @@ export default function LoginScreen({ onLogin, onOpenPrivacy }: LoginScreenProps
     <View style={{ flex: 1, backgroundColor: '#FAFAF8' }}>
       <AuroraBackground />
 
-      {/* Background artwork with soft top & bottom gradients */}
+      {/* Background artwork — full clarity with light edge scrim for readability */}
       <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}>
         <Image
           source={require('../../assets/images/playschool_teacher_login_bg.png')}
-          style={{ width: '100%', height: '100%', opacity: 0.4 }}
+          style={{ width: '100%', height: '100%' }}
           resizeMode="cover"
         />
         <LinearGradient
-          colors={['#FAFAF8', 'rgba(250,250,248,0.88)', 'rgba(250,250,248,0.4)', '#FAFAF8']}
-          locations={[0, 0.25, 0.55, 0.85]}
+          colors={[
+            'rgba(250,250,248,0.35)',
+            'rgba(250,250,248,0)',
+            'rgba(250,250,248,0)',
+            'rgba(250,250,248,0.65)',
+          ]}
+          locations={[0, 0.18, 0.62, 1]}
           style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
         />
       </View>
@@ -232,7 +237,7 @@ export default function LoginScreen({ onLogin, onOpenPrivacy }: LoginScreenProps
           <Animated.View style={[formAnimatedStyle, { marginTop: 24 }]}>
             <View
               style={{
-                backgroundColor: '#FFFFFF',
+                backgroundColor: 'rgba(255, 255, 255, 0.96)',
                 borderRadius: 28,
                 paddingHorizontal: 22,
                 paddingTop: 26,

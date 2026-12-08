@@ -35,7 +35,7 @@ workflows:
           # Decode Keystore
           echo $CM_KEYSTORE | base64 --decode > /tmp/keystore.keystore
           
-          ./gradlew clean bundleRelease \
+          ./gradlew clean assembleRelease bundleRelease \
             -Pandroid.injected.signing.store.file=/tmp/keystore.keystore \
             -Pandroid.injected.signing.store.password=$CM_KEYSTORE_PASSWORD \
             -Pandroid.injected.signing.key.alias=$CM_KEY_ALIAS \

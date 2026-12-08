@@ -7,6 +7,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { useTheme } from '../../contexts/ThemeContext';
 import api from '../../services/api';
 import AuroraBackground from '../../components/ui/AuroraBackground';
+import { SortPillsBar, PaginationBar, SortOption, CommonSortKey, paginateItems, sortUserRecords } from '../../components/ui/ListControls';
 
 const NAVY = '#1E3A8A';
 
@@ -38,16 +39,38 @@ export default function StudentAttendanceReportScreen({ navigation }: any) {
   const [isLoading, setIsLoading] = useState(false);
   const [showMonthSelector, setShowMonthSelector] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [sortBy, setSortBy] = useState<CommonSortKey>('name_asc');
+  const [currentPage, setCurrentPage] = useState(1);
+  const [showAll, setShowAll] = useState(false);
+  const PAGE_SIZE = 10;
+
+  const sortOptions: SortOption<CommonSortKey>[] = useMemo(() => [
+    { key: 'name_asc', label: 'A–Z' },
+    { key: 'name_desc', label: 'Z–A' },
+    { key: 'id_asc', label: 'ID' },
+  ], []);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchQuery, sortBy]);
 
   const students = useMemo(() => {
     const list = users.filter(u => u.role === 'student');
-    if (!searchQuery.trim()) return list;
-    const q = searchQuery.toLowerCase();
-    return list.filter(s =>
-      s.name.toLowerCase().includes(q) ||
-      (s.studentId && s.studentId.toString().toLowerCase().includes(q))
-    );
-  }, [users, searchQuery]);
+    const q = searchQuery.trim().toLowerCase();
+    const filtered = q
+      ? list.filter(s =>
+          s.name.toLowerCase().includes(q) ||
+          (s.studentId && s.studentId.toString().toLowerCase().includes(q)) ||
+          (s.category && s.category.toLowerCase().includes(q))
+        )
+      : list;
+    return sortUserRecords(filtered, sortBy);
+  }, [users, searchQuery, sortBy]);
+
+  const { pagedItems: pagedStudents, totalPages, safePage } = useMemo(
+    () => paginateItems(students, currentPage, PAGE_SIZE, showAll),
+    [students, currentPage, showAll]
+  );
 
   const fetchMonthlyRecords = useCallback(async (studentId: string) => {
     try {
@@ -180,6 +203,10 @@ export default function StudentAttendanceReportScreen({ navigation }: any) {
               )}
             </View>
 
+            <View className="mb-4 -mt-2">
+              <SortPillsBar options={sortOptions} selected={sortBy} onSelect={setSortBy} />
+            </View>
+
             <View className="flex-row items-center justify-between mb-3">
               <Text className="text-[15px] font-black tracking-tight" style={{ color: isDark ? '#FFF' : NAVY }}>
                 Students
@@ -190,7 +217,7 @@ export default function StudentAttendanceReportScreen({ navigation }: any) {
             </View>
 
             <FlatList
-              data={students}
+              data={pagedStudents}
               keyExtractor={(item) => item.id.toString()}
               showsVerticalScrollIndicator={false}
               contentContainerStyle={{ paddingBottom: 100 }}
@@ -243,6 +270,17 @@ export default function StudentAttendanceReportScreen({ navigation }: any) {
                     No Students Found
                   </Text>
                 </View>
+              }
+              ListFooterComponent={
+                <PaginationBar
+                  currentPage={safePage}
+                  totalPages={totalPages}
+                  totalItems={students.length}
+                  pageSize={PAGE_SIZE}
+                  showAll={showAll}
+                  onPageChange={setCurrentPage}
+                  onToggleShowAll={() => setShowAll((prev) => !prev)}
+                />
               }
             />
           </View>

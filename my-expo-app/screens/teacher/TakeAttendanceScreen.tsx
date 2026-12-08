@@ -13,6 +13,7 @@ import ChoiceModal from '../../components/ChoiceModal';
 import PremiumPopup from '../../components/PremiumPopup';
 import AppStatusBar from '../../components/ui/AppStatusBar';
 import AuroraBackground from '../../components/ui/AuroraBackground';
+import { SearchInputBar, SortPillsBar, PaginationBar, SortOption, paginateItems, sortUserRecords } from '../../components/ui/ListControls';
 
 interface NavigationProps {
   navigate: (screen: string) => void;
@@ -344,6 +345,11 @@ export default function TakeAttendanceScreen({ navigation }: TakeAttendanceScree
   const [initialLoading, setInitialLoading] = useState(false);
   const [isMonthlyLoading, setIsMonthlyLoading] = useState(false);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [sortBy, setSortBy] = useState<'name_asc' | 'name_desc' | 'id_asc' | 'status'>('name_asc');
+  const [currentPage, setCurrentPage] = useState(1);
+  const [showAll, setShowAll] = useState(false);
+  const PAGE_SIZE = 10;
   const [statusModal, setStatusModal] = useState({ visible: false, title: '', message: '', type: 'error' as any });
   const [choiceModal, setChoiceModal] = useState({ visible: false, title: '', message: '', options: [] as any[], iconName: '', accentColor: '' });
   const insets = useSafeAreaInsets();
@@ -466,6 +472,55 @@ export default function TakeAttendanceScreen({ navigation }: TakeAttendanceScree
   const students = useMemo(() => {
     return users.filter(u => u.role === 'student' && u.status === 'active');
   }, [users]);
+
+  const dailySortOptions: SortOption<'name_asc' | 'name_desc' | 'id_asc' | 'status'>[] = useMemo(() => [
+    { key: 'name_asc', label: 'A–Z' },
+    { key: 'name_desc', label: 'Z–A' },
+    { key: 'id_asc', label: 'ID' },
+    { key: 'status', label: 'Status' },
+  ], []);
+
+  const monthlySortOptions: SortOption<'name_asc' | 'name_desc' | 'id_asc' | 'status'>[] = useMemo(() => [
+    { key: 'name_asc', label: 'A–Z' },
+    { key: 'name_desc', label: 'Z–A' },
+    { key: 'id_asc', label: 'ID' },
+  ], []);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchQuery, sortBy, activeTab, selectedDate]);
+
+  const filteredSortedStudents = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    const filtered = q
+      ? students.filter((s) =>
+          (s.name || '').toLowerCase().includes(q) ||
+          String(s.studentId || s.student_id || s.id || '').toLowerCase().includes(q) ||
+          (s.category || '').toLowerCase().includes(q)
+        )
+      : students;
+
+    if (sortBy === 'status' && activeTab === 'day') {
+      const rank = (s: any) => {
+        const rec = attendanceRecords[s.id];
+        if (!rec || rec.status === 'not_marked') return 0;
+        if (rec.status === 'present') return 1;
+        return 2;
+      };
+      return [...filtered].sort((a, b) => {
+        const diff = rank(a) - rank(b);
+        if (diff !== 0) return diff;
+        return (a.name || '').localeCompare(b.name || '', undefined, { sensitivity: 'base' });
+      });
+    }
+
+    return sortUserRecords(filtered, sortBy === 'status' ? 'name_asc' : sortBy);
+  }, [students, searchQuery, sortBy, activeTab, attendanceRecords]);
+
+  const { pagedItems: pagedStudents, totalPages, safePage } = useMemo(
+    () => paginateItems(filteredSortedStudents, currentPage, PAGE_SIZE, showAll),
+    [filteredSortedStudents, currentPage, showAll]
+  );
 
   const markingStudent = useMemo(() => {
     return students.find(s => s.id === markingStudentId);
@@ -974,7 +1029,7 @@ export default function TakeAttendanceScreen({ navigation }: TakeAttendanceScree
                 {/* pickers removed */}
 
                 <FlatList
-                    data={students}
+                    data={pagedStudents}
                     keyExtractor={(item) => item.id}
                     initialNumToRender={8}
                     maxToRenderPerBatch={5}
@@ -984,16 +1039,46 @@ export default function TakeAttendanceScreen({ navigation }: TakeAttendanceScree
                     ListHeaderComponent={
                     <>
                         {SummaryHeader}
+
+                        <View className="px-6 mb-3">
+                          <SearchInputBar
+                            value={searchQuery}
+                            onChangeText={setSearchQuery}
+                            placeholder="Search student name, ID or class..."
+                          />
+                          <View className="mt-2.5">
+                            <SortPillsBar
+                              options={dailySortOptions}
+                              selected={sortBy}
+                              onSelect={setSortBy}
+                            />
+                          </View>
+                        </View>
     
-                        <View className="px-6 flex-row items-center justify-between mb-4 mt-2">
-                        <Text className={`text-[12px] font-black ${colors.text} uppercase tracking-widest`}>Students</Text>
+                        <View className="px-6 flex-row items-center justify-between mb-4 mt-1">
+                        <Text className={`text-[12px] font-black ${colors.text} uppercase tracking-widest`}>
+                          Students ({filteredSortedStudents.length})
+                        </Text>
                         <Text className="text-[9px] text-[#1E3A8A] font-black uppercase">Long Press to Mark Absent</Text>
                         </View>
                     </>
                     }
                     renderItem={renderItem}
                     extraData={attendanceRecords}
-                    ListFooterComponent={<View className="h-32" />}
+                    ListFooterComponent={
+                      <View className="px-6">
+                        <PaginationBar
+                          currentPage={safePage}
+                          totalPages={totalPages}
+                          totalItems={filteredSortedStudents.length}
+                          pageSize={PAGE_SIZE}
+                          showAll={showAll}
+                          onPageChange={setCurrentPage}
+                          onToggleShowAll={() => setShowAll((prev) => !prev)}
+                        />
+                        <View className="h-32" />
+                      </View>
+                    }
                     /* pull-to-refresh removed */
                 />
                 </View>
@@ -1066,16 +1151,45 @@ export default function TakeAttendanceScreen({ navigation }: TakeAttendanceScree
                     />
                 ) : (
                     <FlatList
-                    data={students}
+                    data={pagedStudents}
                     keyExtractor={(item) => `monthly-select-${item.id}`}
                     initialNumToRender={10}
                     showsVerticalScrollIndicator={false}
+                    ListEmptyComponent={<EmptyList colors={colors} />}
                     ListHeaderComponent={
-                        <View className="px-6 mb-6 mt-4">
-                            <Text className={`text-[10px] font-black uppercase tracking-[3px] ${colors.textTertiary}`}>Select Student for Report</Text>
+                        <View className="px-6 mb-4 mt-4">
+                            <Text className={`text-[10px] font-black uppercase tracking-[3px] mb-3 ${colors.textTertiary}`}>
+                              Select Student for Report ({filteredSortedStudents.length})
+                            </Text>
+                            <SearchInputBar
+                              value={searchQuery}
+                              onChangeText={setSearchQuery}
+                              placeholder="Search student name, ID or class..."
+                            />
+                            <View className="mt-2.5">
+                              <SortPillsBar
+                                options={monthlySortOptions}
+                                selected={sortBy === 'status' ? 'name_asc' : sortBy}
+                                onSelect={setSortBy}
+                              />
+                            </View>
                         </View>
                     }
                     renderItem={renderMonthlyStudentItem}
+                    ListFooterComponent={
+                      <View className="px-6">
+                        <PaginationBar
+                          currentPage={safePage}
+                          totalPages={totalPages}
+                          totalItems={filteredSortedStudents.length}
+                          pageSize={PAGE_SIZE}
+                          showAll={showAll}
+                          onPageChange={setCurrentPage}
+                          onToggleShowAll={() => setShowAll((prev) => !prev)}
+                        />
+                        <View className="h-32" />
+                      </View>
+                    }
                     />
                 )}
                 </View>

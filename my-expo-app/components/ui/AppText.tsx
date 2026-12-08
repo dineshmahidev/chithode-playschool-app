@@ -81,12 +81,17 @@ type WithClassName<P> = P & { className?: string };
 
 const BaseText = React.forwardRef<any, WithClassName<TextProps>>(
   ({ className: _className, ...props }, ref) => {
-    const resolved = resolveFont(flatten(props.style));
+    const flat = flatten(props.style);
+    const resolved = resolveFont(flat);
+    const fixSpacing =
+      resolved && flat.letterSpacing != null && flat.letterSpacing < 0
+        ? { ...resolved, letterSpacing: 0 }
+        : resolved;
     return (
       <RNText
         ref={ref}
         {...props}
-        style={resolved ? [props.style, resolved] : props.style}
+        style={fixSpacing ? [props.style, fixSpacing] : props.style}
       />
     );
   },

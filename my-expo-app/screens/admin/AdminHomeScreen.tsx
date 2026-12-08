@@ -387,10 +387,10 @@ export default function AdminHomeScreen({ navigation }: AdminHomeScreenProps) {
                     resizeMode="contain"
                   />
                   <View className="ml-2 flex-1">
-                    <Text className="text-[22px] font-black leading-6" style={{ color: NAVY }}>
+                    <Text className="w-full text-[22px] font-black leading-7" style={{ color: NAVY }} numberOfLines={1}>
                       {studentCount}
                     </Text>
-                    <Text className="text-[10px] font-bold" style={{ color: '#475569' }} numberOfLines={1}>
+                    <Text className="w-full text-[10px] font-bold" style={{ color: '#475569' }} numberOfLines={1}>
                       Students
                     </Text>
                   </View>
@@ -410,10 +410,10 @@ export default function AdminHomeScreen({ navigation }: AdminHomeScreenProps) {
                     resizeMode="contain"
                   />
                   <View className="ml-2 flex-1">
-                    <Text className="text-[22px] font-black leading-6" style={{ color: NAVY }}>
+                    <Text className="w-full text-[22px] font-black leading-7" style={{ color: NAVY }} numberOfLines={1}>
                       {teacherCount}
                     </Text>
-                    <Text className="text-[10px] font-bold" style={{ color: '#475569' }} numberOfLines={1}>
+                    <Text className="w-full text-[10px] font-bold" style={{ color: '#475569' }} numberOfLines={1}>
                       Staff
                     </Text>
                   </View>
@@ -454,25 +454,19 @@ export default function AdminHomeScreen({ navigation }: AdminHomeScreenProps) {
                 </Text>
               </View>
 
-              <View className="flex-row items-end mt-3">
-                <Text className="text-[24px] font-black leading-7" style={{ color: NAVY }}>
-                  {paidFeeCount}
-                </Text>
-                <Text className="text-[12px] font-bold mx-0.5" style={{ color: '#CBD5E1' }}>
-                  /
-                </Text>
-                <Text className="text-[12px] font-bold mb-1" style={{ color: '#94A3B8' }}>
-                  {totalFeeCount}
-                </Text>
-              </View>
-              <Text className="text-[10px] font-bold" style={{ color: '#64748B' }}>
+              <Text className="w-full text-[24px] font-black leading-8 mt-3" style={{ color: NAVY }} numberOfLines={1}>
+                {paidFeeCount}
+                <Text className="text-[12px] font-bold" style={{ color: '#CBD5E1' }}> / </Text>
+                <Text className="text-[13px] font-bold" style={{ color: '#94A3B8' }}>{totalFeeCount}</Text>
+              </Text>
+              <Text className="w-full text-[10px] font-bold" style={{ color: '#64748B' }} numberOfLines={1}>
                 Collected
               </Text>
 
               <View className="mt-3 h-1.5 rounded-full overflow-hidden" style={{ backgroundColor: '#F1F5F9' }}>
                 <View style={{ width: `${feePercent}%`, height: '100%', backgroundColor: NAVY, borderRadius: 99 }} />
               </View>
-              <Text className="text-[9px] font-black mt-1.5 self-end" style={{ color: NAVY }}>
+              <Text className="w-full text-right text-[9px] font-black mt-1.5" style={{ color: NAVY }} numberOfLines={1}>
                 {feePercent}% clear
               </Text>
             </TouchableOpacity>
@@ -496,25 +490,19 @@ export default function AdminHomeScreen({ navigation }: AdminHomeScreenProps) {
                 </Text>
               </View>
 
-              <View className="flex-row items-end mt-3">
-                <Text className="text-[24px] font-black leading-7" style={{ color: NAVY }}>
-                  {attendanceLoaded ? presentToday : '–'}
-                </Text>
-                <Text className="text-[12px] font-bold mx-0.5" style={{ color: '#CBD5E1' }}>
-                  /
-                </Text>
-                <Text className="text-[12px] font-bold mb-1" style={{ color: '#94A3B8' }}>
-                  {studentCount}
-                </Text>
-              </View>
-              <Text className="text-[10px] font-bold" style={{ color: '#64748B' }}>
+              <Text className="w-full text-[24px] font-black leading-8 mt-3" style={{ color: NAVY }} numberOfLines={1}>
+                {attendanceLoaded ? presentToday : '–'}
+                <Text className="text-[12px] font-bold" style={{ color: '#CBD5E1' }}> / </Text>
+                <Text className="text-[13px] font-bold" style={{ color: '#94A3B8' }}>{studentCount}</Text>
+              </Text>
+              <Text className="w-full text-[10px] font-bold" style={{ color: '#64748B' }} numberOfLines={1}>
                 Today
               </Text>
 
               <View className="mt-3 h-1.5 rounded-full overflow-hidden" style={{ backgroundColor: '#F1F5F9' }}>
                 <View style={{ width: `${attendancePercent}%`, height: '100%', backgroundColor: '#059669', borderRadius: 99 }} />
               </View>
-              <Text className="text-[9px] font-black mt-1.5 self-end" style={{ color: '#059669' }}>
+              <Text className="w-full text-right text-[9px] font-black mt-1.5" style={{ color: '#059669' }} numberOfLines={1}>
                 {attendancePercent}% present
               </Text>
             </TouchableOpacity>

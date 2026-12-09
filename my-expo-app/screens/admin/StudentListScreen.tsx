@@ -6,6 +6,7 @@ import { useAuth, User } from '../../contexts/AuthContext';
 import { useTheme } from '../../contexts/ThemeContext';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import AuroraBackground from '../../components/ui/AuroraBackground';
+import { SortPillsBar, PaginationBar, SortOption, paginateItems } from '../../components/ui/ListControls';
 import api from '../../services/api';
 
 const NAVY = '#1E3A8A';
@@ -27,6 +28,9 @@ export default function StudentListScreen({ navigation }: StudentListScreenProps
   const [refreshing, setRefreshing] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [sortMode, setSortMode] = useState<'name-asc' | 'name-desc' | 'id' | 'category'>('name-asc');
+  const [currentPage, setCurrentPage] = useState(1);
+  const [showAll, setShowAll] = useState(false);
+  const PAGE_SIZE = 10;
   const [attendanceToday, setAttendanceToday] = useState<Record<string, any>>({});
   const [loadingAttendance, setLoadingAttendance] = useState(false);
 
@@ -118,14 +122,21 @@ export default function StudentListScreen({ navigation }: StudentListScreenProps
         return 0;
     }
   });
-  const cycleSortMode = () => {
-    const idx = SORT_MODES.indexOf(sortMode);
-    setSortMode(SORT_MODES[(idx + 1) % SORT_MODES.length]);
-  };
-  const sortIcon =
-    sortMode === 'name-asc' ? 'sort-alphabetical-ascending' :
-    sortMode === 'name-desc' ? 'sort-alphabetical-descending' :
-    sortMode === 'id' ? 'sort-numeric-ascending' : 'sort';
+  const sortOptions: SortOption<'name-asc' | 'name-desc' | 'id' | 'category'>[] = React.useMemo(() => [
+    { key: 'name-asc', label: 'A–Z' },
+    { key: 'name-desc', label: 'Z–A' },
+    { key: 'id', label: 'ID' },
+    { key: 'category', label: 'Class' },
+  ], []);
+
+  React.useEffect(() => {
+    setCurrentPage(1);
+  }, [searchQuery, sortMode]);
+
+  const { pagedItems: pagedStudents, totalPages, safePage } = React.useMemo(
+    () => paginateItems(sortedStudents, currentPage, PAGE_SIZE, showAll),
+    [sortedStudents, currentPage, showAll]
+  );
 
   const getCategoryTheme = (category?: string) => {
     switch (category) {
@@ -172,22 +183,21 @@ export default function StudentListScreen({ navigation }: StudentListScreenProps
               value={searchQuery}
               onChangeText={setSearchQuery}
             />
+            {searchQuery.length > 0 && (
+              <TouchableOpacity onPress={() => setSearchQuery('')}>
+                <MaterialCommunityIcons name="close-circle" size={18} color="#9CA3AF" />
+              </TouchableOpacity>
+            )}
+          </View>
+          <View className="mt-2.5">
+            <SortPillsBar options={sortOptions} selected={sortMode} onSelect={setSortMode} />
           </View>
         </View>
 
-        <View className="flex-row items-center justify-between px-6 mb-4 mt-2">
-           <Text className={`text-[16px] font-black tracking-tight ${colors.text}`}>Records Found</Text>
-           <View className="flex-row items-center">
-              <TouchableOpacity
-                onPress={cycleSortMode}
-                activeOpacity={0.8}
-                className={`w-11 h-11 rounded-[15px] items-center justify-center border mr-2 ${isDark ? 'bg-white/5 border-white/10' : 'bg-white border-[#E5E7EB]'}`}
-              >
-                <MaterialCommunityIcons name={sortIcon as any} size={18} color={NAVY} />
-              </TouchableOpacity>
-              <View className="px-3 py-1.5 rounded-full" style={{ backgroundColor: '#EEF2FF' }}>
-                <Text className="font-black text-[10px] uppercase tracking-widest" style={{ color: NAVY }}>{sortedStudents.length}</Text>
-              </View>
+        <View className="flex-row items-center justify-between px-6 mb-4 mt-1">
+           <Text className={`text-[16px] font-black flex-1 mr-2 ${colors.text}`}>Records Found</Text>
+           <View className="px-3 py-1.5 rounded-full" style={{ backgroundColor: '#EEF2FF' }}>
+             <Text className="font-black text-[10px] uppercase tracking-widest" style={{ color: NAVY }}>{sortedStudents.length}</Text>
            </View>
         </View>
 
@@ -199,8 +209,9 @@ export default function StudentListScreen({ navigation }: StudentListScreenProps
             <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#1E3A8A" />
           }
         >
-          {sortedStudents.length > 0 ? (
-            sortedStudents.map((student) => {
+          {pagedStudents.length > 0 ? (
+            <>
+            {pagedStudents.map((student) => {
               const catTheme = getCategoryTheme(student.category);
               const finStatus = studentFinancials[student.id];
               return (
@@ -273,7 +284,17 @@ export default function StudentListScreen({ navigation }: StudentListScreenProps
                   )}
                 </TouchableOpacity>
               );
-            })
+            })}
+            <PaginationBar
+              currentPage={safePage}
+              totalPages={totalPages}
+              totalItems={sortedStudents.length}
+              pageSize={PAGE_SIZE}
+              showAll={showAll}
+              onPageChange={setCurrentPage}
+              onToggleShowAll={() => setShowAll((prev) => !prev)}
+            />
+            </>
           ) : (
             <View className="items-center justify-center py-16">
               <View className="w-16 h-16 rounded-[22px] items-center justify-center mb-3" style={{ backgroundColor: '#EEF2FF' }}>

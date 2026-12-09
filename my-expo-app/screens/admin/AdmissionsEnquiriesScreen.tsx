@@ -17,6 +17,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '../../contexts/AuthContext';
 import { useTheme } from '../../contexts/ThemeContext';
 import AuroraBackground from '../../components/ui/AuroraBackground';
+import { SortPillsBar, PaginationBar, SortOption, paginateItems } from '../../components/ui/ListControls';
 import api from '../../services/api';
 
 const NAVY = '#1E3A8A';
@@ -53,6 +54,21 @@ export default function AdmissionsEnquiriesScreen({ navigation }: { navigation: 
 
   const [typeTab, setTypeTab] = useState<'all' | 'admission' | 'enquiry'>('all');
   const [searchQuery, setSearchQuery] = useState('');
+  const [sortBy, setSortBy] = useState<'newest' | 'oldest' | 'name_asc' | 'name_desc'>('newest');
+  const [currentPage, setCurrentPage] = useState(1);
+  const [showAll, setShowAll] = useState(false);
+  const PAGE_SIZE = 10;
+
+  const sortOptions: SortOption<'newest' | 'oldest' | 'name_asc' | 'name_desc'>[] = useMemo(() => [
+    { key: 'newest', label: 'Newest' },
+    { key: 'oldest', label: 'Oldest' },
+    { key: 'name_asc', label: 'A–Z' },
+    { key: 'name_desc', label: 'Z–A' },
+  ], []);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [typeTab, searchQuery, sortBy]);
 
   const [selected, setSelected] = useState<Submission | null>(null);
   const [editStatus, setEditStatus] = useState('New');
@@ -76,7 +92,7 @@ export default function AdmissionsEnquiriesScreen({ navigation }: { navigation: 
   }, [fetchSubmissions]);
 
   const filtered = useMemo(() => {
-    return submissions.filter((item) => {
+    const list = submissions.filter((item) => {
       const itemType =
         item.type === 'admission' ||
         (item.subject || '').toLowerCase().includes('admission') ||
@@ -97,7 +113,25 @@ export default function AdmissionsEnquiriesScreen({ navigation }: { navigation: 
         (item.subject || '').toLowerCase().includes(q)
       );
     });
-  }, [submissions, typeTab, searchQuery]);
+
+    return [...list].sort((a, b) => {
+      if (sortBy === 'name_asc') {
+        return (a.name || '').localeCompare(b.name || '', undefined, { sensitivity: 'base' });
+      }
+      if (sortBy === 'name_desc') {
+        return (b.name || '').localeCompare(a.name || '', undefined, { sensitivity: 'base' });
+      }
+      const da = a.date || a.updated_at || '';
+      const db = b.date || b.updated_at || '';
+      if (sortBy === 'oldest') return da.localeCompare(db);
+      return db.localeCompare(da);
+    });
+  }, [submissions, typeTab, searchQuery, sortBy]);
+
+  const { pagedItems: pagedSubmissions, totalPages, safePage } = useMemo(
+    () => paginateItems(filtered, currentPage, PAGE_SIZE, showAll),
+    [filtered, currentPage, showAll]
+  );
 
   const counts = useMemo(() => {
     const newCount = submissions.filter(s => (s.status || 'New') === 'New').length;
@@ -243,6 +277,9 @@ export default function AdmissionsEnquiriesScreen({ navigation }: { navigation: 
               </TouchableOpacity>
             )}
           </View>
+          <View className="mt-2.5">
+            <SortPillsBar options={sortOptions} selected={sortBy} onSelect={setSortBy} />
+          </View>
         </View>
 
         {loading ? (
@@ -254,7 +291,7 @@ export default function AdmissionsEnquiriesScreen({ navigation }: { navigation: 
           </View>
         ) : (
           <FlatList
-            data={filtered}
+            data={pagedSubmissions}
             keyExtractor={(item, idx) => `${item.id}-${idx}`}
             showsVerticalScrollIndicator={false}
             contentContainerStyle={{ paddingHorizontal: 24, paddingBottom: 100 }}
@@ -326,6 +363,17 @@ export default function AdmissionsEnquiriesScreen({ navigation }: { navigation: 
                   No Website Submissions Found
                 </Text>
               </View>
+            }
+            ListFooterComponent={
+              <PaginationBar
+                currentPage={safePage}
+                totalPages={totalPages}
+                totalItems={filtered.length}
+                pageSize={PAGE_SIZE}
+                showAll={showAll}
+                onPageChange={setCurrentPage}
+                onToggleShowAll={() => setShowAll((prev) => !prev)}
+              />
             }
           />
         )}

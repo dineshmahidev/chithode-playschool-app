@@ -12,7 +12,7 @@ import StatusModal from '../../components/StatusModal';
 import ChoiceModal from '../../components/ChoiceModal';
 import AppStatusBar from '../../components/ui/AppStatusBar';
 import AuroraBackground from '../../components/ui/AuroraBackground';
-import { PaginationBar, paginateItems } from '../../components/ui/ListControls';
+import { PaginationBar, SortPillsBar, SortOption, paginateItems } from '../../components/ui/ListControls';
 
 interface NavigationProps { navigate: (screen: string) => void; goBack: () => void; }
 interface UserManagementScreenProps { navigation: NavigationProps; }
@@ -648,7 +648,7 @@ export default function UserManagementScreen({ navigation }: UserManagementScree
   const [activeMenuId,  setActiveMenuId]  = useState<string | null>(null);
   const [filter,        setFilter]        = useState<'all' | 'student' | 'teacher'>('all');
   const [search,        setSearch]        = useState('');
-  const [userSort,      setUserSort]      = useState<'name-asc' | 'name-desc' | 'inactive' | 'newest'>('name-asc');
+  const [userSort,      setUserSort]      = useState<'name-asc' | 'name-desc' | 'id' | 'inactive' | 'newest'>('name-asc');
   const [currentPage,   setCurrentPage]   = useState(1);
   const [showAll,       setShowAll]       = useState(false);
   const PAGE_SIZE = 10;
@@ -883,22 +883,36 @@ export default function UserManagementScreen({ navigation }: UserManagementScree
         (u.email && u.email.toLowerCase().includes(q))
       );
     }
-    // Sort modes: alphabetical, newest.
-    // Client feedback II: active members come first; inactive members always sit at the bottom.
+    // Active members come first unless sorting explicitly by 'inactive' first
     return [...list].sort((a, b) => {
       const aInactive = a.status !== 'active';
       const bInactive = b.status !== 'active';
-      if (aInactive !== bInactive) return aInactive ? 1 : -1;
+      if (aInactive !== bInactive) {
+        return userSort === 'inactive' ? (aInactive ? -1 : 1) : (aInactive ? 1 : -1);
+      }
 
+      if (userSort === 'id') {
+        const idA = String(a.studentId || a.teacherId || a.id || '');
+        const idB = String(b.studentId || b.teacherId || b.id || '');
+        return idA.localeCompare(idB, undefined, { numeric: true, sensitivity: 'base' });
+      }
       if (userSort === 'newest') {
-        const da = (a as any).date || '';
-        const db = (b as any).date || '';
+        const da = (a as any).date || (a as any).createdAt || '';
+        const db = (b as any).date || (b as any).createdAt || '';
         return db.localeCompare(da);
       }
       const cmp = (a.name || '').localeCompare(b.name || '', undefined, { sensitivity: 'base' });
       return userSort === 'name-desc' ? -cmp : cmp;
     });
   }, [users, filter, search, userSort]);
+
+  const userSortOptions: SortOption<'name-asc' | 'name-desc' | 'id' | 'inactive' | 'newest'>[] = useMemo(() => [
+    { key: 'name-asc', label: 'A–Z' },
+    { key: 'name-desc', label: 'Z–A' },
+    { key: 'id', label: 'ID' },
+    { key: 'inactive', label: 'Inactive' },
+    { key: 'newest', label: 'Newest' },
+  ], []);
 
   useEffect(() => {
     setCurrentPage(1);
@@ -1007,7 +1021,7 @@ export default function UserManagementScreen({ navigation }: UserManagementScree
       </View>
 
       {/* Search bar — below Campus Hub, smaller */}
-      <View style={{ paddingHorizontal: 24, marginBottom: 16 }}>
+      <View style={{ paddingHorizontal: 24, marginBottom: 12 }}>
         <View className={`${theme === 'dark' ? 'bg-black/20 border-gray-800' : 'bg-white border-[#E5E7EB]'} flex-row items-center border rounded-[16px] px-3 py-2`}>
           <MaterialCommunityIcons name="magnify" size={18} color={NAVY} />
           <TextInput
@@ -1026,6 +1040,9 @@ export default function UserManagementScreen({ navigation }: UserManagementScree
             </TouchableOpacity>
           )}
         </View>
+        <View style={{ marginTop: 10 }}>
+          <SortPillsBar options={userSortOptions} selected={userSort} onSelect={setUserSort} />
+        </View>
       </View>
 
       {/* Section label */}
@@ -1040,15 +1057,10 @@ export default function UserManagementScreen({ navigation }: UserManagementScree
             <Text className="text-[9px] font-black uppercase tracking-widest" style={{ color: NAVY }}>Clear all</Text>
           </TouchableOpacity>
         )}
-        {/* Sort */}
-        <TouchableOpacity onPress={cycleUserSort} activeOpacity={0.8}
-          className={`w-11 h-11 rounded-[15px] items-center justify-center border ml-2 ${theme === 'dark' ? 'bg-white/5 border-white/10' : 'bg-white border-[#E5E7EB]'}`}>
-          <MaterialCommunityIcons name={userSortIcon as any} size={18} color={NAVY} />
-        </TouchableOpacity>
       </View>
     </View>
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  ), [stats.students, stats.teachers, theme, colors, filter, search, displayedUsers.length]);
+  ), [stats.students, stats.teachers, theme, colors, filter, search, displayedUsers.length, userSort]);
 
   const renderItem: ListRenderItem<User> = useCallback(({ item }) => (
     <View style={{ paddingHorizontal: 24 }}>

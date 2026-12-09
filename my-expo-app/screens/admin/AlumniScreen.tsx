@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { View, ScrollView, TouchableOpacity, Image, RefreshControl, Modal } from 'react-native';
 import { Text, TextInput } from '../../components/ui/AppText';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -7,6 +7,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { useTheme } from '../../contexts/ThemeContext';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AuroraBackground from '../../components/ui/AuroraBackground';
+import { SortPillsBar, PaginationBar, SortOption, paginateItems, sortUserRecords } from '../../components/ui/ListControls';
 
 const NAVY = '#1E3A8A';
 const AMBER = '#B45309';
@@ -57,6 +58,21 @@ export default function AlumniScreen({ navigation }: AlumniScreenProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [duration, setDuration] = useState<DurationFilter>('all');
   const [showDurationPicker, setShowDurationPicker] = useState(false);
+  const [sortBy, setSortBy] = useState<'name_asc' | 'name_desc' | 'id_asc' | 'newest'>('name_asc');
+  const [currentPage, setCurrentPage] = useState(1);
+  const [showAll, setShowAll] = useState(false);
+  const PAGE_SIZE = 10;
+
+  const sortOptions: SortOption<'name_asc' | 'name_desc' | 'id_asc' | 'newest'>[] = useMemo(() => [
+    { key: 'name_asc', label: 'A–Z' },
+    { key: 'name_desc', label: 'Z–A' },
+    { key: 'id_asc', label: 'ID' },
+    { key: 'newest', label: 'Newest' },
+  ], []);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchQuery, duration, sortBy]);
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
@@ -76,7 +92,7 @@ export default function AlumniScreen({ navigation }: AlumniScreenProps) {
 
   const filteredAlumni = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
-    return alumni.filter((s) => {
+    const list = alumni.filter((s) => {
       const matchesSearch =
         !query ||
         (s.name || '').toLowerCase().includes(query) ||
@@ -85,7 +101,16 @@ export default function AlumniScreen({ navigation }: AlumniScreenProps) {
       const years = yearsSince(s.admissionDate);
       return matchesSearch && matchesDuration(years, duration);
     });
-  }, [alumni, searchQuery, duration]);
+    if (sortBy === 'newest') {
+      return [...list].sort((a, b) => (b.admissionDate || '').localeCompare(a.admissionDate || ''));
+    }
+    return sortUserRecords(list, sortBy);
+  }, [alumni, searchQuery, duration, sortBy]);
+
+  const { pagedItems: pagedAlumni, totalPages, safePage } = useMemo(
+    () => paginateItems(filteredAlumni, currentPage, PAGE_SIZE, showAll),
+    [filteredAlumni, currentPage, showAll]
+  );
 
   const activeDuration = DURATION_OPTIONS.find((o) => o.key === duration) || DURATION_OPTIONS[0];
 
@@ -171,6 +196,10 @@ export default function AlumniScreen({ navigation }: AlumniScreenProps) {
           </TouchableOpacity>
         </View>
 
+        <View className="px-6 mb-3">
+          <SortPillsBar options={sortOptions} selected={sortBy} onSelect={setSortBy} />
+        </View>
+
         {/* Active filter line */}
         <View className="px-6 mb-3 flex-row items-center justify-between">
           <View className="flex-row items-center flex-1">
@@ -198,8 +227,9 @@ export default function AlumniScreen({ navigation }: AlumniScreenProps) {
           contentContainerStyle={{ paddingHorizontal: 24, paddingBottom: 100 }}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={NAVY} />}
         >
-          {filteredAlumni.length > 0 ? (
-            filteredAlumni.map((student) => {
+          {pagedAlumni.length > 0 ? (
+            <>
+            {pagedAlumni.map((student) => {
               const years = yearsSince(student.admissionDate);
               return (
                 <TouchableOpacity
@@ -275,7 +305,17 @@ export default function AlumniScreen({ navigation }: AlumniScreenProps) {
                   </View>
                 </TouchableOpacity>
               );
-            })
+            })}
+            <PaginationBar
+              currentPage={safePage}
+              totalPages={totalPages}
+              totalItems={filteredAlumni.length}
+              pageSize={PAGE_SIZE}
+              showAll={showAll}
+              onPageChange={setCurrentPage}
+              onToggleShowAll={() => setShowAll((prev) => !prev)}
+            />
+            </>
           ) : (
             <View className="items-center justify-center py-16">
               <View className="w-16 h-16 rounded-[22px] items-center justify-center mb-3" style={{ backgroundColor: '#FEF3C7' }}>

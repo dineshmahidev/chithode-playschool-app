@@ -12,6 +12,7 @@ import StatusModal from '../../components/StatusModal';
 import ChoiceModal from '../../components/ChoiceModal';
 import AppStatusBar from '../../components/ui/AppStatusBar';
 import AuroraBackground from '../../components/ui/AuroraBackground';
+import { PaginationBar, paginateItems } from '../../components/ui/ListControls';
 
 interface NavigationProps { navigate: (screen: string) => void; goBack: () => void; }
 interface UserManagementScreenProps { navigation: NavigationProps; }
@@ -648,6 +649,9 @@ export default function UserManagementScreen({ navigation }: UserManagementScree
   const [filter,        setFilter]        = useState<'all' | 'student' | 'teacher'>('all');
   const [search,        setSearch]        = useState('');
   const [userSort,      setUserSort]      = useState<'name-asc' | 'name-desc' | 'inactive' | 'newest'>('name-asc');
+  const [currentPage,   setCurrentPage]   = useState(1);
+  const [showAll,       setShowAll]       = useState(false);
+  const PAGE_SIZE = 10;
   const [statusModal, setStatusModal] = useState({ visible: false, title: '', message: '', type: 'error' as any });
   const [choiceModal, setChoiceModal] = useState({ visible: false, title: '', message: '', options: [] as any[], iconName: '', accentColor: '' });
 
@@ -896,6 +900,15 @@ export default function UserManagementScreen({ navigation }: UserManagementScree
     });
   }, [users, filter, search, userSort]);
 
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [search, filter, userSort]);
+
+  const { pagedItems: pagedUsers, totalPages, safePage } = useMemo(
+    () => paginateItems(displayedUsers, currentPage, PAGE_SIZE, showAll),
+    [displayedUsers, currentPage, showAll]
+  );
+
   // ── Kids/members sorting cycle ──
   const USER_SORT_MODES: Array<'name-asc' | 'name-desc' | 'inactive' | 'newest'> = ['name-asc', 'name-desc', 'inactive', 'newest'];
   const cycleUserSort = () => {
@@ -1055,11 +1068,24 @@ export default function UserManagementScreen({ navigation }: UserManagementScree
     <View className={`flex-1 ${colors.background}`}>
       <AuroraBackground />
         <FlatList
-          data={displayedUsers}
-          keyExtractor={item => item.id}
+          data={pagedUsers}
+          keyExtractor={item => String(item.id)}
           renderItem={renderItem}
           ListHeaderComponent={ListHeader}
-          ListFooterComponent={<View className="h-32" />}
+          ListFooterComponent={
+            <View style={{ paddingHorizontal: 24 }}>
+              <PaginationBar
+                currentPage={safePage}
+                totalPages={totalPages}
+                totalItems={displayedUsers.length}
+                pageSize={PAGE_SIZE}
+                showAll={showAll}
+                onPageChange={setCurrentPage}
+                onToggleShowAll={() => setShowAll((prev) => !prev)}
+              />
+              <View className="h-32" />
+            </View>
+          }
           showsVerticalScrollIndicator={false}
           refreshControl={
             <RefreshControl

@@ -30,9 +30,9 @@ const SHORT_MONTHS = [
   'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
 ];
 
-const TEACHER_FALLBACK = require('../../assets/icons/teacher.png');
-const CALENDAR_ICON = require('../../assets/icons/calendar.png');
-const INFO_ICON = require('../../assets/icons/info.png');
+const TEACHER_FALLBACK = require('../../assets/icons/teacher.webp');
+const CALENDAR_ICON = require('../../assets/icons/calendar.webp');
+const INFO_ICON = require('../../assets/icons/info.webp');
 
 export default function TeacherAttendanceReportScreen({ navigation }: TeacherAttendanceReportScreenProps) {
   const { colors, theme: appTheme } = useTheme();

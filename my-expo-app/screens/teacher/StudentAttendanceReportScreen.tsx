@@ -21,10 +21,10 @@ const SHORT_MONTHS = [
   'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
 ];
 
-const STUDENT_FALLBACK = require('../../assets/icons/student.png');
-const ANALYTICS_ICON = require('../../assets/icons/exam-results.png');
-const CALENDAR_ICON = require('../../assets/icons/calendar.png');
-const INFO_ICON = require('../../assets/icons/info.png');
+const STUDENT_FALLBACK = require('../../assets/icons/student.webp');
+const ANALYTICS_ICON = require('../../assets/icons/exam-results.webp');
+const CALENDAR_ICON = require('../../assets/icons/calendar.webp');
+const INFO_ICON = require('../../assets/icons/info.webp');
 
 export default function StudentAttendanceReportScreen({ navigation }: any) {
   const { colors, theme: appTheme } = useTheme();

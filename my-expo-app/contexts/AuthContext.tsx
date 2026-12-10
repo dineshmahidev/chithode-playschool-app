@@ -58,6 +58,8 @@ export interface FeeRecord {
     paid_at?: string;
     paid_amount?: number;
     pending_amount?: number;
+    payer_name?: string;
+    payment_mode?: string;
 }
 
 export interface FeeStructure {
@@ -234,6 +236,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
           paid_at: f.paid_at,
           paid_amount: parseFloat(f.paid_amount) || 0,
           pending_amount: parseFloat(f.pending_amount) || 0,
+          payer_name: f.payer_name || '',
+          payment_mode: f.payment_mode || '',
         })));
 
       setFeeStructures(resolveArray(feeStructuresRes.data).map((fs: any) => ({
@@ -279,7 +283,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         status: f.status,
         date: f.date,
         due_date: f.due_date,
-        paid_at: f.paid_at
+        paid_at: f.paid_at,
+        paid_amount: parseFloat(f.paid_amount) || 0,
+        pending_amount: parseFloat(f.pending_amount) || 0,
+        payer_name: f.payer_name || '',
+        payment_mode: f.payment_mode || '',
       })));
     } catch (e) {}
   }, []);

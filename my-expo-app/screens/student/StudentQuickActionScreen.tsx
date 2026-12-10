@@ -14,14 +14,14 @@ import { palette, fontSize } from '../../components/ui/tokens';
 import RoleAuroraBackground from '../../components/ui/RoleAuroraBackground';
 
 const ICONS = {
-  student: require('../../assets/icons/student.png'),
-  family: require('../../assets/icons/family.png'),
-  calendar: require('../../assets/icons/calendar.png'),
-  cctvCamera: require('../../assets/icons/cctv-camera.png'),
-  doctor: require('../../assets/icons/doctor.png'),
-  wallet: require('../../assets/icons/wallet.png'),
-  noteBook: require('../../assets/icons/note-book.png'),
-  megaphone: require('../../assets/icons/megaphone.png'),
+  student: require('../../assets/icons/student.webp'),
+  family: require('../../assets/icons/family.webp'),
+  calendar: require('../../assets/icons/calendar.webp'),
+  cctvCamera: require('../../assets/icons/cctv-camera.webp'),
+  doctor: require('../../assets/icons/doctor.webp'),
+  wallet: require('../../assets/icons/wallet.webp'),
+  noteBook: require('../../assets/icons/note-book.webp'),
+  megaphone: require('../../assets/icons/megaphone.webp'),
 };
 
 

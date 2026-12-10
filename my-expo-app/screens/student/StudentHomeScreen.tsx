@@ -17,13 +17,13 @@ import { palette, fontSize } from '../../components/ui/tokens';
 import RoleAuroraBackground from '../../components/ui/RoleAuroraBackground';
 
 const ICONS = {
-  student: require('../../assets/icons/student.png'),
-  calendar: require('../../assets/icons/calendar.png'),
-  family: require('../../assets/icons/family.png'),
-  cctvCamera: require('../../assets/icons/cctv-camera.png'),
-  wallet: require('../../assets/icons/wallet.png'),
-  megaphone: require('../../assets/icons/megaphone.png'),
-  noteBook: require('../../assets/icons/note-book.png'),
+  student: require('../../assets/icons/student.webp'),
+  calendar: require('../../assets/icons/calendar.webp'),
+  family: require('../../assets/icons/family.webp'),
+  cctvCamera: require('../../assets/icons/cctv-camera.webp'),
+  wallet: require('../../assets/icons/wallet.webp'),
+  megaphone: require('../../assets/icons/megaphone.webp'),
+  noteBook: require('../../assets/icons/note-book.webp'),
 };
 
 interface NavigationProps {

@@ -27,13 +27,13 @@ const AMBER = '#FBBF24';
 const MAX_VIDEO_SECONDS = 240; // 4 minutes
 
 const ICONS = {
-  painting: require('../../assets/icons/painting.png'),
-  notebook: require('../../assets/icons/note-book.png'),
-  team: require('../../assets/icons/team.png'),
-  student: require('../../assets/icons/student.png'),
-  player: require('../../assets/icons/player.png'),
-  teacher: require('../../assets/icons/teacher.png'),
-  calendar: require('../../assets/icons/calendar.png'),
+  painting: require('../../assets/icons/painting.webp'),
+  notebook: require('../../assets/icons/note-book.webp'),
+  team: require('../../assets/icons/team.webp'),
+  student: require('../../assets/icons/student.webp'),
+  player: require('../../assets/icons/player.webp'),
+  teacher: require('../../assets/icons/teacher.webp'),
+  calendar: require('../../assets/icons/calendar.webp'),
 };
 
 interface NavigationProps {

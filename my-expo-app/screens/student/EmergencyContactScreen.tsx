@@ -24,11 +24,11 @@ interface EmergencyContactScreenProps {
 const SCHOOL_OFFICE = '9787751430';
 const CORRESPONDENT_NUMBER = '9500553568';
 
-const CUSTOMER = require('../../assets/icons/customer.png');
-const FAMILY = require('../../assets/icons/family.png');
-const TEAM = require('../../assets/icons/team.png');
-const KINDERGARTEN = require('../../assets/icons/kindergarten.png');
-const DOCTOR = require('../../assets/icons/doctor.png');
+const CUSTOMER = require('../../assets/icons/customer.webp');
+const FAMILY = require('../../assets/icons/family.webp');
+const TEAM = require('../../assets/icons/team.webp');
+const KINDERGARTEN = require('../../assets/icons/kindergarten.webp');
+const DOCTOR = require('../../assets/icons/doctor.webp');
 
 export default function EmergencyContactScreen({ navigation }: EmergencyContactScreenProps) {
   const { colors, theme } = useTheme();

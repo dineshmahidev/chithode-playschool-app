@@ -42,35 +42,35 @@ export default function TeacherAccountScreen({ navigation }: TeacherAccountScree
       id: 'profile',
       title: 'Profile Settings',
       subtitle: 'Update your profile information',
-      icon: require('../../assets/icons/customer.png'),
+      icon: require('../../assets/icons/customer.webp'),
       tint: '#EEF2FF',
     },
     {
       id: 'notifications',
       title: 'Notifications',
       subtitle: 'Manage notification settings',
-      icon: require('../../assets/icons/bell (1).png'),
+      icon: require('../../assets/icons/bell (1).webp'),
       tint: '#FEF3C7',
     },
     {
       id: 'settings',
       title: 'App Settings',
       subtitle: 'Configure app preferences',
-      icon: require('../../assets/icons/lock.png'),
+      icon: require('../../assets/icons/lock.webp'),
       tint: '#EDE9FE',
     },
     {
       id: 'support',
       title: 'Support & Help',
       subtitle: 'Get help and contact support',
-      icon: require('../../assets/icons/discussion (1).png'),
+      icon: require('../../assets/icons/discussion (1).webp'),
       tint: '#DCFCE7',
     },
     {
       id: 'about',
       title: 'About',
       subtitle: 'App version and information',
-      icon: require('../../assets/icons/info.png'),
+      icon: require('../../assets/icons/info.webp'),
       tint: '#DBEAFE',
     },
   ];
@@ -119,7 +119,7 @@ export default function TeacherAccountScreen({ navigation }: TeacherAccountScree
               {user?.avatar ? (
                 <StickerIcon source={{ uri: user.avatar }} size={64} box={64} tint="transparent" />
               ) : (
-                <StickerIcon source={require('../../assets/icons/teacher.png')} size={44} box={64} tint="transparent" />
+                <StickerIcon source={require('../../assets/icons/teacher.webp')} size={44} box={64} tint="transparent" />
               )}
               <View
                 className="absolute bottom-0 right-0 p-1 rounded-lg"
@@ -137,7 +137,7 @@ export default function TeacherAccountScreen({ navigation }: TeacherAccountScree
             <Card>
               <View className="flex-row items-center">
                 <StickerIcon
-                  source={require('../../assets/icons/teacher.png')}
+                  source={require('../../assets/icons/teacher.webp')}
                   box={52}
                   size={34}
                   tint="#EEF2FF"

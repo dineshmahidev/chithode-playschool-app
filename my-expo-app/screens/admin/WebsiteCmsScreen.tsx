@@ -2030,7 +2030,7 @@ export default function WebsiteCmsScreen({ navigation }: { navigation: Navigatio
             </View>
 
             <View className={`w-11 h-11 rounded-[15px] items-center justify-center border ${cardSurface}`}>
-              <Image source={require('../../assets/icons/painting.png')} style={{ width: 24, height: 24 }} resizeMode="contain" />
+              <Image source={require('../../assets/icons/painting.webp')} style={{ width: 24, height: 24 }} resizeMode="contain" />
             </View>
           </View>
 

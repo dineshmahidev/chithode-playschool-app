@@ -351,7 +351,7 @@ export default function AnnouncementsScreen({ navigation }: AnnouncementsScreenP
               <MaterialCommunityIcons name="plus" size={22} color="white" />
             </TouchableOpacity>
             <View className={`w-16 h-16 rounded-[22px] items-center justify-center border ${colors.border}`} style={{ backgroundColor: theme === 'dark' ? colors.surface : '#FFFFFF' }}>
-              <Image source={require('../../assets/icons/megaphone.png')} style={{ width: 34, height: 34 }} resizeMode="contain" />
+              <Image source={require('../../assets/icons/megaphone.webp')} style={{ width: 34, height: 34 }} resizeMode="contain" />
             </View>
           </View>
         </View>
@@ -379,7 +379,7 @@ export default function AnnouncementsScreen({ navigation }: AnnouncementsScreenP
               />
             ) : (
               <View className="flex-1 items-center justify-center" style={{ backgroundColor: '#FEF3C7' }}>
-                <Image source={require('../../assets/icons/megaphone.png')} style={{ width: 40, height: 40 }} resizeMode="contain" />
+                <Image source={require('../../assets/icons/megaphone.webp')} style={{ width: 40, height: 40 }} resizeMode="contain" />
               </View>
             )}
 
@@ -423,7 +423,7 @@ export default function AnnouncementsScreen({ navigation }: AnnouncementsScreenP
         )        ) : (
           <View className="items-center py-16">
             <View className="w-16 h-16 rounded-[22px] items-center justify-center mb-3" style={{ backgroundColor: '#EEF2FF' }}>
-              <Image source={require('../../assets/icons/megaphone.png')} style={{ width: 34, height: 34 }} resizeMode="contain" />
+              <Image source={require('../../assets/icons/megaphone.webp')} style={{ width: 34, height: 34 }} resizeMode="contain" />
             </View>
             <Text className={`font-black text-[13px] uppercase tracking-widest ${colors.textSecondary}`}>
               No announcements yet

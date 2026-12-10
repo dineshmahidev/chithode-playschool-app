@@ -142,7 +142,7 @@ export default function LoginScreen({ onLogin, onOpenPrivacy }: LoginScreenProps
       {/* Background artwork — clear top/middle with smooth bottom fade */}
       <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}>
         <Image
-          source={require('../../assets/images/playschool_teacher_login_bg.png')}
+          source={require('../../assets/images/playschool_teacher_login_bg.webp')}
           style={{ width: '100%', height: '100%' }}
           resizeMode="cover"
         />
@@ -202,7 +202,7 @@ export default function LoginScreen({ onLogin, onOpenPrivacy }: LoginScreenProps
             </View>
 
             <Image
-              source={require('../../assets/images/splash-text.png')}
+              source={require('../../assets/images/splash-text.webp')}
               style={{ width: 200, height: 52, marginTop: 12 }}
               resizeMode="contain"
             />

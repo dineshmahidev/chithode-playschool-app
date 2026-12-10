@@ -128,7 +128,7 @@ const SplashScreen = () => {
 
         <Animated.View style={[styles.textContainer, textStyle]}>
           <Image 
-            source={require('../../assets/images/splash-text.png')} 
+            source={require('../../assets/images/splash-text.webp')} 
             style={styles.splashTextImage}
             resizeMode="contain"
           />

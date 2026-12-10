@@ -23,16 +23,16 @@ const NAVY = '#1E3A8A';
 
 // ── Sticker-image field icons (assets/icons PNGs) ──
 const PNG_ICONS: Record<string, any> = {
-  student: require('../../assets/icons/student.png'),
-  customer: require('../../assets/icons/customer.png'),
-  family: require('../../assets/icons/family.png'),
-  team: require('../../assets/icons/team.png'),
-  lock: require('../../assets/icons/lock.png'),
-  wallet: require('../../assets/icons/wallet.png'),
-  calendar: require('../../assets/icons/calendar.png'),
-  doctor: require('../../assets/icons/doctor.png'),
-  kindergarten: require('../../assets/icons/kindergarten.png'),
-  info: require('../../assets/icons/info.png'),
+  student: require('../../assets/icons/student.webp'),
+  customer: require('../../assets/icons/customer.webp'),
+  family: require('../../assets/icons/family.webp'),
+  team: require('../../assets/icons/team.webp'),
+  lock: require('../../assets/icons/lock.webp'),
+  wallet: require('../../assets/icons/wallet.webp'),
+  calendar: require('../../assets/icons/calendar.webp'),
+  doctor: require('../../assets/icons/doctor.webp'),
+  kindergarten: require('../../assets/icons/kindergarten.webp'),
+  info: require('../../assets/icons/info.webp'),
 };
 
 // Map legacy vector-icon names → available PNG stickers (falls back to vector if none)

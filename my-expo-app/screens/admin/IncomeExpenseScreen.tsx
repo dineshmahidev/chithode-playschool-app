@@ -51,7 +51,7 @@ const ScreenHeader = ({
           style={{ backgroundColor: '#EEF2FF' }}
         >
           <Image
-            source={require('../../assets/icons/maths.png')}
+            source={require('../../assets/icons/maths.webp')}
             style={{ width: 11, height: 11 }}
             resizeMode="contain"
           />
@@ -65,7 +65,7 @@ const ScreenHeader = ({
         style={{ backgroundColor: '#FFFFFF' }}
       >
         <Image
-          source={require('../../assets/icons/maths.png')}
+          source={require('../../assets/icons/maths.webp')}
           style={{ width: 30, height: 30 }}
           resizeMode="contain"
         />

@@ -181,7 +181,7 @@ export default function AdminHomeScreen({ navigation }: AdminHomeScreenProps) {
         <View className="flex-row items-center justify-between mb-4 px-6">
           <View className="flex-row items-center flex-1">
             <Image
-              source={require('../../assets/icons/megaphone.png')}
+              source={require('../../assets/icons/megaphone.webp')}
               style={{ width: 22, height: 22, marginRight: 8 }}
               resizeMode="contain"
             />
@@ -227,7 +227,7 @@ export default function AdminHomeScreen({ navigation }: AdminHomeScreenProps) {
                 ) : (
                   <View className="flex-1 items-center justify-center" style={{ backgroundColor: '#EEF2FF' }}>
                     <Image
-                      source={require('../../assets/icons/megaphone.png')}
+                      source={require('../../assets/icons/megaphone.webp')}
                       style={{ width: 84, height: 84 }}
                       resizeMode="contain"
                     />
@@ -265,7 +265,7 @@ export default function AdminHomeScreen({ navigation }: AdminHomeScreenProps) {
               style={{ width: '100%', aspectRatio: 16 / 9, borderColor: '#E5E7EB', backgroundColor: '#FFFFFF' }}
             >
               <Image
-                source={require('../../assets/icons/megaphone.png')}
+                source={require('../../assets/icons/megaphone.webp')}
                 style={{ width: 64, height: 64, opacity: 0.5 }}
                 resizeMode="contain"
               />
@@ -335,7 +335,7 @@ export default function AdminHomeScreen({ navigation }: AdminHomeScreenProps) {
                 <Image source={{ uri: user.avatar }} style={{ width: '100%', height: '100%' }} />
               ) : (
                 <Image
-                  source={require('../../assets/icons/customer.png')}
+                  source={require('../../assets/icons/customer.webp')}
                   style={{ width: 44, height: 44 }}
                   resizeMode="contain"
                 />
@@ -382,7 +382,7 @@ export default function AdminHomeScreen({ navigation }: AdminHomeScreenProps) {
               >
                 <View className="flex-row items-center">
                   <Image
-                    source={require('../../assets/icons/student.png')}
+                    source={require('../../assets/icons/student.webp')}
                     style={{ width: 34, height: 34 }}
                     resizeMode="contain"
                   />
@@ -405,7 +405,7 @@ export default function AdminHomeScreen({ navigation }: AdminHomeScreenProps) {
               >
                 <View className="flex-row items-center">
                   <Image
-                    source={require('../../assets/icons/teacher.png')}
+                    source={require('../../assets/icons/teacher.webp')}
                     style={{ width: 34, height: 34 }}
                     resizeMode="contain"
                   />
@@ -444,7 +444,7 @@ export default function AdminHomeScreen({ navigation }: AdminHomeScreenProps) {
               <View className="flex-row items-center justify-between">
                 <View className="w-11 h-11 rounded-[15px] items-center justify-center" style={{ backgroundColor: '#FEF3C7' }}>
                   <Image
-                    source={require('../../assets/icons/wallet.png')}
+                    source={require('../../assets/icons/wallet.webp')}
                     style={{ width: 28, height: 28 }}
                     resizeMode="contain"
                   />
@@ -480,7 +480,7 @@ export default function AdminHomeScreen({ navigation }: AdminHomeScreenProps) {
               <View className="flex-row items-center justify-between">
                 <View className="w-11 h-11 rounded-[15px] items-center justify-center" style={{ backgroundColor: '#DCFCE7' }}>
                   <Image
-                    source={require('../../assets/icons/note-book.png')}
+                    source={require('../../assets/icons/note-book.webp')}
                     style={{ width: 28, height: 28 }}
                     resizeMode="contain"
                   />
@@ -526,10 +526,10 @@ export default function AdminHomeScreen({ navigation }: AdminHomeScreenProps) {
 
           <View className="flex-row justify-between flex-wrap">
             {[
-              { id: 'incomeExpense', label: 'Finance Hub', sub: 'Accounts & budget', icon: require('../../assets/icons/maths.png'), tint: '#DCFCE7' },
-              { id: 'feesManagement', label: 'Fee Portal', sub: 'Collections info', icon: require('../../assets/icons/wallet.png'), tint: '#FEF3C7' },
-              { id: 'postActivity', label: 'Post Activity', sub: 'Share moments', icon: require('../../assets/icons/painting.png'), tint: '#DBEAFE' },
-              { id: 'reports', label: 'Analytics', sub: 'School insights', icon: require('../../assets/icons/exam-results.png'), tint: '#EDE9FE' },
+              { id: 'incomeExpense', label: 'Finance Hub', sub: 'Accounts & budget', icon: require('../../assets/icons/maths.webp'), tint: '#DCFCE7' },
+              { id: 'feesManagement', label: 'Fee Portal', sub: 'Collections info', icon: require('../../assets/icons/wallet.webp'), tint: '#FEF3C7' },
+              { id: 'postActivity', label: 'Post Activity', sub: 'Share moments', icon: require('../../assets/icons/painting.webp'), tint: '#DBEAFE' },
+              { id: 'reports', label: 'Analytics', sub: 'School insights', icon: require('../../assets/icons/exam-results.webp'), tint: '#EDE9FE' },
             ].map((op) => (
               <TouchableOpacity
                 key={op.id}
@@ -615,7 +615,7 @@ export default function AdminHomeScreen({ navigation }: AdminHomeScreenProps) {
                 className="w-16 h-16 rounded-[22px] items-center justify-center bg-white"
               >
                 <Image
-                  source={require('../../assets/icons/calendar.png')}
+                  source={require('../../assets/icons/calendar.webp')}
                   style={{ width: 38, height: 38 }}
                   resizeMode="contain"
                 />

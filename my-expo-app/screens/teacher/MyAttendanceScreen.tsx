@@ -121,7 +121,7 @@ export default function MyAttendanceScreen({ navigation }: any) {
                 onPress={() => setShowMonthDropdown(true)}
                 className={`w-16 h-16 rounded-[22px] items-center justify-center border ${isDark ? 'bg-white/5 border-white/10' : 'bg-white border-[#E5E7EB]'}`}
               >
-                 <StickerIcon source={require('../../assets/icons/note-book.png')} size={30} box={52} tint="transparent" />
+                 <StickerIcon source={require('../../assets/icons/note-book.webp')} size={30} box={52} tint="transparent" />
               </TouchableOpacity>
             </View>
           }

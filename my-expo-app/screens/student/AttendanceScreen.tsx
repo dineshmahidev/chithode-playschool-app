@@ -164,7 +164,7 @@ export default function AttendanceScreen({ navigation }: any) {
               >
                 <MaterialCommunityIcons name="arrow-left" size={24} color={isDark ? '#FFF' : palette.navy} />
               </TouchableOpacity>
-              <StickerIcon source={require('../../assets/icons/note-book.png')} box={48} size={30} tint="#EEF2FF" />
+              <StickerIcon source={require('../../assets/icons/note-book.webp')} box={48} size={30} tint="#EEF2FF" />
             </View>
           }
         />

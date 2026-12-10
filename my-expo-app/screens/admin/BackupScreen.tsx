@@ -141,7 +141,7 @@ export default function BackupScreen({ navigation }: BackupScreenProps) {
             <Text className={`text-[26px] font-black ${colors.text} tracking-tight mt-1`} numberOfLines={1}>Backup</Text>
           </View>
           <View className={`w-16 h-16 rounded-[22px] items-center justify-center border ${colors.border}`} style={{ backgroundColor: theme === 'dark' ? colors.surface : '#FFFFFF' }}>
-            <Image source={require('../../assets/icons/database.png')} style={{ width: 34, height: 34 }} resizeMode="contain" />
+            <Image source={require('../../assets/icons/database.webp')} style={{ width: 34, height: 34 }} resizeMode="contain" />
           </View>
         </View>
       </View>

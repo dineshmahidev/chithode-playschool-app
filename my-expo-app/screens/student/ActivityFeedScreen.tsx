@@ -37,12 +37,12 @@ const NAVY = '#1E3A8A';
 const AMBER = '#FBBF24';
 
 const ICONS = {
-  family: require('../../assets/icons/family.png'),
-  student: require('../../assets/icons/student.png'),
-  player: require('../../assets/icons/player.png'),
-  painting: require('../../assets/icons/painting.png'),
-  team: require('../../assets/icons/team.png'),
-  info: require('../../assets/icons/info.png'),
+  family: require('../../assets/icons/family.webp'),
+  student: require('../../assets/icons/student.webp'),
+  player: require('../../assets/icons/player.webp'),
+  painting: require('../../assets/icons/painting.webp'),
+  team: require('../../assets/icons/team.webp'),
+  info: require('../../assets/icons/info.webp'),
 };
 
 interface Student {

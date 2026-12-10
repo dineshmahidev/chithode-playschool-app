@@ -42,28 +42,28 @@ export default function StudentAccountScreen({ navigation }: StudentAccountScree
       id: 'profile',
       title: 'My Profile',
       subtitle: 'View and update your profile',
-      icon: require('../../assets/icons/customer.png'),
+      icon: require('../../assets/icons/customer.webp'),
       tint: '#EEF2FF',
     },
     {
       id: 'guardian',
       title: 'Guardian Contacts',
       subtitle: 'Emergency contact information',
-      icon: require('../../assets/icons/family.png'),
+      icon: require('../../assets/icons/family.webp'),
       tint: '#FCE7F3',
     },
     {
       id: 'notifications',
       title: 'Notifications',
       subtitle: 'Activity and announcement alerts',
-      icon: require('../../assets/icons/bell (1).png'),
+      icon: require('../../assets/icons/bell (1).webp'),
       tint: '#FEF3C7',
     },
     {
       id: 'about',
       title: 'About Us',
       subtitle: 'Visit our school website',
-      icon: require('../../assets/icons/info.png'),
+      icon: require('../../assets/icons/info.webp'),
       tint: '#DBEAFE',
     },
   ];
@@ -112,7 +112,7 @@ export default function StudentAccountScreen({ navigation }: StudentAccountScree
               {user?.avatar ? (
                 <StickerIcon source={{ uri: user.avatar }} size={64} box={64} tint="transparent" />
               ) : (
-                <StickerIcon source={require('../../assets/icons/customer.png')} size={44} box={64} tint="transparent" />
+                <StickerIcon source={require('../../assets/icons/customer.webp')} size={44} box={64} tint="transparent" />
               )}
               <View
                 className="absolute bottom-0 right-0 p-1 rounded-lg"
@@ -130,7 +130,7 @@ export default function StudentAccountScreen({ navigation }: StudentAccountScree
             <Card>
               <View className="flex-row items-center">
                 <StickerIcon
-                  source={require('../../assets/icons/student.png')}
+                  source={require('../../assets/icons/student.webp')}
                   box={52}
                   size={34}
                   tint="#EEF2FF"

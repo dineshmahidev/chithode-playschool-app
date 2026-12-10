@@ -14,14 +14,17 @@ export const A4_PRINT_OPTIONS = {
 export async function getChkLogoBase64(): Promise<string | null> {
   if (cachedChkLogoBase64) return cachedChkLogoBase64;
   try {
-    const resolved = Image.resolveAssetSource(require('../assets/images/chk_logo_3.png'));
+    const resolved = Image.resolveAssetSource(require('../assets/images/chk-logo.png'));
     const uri = resolved?.uri;
     if (!uri) return null;
 
     let localUri = uri;
     if (uri.startsWith('http://') || uri.startsWith('https://')) {
-      const dest = `${FileSystem.cacheDirectory}chk_logo_3_cached.png`;
+      const dest = `${FileSystem.cacheDirectory}chk_logo_transparent.png`;
       const dl = await FileSystem.downloadAsync(uri, dest);
+      if (dl.status && dl.status !== 200) {
+        return null;
+      }
       localUri = dl.uri;
     }
 
@@ -115,13 +118,16 @@ export function buildFeeReceiptHtml(
 
   const paidDate = formatDateDMY(fee.paid_at || fee.date);
   const dueDate = fee.due_date ? formatDateDMY(fee.due_date) : paidDate;
-  const amountNum = Number(fee.paid_amount ?? fee.amount ?? 0);
+  const amountNum = Number(
+    fee.paid_amount && Number(fee.paid_amount) > 0 ? fee.paid_amount : (fee.amount ?? 0)
+  );
   const amountStr = amountNum.toLocaleString('en-IN', {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   });
 
-  const payMode = escapeHtml(fee.payment_mode || fee.payment_method || 'Cash');
+  const rawMode = String(fee.payment_mode || fee.payment_method || 'Cash');
+  const payMode = escapeHtml(rawMode.toLowerCase().includes('upi') ? 'UPI' : 'Cash');
   const feeStatus = String(fee.status || 'paid').toUpperCase();
   const isPaid = feeStatus === 'PAID';
   const isOverdue = (() => {
@@ -156,7 +162,7 @@ export function buildFeeReceiptHtml(
 
   const bubbleBrand = renderBubbleTitle('FEE RECEIPT');
   const logoHtml = options?.logoBase64
-    ? `<div style="margin-bottom:4pt;"><img src="${options.logoBase64}" style="height:44pt; width:auto; object-fit:contain;" alt="Chithode Happykids" /></div>`
+    ? `<div style="margin-bottom:4pt;"><img src="${options.logoBase64}" style="height:44pt; max-width:220pt; width:auto; object-fit:contain;" alt="Chithode Happykids" /></div>`
     : '';
 
   return `<!DOCTYPE html>
@@ -507,8 +513,8 @@ ${viewportMeta}
     <table class="frow">
       <tr>
         <td style="width:58%;"><span class="lbl">Payment Mode :</span>
-          Cash <span class="chk-box">${payMode.toLowerCase().includes('cash') ? '✓' : ''}</span>
-          UPI / Online <span class="chk-box">${!payMode.toLowerCase().includes('cash') ? '✓' : ''}</span>
+          Cash <span class="chk-box">${payMode.toLowerCase() === 'cash' ? '✓' : ''}</span>
+          UPI <span class="chk-box">${payMode.toLowerCase() === 'upi' ? '✓' : ''}</span>
           <span class="dotted" style="display:inline-block; min-width:70pt;">${payMode}</span>
         </td>
         <td style="width:42%;"><span class="lbl">Academic Year :</span> <span class="dotted" style="display:inline-block; min-width:105pt;">2026 – 2027</span></td>

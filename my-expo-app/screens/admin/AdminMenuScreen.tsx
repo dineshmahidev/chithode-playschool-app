@@ -26,11 +26,11 @@ export default function AdminMenuScreen({ navigation }: AdminMenuScreenProps) {
   const insets = useSafeAreaInsets();
 
   const menuItems = [
-    { id: 'profile', title: 'Profile Settings', subtitle: 'Update your profile information', icon: require('../../assets/icons/customer.png'), tint: '#EEF2FF' },
-    { id: 'notifications', title: 'Notifications', subtitle: 'Manage notification settings', icon: require('../../assets/icons/bell (1).png'), tint: '#FEF3C7' },
-    { id: 'settings', title: 'App Settings', subtitle: 'Configure app preferences', icon: require('../../assets/icons/lock.png'), tint: '#EDE9FE' },
-    { id: 'support', title: 'Support & Help', subtitle: 'Get help and contact support', icon: require('../../assets/icons/discussion (1).png'), tint: '#DCFCE7' },
-    { id: 'about', title: 'About', subtitle: 'App version and information', icon: require('../../assets/icons/info.png'), tint: '#DBEAFE' },
+    { id: 'profile', title: 'Profile Settings', subtitle: 'Update your profile information', icon: require('../../assets/icons/customer.webp'), tint: '#EEF2FF' },
+    { id: 'notifications', title: 'Notifications', subtitle: 'Manage notification settings', icon: require('../../assets/icons/bell (1).webp'), tint: '#FEF3C7' },
+    { id: 'settings', title: 'App Settings', subtitle: 'Configure app preferences', icon: require('../../assets/icons/lock.webp'), tint: '#EDE9FE' },
+    { id: 'support', title: 'Support & Help', subtitle: 'Get help and contact support', icon: require('../../assets/icons/discussion (1).webp'), tint: '#DCFCE7' },
+    { id: 'about', title: 'About', subtitle: 'App version and information', icon: require('../../assets/icons/info.webp'), tint: '#DBEAFE' },
   ];
 
   const [showLogoutModal, setShowLogoutModal] = React.useState(false);
@@ -48,7 +48,7 @@ export default function AdminMenuScreen({ navigation }: AdminMenuScreenProps) {
               className="w-12 h-12 rounded-[15px] items-center justify-center border"
               style={{ backgroundColor: '#EEF2FF', borderColor: palette.border }}
             >
-              <StickerIcon source={require('../../assets/icons/customer.png')} size={24} box={48} tint="transparent" />
+              <StickerIcon source={require('../../assets/icons/customer.webp')} size={24} box={48} tint="transparent" />
             </View>
           }
         />
@@ -56,7 +56,7 @@ export default function AdminMenuScreen({ navigation }: AdminMenuScreenProps) {
         <View className="px-6">
           <Card>
             <View className="flex-row items-center">
-              <StickerIcon source={require('../../assets/icons/customer.png')} box={52} size={34} tint="#EEF2FF" />
+              <StickerIcon source={require('../../assets/icons/customer.webp')} box={52} size={34} tint="#EEF2FF" />
               <View className="flex-1 ml-4">
                 <Text className="font-black tracking-tight" style={{ fontSize: fontSize.body, color: palette.navy }}>
                   {user?.name}
@@ -105,7 +105,7 @@ export default function AdminMenuScreen({ navigation }: AdminMenuScreenProps) {
               className="py-4 flex-row items-center justify-center border"
               style={{ backgroundColor: '#FEE2E2', borderColor: '#FCA5A5' }}
             >
-              <StickerIcon source={require('../../assets/icons/error.png')} size={18} box={28} tint="transparent" />
+              <StickerIcon source={require('../../assets/icons/error.webp')} size={18} box={28} tint="transparent" />
               <Text className="font-black ml-2 tracking-tight" style={{ fontSize: fontSize.body, color: palette.red }}>
                 Sign Out
               </Text>

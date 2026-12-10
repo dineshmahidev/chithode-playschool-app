@@ -252,7 +252,7 @@ class ExpoNotificationService
     /**
      * Send notification to a specific user by their ID.
      */
-    public function notifyUser($userId, $title, $body, $data = [], $type = null)
+    public function notifyUser($userId, $title, $body, $data = [], $type = null, $excludeSelf = true)
     {
         // Try to find user by primary key (ID)
         $user = \App\Models\User::find($userId);
@@ -263,6 +263,9 @@ class ExpoNotificationService
         }
 
         if ($user && $user->push_token) {
+            if ($excludeSelf && auth()->check() && (string) $user->id === (string) auth()->id()) {
+                return false;
+            }
             // Check settings
             if (!$this->shouldNotify($user, $type)) {
                 return false;
@@ -275,14 +278,20 @@ class ExpoNotificationService
     /**
      * Send notification to all users of a specific role.
      */
-    public function notifyRole($role, $title, $body, $data = [], $type = null)
+    public function notifyRole($role, $title, $body, $data = [], $type = null, $excludeSelf = true)
     {
+        $actorId = ($excludeSelf && auth()->check()) ? (string) auth()->id() : null;
+        $actorToken = ($excludeSelf && auth()->check()) ? auth()->user()?->push_token : null;
+
         $users = \App\Models\User::where('role', $role)
             ->whereNotNull('push_token')
             ->get();
 
         $tokens = [];
         foreach ($users as $user) {
+            if ($actorId !== null && ((string) $user->id === $actorId || ($actorToken && $user->push_token === $actorToken))) {
+                continue;
+            }
             if ($this->shouldNotify($user, $type)) {
                 $tokens[] = $user->push_token;
             }
@@ -297,13 +306,19 @@ class ExpoNotificationService
     /**
      * Send notification to everyone.
      */
-    public function notifyAll($title, $body, $data = [], $type = null)
+    public function notifyAll($title, $body, $data = [], $type = null, $excludeSelf = true)
     {
+        $actorId = ($excludeSelf && auth()->check()) ? (string) auth()->id() : null;
+        $actorToken = ($excludeSelf && auth()->check()) ? auth()->user()?->push_token : null;
+
         $users = \App\Models\User::whereNotNull('push_token')
             ->get();
 
         $tokens = [];
         foreach ($users as $user) {
+            if ($actorId !== null && ((string) $user->id === $actorId || ($actorToken && $user->push_token === $actorToken))) {
+                continue;
+            }
             if ($this->shouldNotify($user, $type)) {
                 $tokens[] = $user->push_token;
             }

@@ -53,42 +53,53 @@ class AttendanceController extends Controller
             $validated
         );
 
-        // Send push notification to the individual student/parent.
-        // Each event gets its own clear title so parents can tell them apart (client feedback VI).
+        // Resolve the exact student or staff member name and role
+        $targetUser = User::find($attendance->student_id)
+            ?? User::where('student_id', $attendance->student_id)
+                ->orWhere('teacher_id', $attendance->student_id)
+                ->first();
+
+        $isTeacher = ($attendance->user_role === 'teacher') || ($targetUser && $targetUser->role === 'teacher');
+        $isStudent = !$isTeacher;
+        $roleLabel = $isTeacher ? 'Staff' : 'Student';
+        $personName = $targetUser?->name ?: "{$roleLabel} #{$attendance->student_id}";
+
         $statusLabel = ucfirst($attendance->status);
-        $title = "Attendance Marked: " . $statusLabel;
-        $body = "Attendance for " . $attendance->date . " has been marked as " . $statusLabel . ".";
+        $title = "{$roleLabel} Attendance · {$personName}";
+        $body = "{$roleLabel} {$personName} attendance for {$attendance->date} has been marked as {$statusLabel}.";
 
         if ($attendance->status === 'absent') {
-            $title = "Marked Absent ⚠️";
-            $body = "Attendance for " . $attendance->date . " is marked ABSENT. Please contact the school office if this is incorrect.";
+            $title = "{$roleLabel} Marked Absent ⚠️ · {$personName}";
+            $body = $isTeacher
+                ? "Staff {$personName} is marked ABSENT on {$attendance->date}."
+                : "Student {$personName} is marked ABSENT for {$attendance->date}. Please contact the school office if this is incorrect.";
         } elseif ($attendance->out_time) {
-            $title = "Checked OUT 👋";
-            $body = "Picked up at " . $attendance->out_time
-                . ($attendance->picked_by_name ? " by " . $attendance->picked_by_name : "")
-                . ($attendance->picked_by_type ? " (" . $attendance->picked_by_type . ")" : "")
-                . " on " . $attendance->date . ".";
+            $title = "{$roleLabel} Checked OUT 👋 · {$personName}";
+            $body = $isTeacher
+                ? "Staff {$personName} marked OUT at {$attendance->out_time} on {$attendance->date}."
+                : "Student {$personName} was picked up at {$attendance->out_time}"
+                    . ($attendance->picked_by_name ? " by {$attendance->picked_by_name}" : "")
+                    . ($attendance->picked_by_type ? " ({$attendance->picked_by_type})" : "")
+                    . " on {$attendance->date}.";
         } elseif ($attendance->in_time) {
-            $title = "Checked IN ✅";
-            $body = "Dropped at " . $attendance->in_time
-                . ($attendance->dropped_by_name ? " by " . $attendance->dropped_by_name : "")
-                . ($attendance->dropped_by_type ? " (" . $attendance->dropped_by_type . ")" : "")
-                . " on " . $attendance->date . ".";
+            $title = "{$roleLabel} Checked IN ✅ · {$personName}";
+            $body = $isTeacher
+                ? "Staff {$personName} marked IN at {$attendance->in_time} on {$attendance->date}."
+                : "Student {$personName} was dropped at {$attendance->in_time}"
+                    . ($attendance->dropped_by_name ? " by {$attendance->dropped_by_name}" : "")
+                    . ($attendance->dropped_by_type ? " ({$attendance->dropped_by_type})" : "")
+                    . " on {$attendance->date}.";
         }
 
-        // Distinguish between student and teacher attendance for targeted notifications
-        $isTeacher = ($attendance->user_role === 'teacher');
-        $isStudent = ($attendance->user_role === 'student' || !$attendance->user_role);
-
         if ($isTeacher) {
-            // Teacher In/Out: Only notify Admins
-            $this->notificationService->notifyRole('admin', "Staff Attendance: " . ($attendance->student_name ?: "Teacher #$attendance->student_id"), $body,             [
+            // Staff In/Out: Only notify Admins (excluding the acting admin if self-triggered)
+            $this->notificationService->notifyRole('admin', $title, $body, [
                 'screen' => 'teacherAttendanceReport',
                 'student_id' => $attendance->student_id,
                 'type' => 'attendance',
             ], 'attendance');
         } elseif ($isStudent) {
-            // Student Attendance: Only notify Parent/Student
+            // Student Attendance: Only notify that Student/Parent
             $this->notificationService->notifyUser($attendance->student_id, $title, $body, [
                 'screen' => 'attendance',
                 'student_id' => $attendance->student_id,

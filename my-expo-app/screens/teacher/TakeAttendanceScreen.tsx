@@ -82,7 +82,7 @@ const StudentCard = React.memo(({
               className={`w-16 h-16 rounded-[15px] items-center justify-center border-4 ${isAbsent ? (appTheme === 'dark' ? 'bg-red-900/20' : 'bg-red-50') : (appTheme === 'dark' ? 'bg-gray-800' : 'bg-[#EEF2FF]')}`}
               style={{ borderColor }}
             >
-              <Image source={require('../../assets/icons/student.png')} style={{ width: 28, height: 28 }} resizeMode="contain" />
+              <Image source={require('../../assets/icons/student.webp')} style={{ width: 28, height: 28 }} resizeMode="contain" />
             </View>
           )}
           {isAbsent && (
@@ -246,8 +246,8 @@ const ViewDropdown = React.memo(({
 
   // ordered Daily first, then Monthly
   const options = [
-    { key: 'day' as const, label: 'Daily Attendance', sticker: require('../../assets/icons/note-book.png') },
-    { key: 'month' as const, label: 'Monthly', sticker: require('../../assets/icons/exam-results.png') },
+    { key: 'day' as const, label: 'Daily Attendance', sticker: require('../../assets/icons/note-book.webp') },
+    { key: 'month' as const, label: 'Monthly', sticker: require('../../assets/icons/exam-results.webp') },
   ];
 
   return (
@@ -261,7 +261,7 @@ const ViewDropdown = React.memo(({
       <View className="flex-row items-center flex-1 mr-2">
         <View className="w-11 h-11 rounded-[15px] items-center justify-center mr-3" style={{ backgroundColor: '#EEF2FF' }}>
           <Image
-            source={activeTab === 'day' ? require('../../assets/icons/note-book.png') : require('../../assets/icons/exam-results.png')}
+            source={activeTab === 'day' ? require('../../assets/icons/note-book.webp') : require('../../assets/icons/exam-results.webp')}
             style={{ width: 22, height: 22 }}
             resizeMode="contain"
           />
@@ -990,7 +990,7 @@ export default function TakeAttendanceScreen({ navigation }: TakeAttendanceScree
               className="w-11 h-11 rounded-[15px] items-center justify-center mb-4 ml-2"
               style={{ backgroundColor: '#EEF2FF' }}
             >
-              <Image source={require('../../assets/icons/note-book.png')} style={{ width: 24, height: 24 }} resizeMode="contain" />
+              <Image source={require('../../assets/icons/note-book.webp')} style={{ width: 24, height: 24 }} resizeMode="contain" />
             </TouchableOpacity>
             <View className="flex-1 ml-2 mb-4">
               <Text className={`text-[26px] font-black ${colors.text} tracking-tight`} numberOfLines={1}>{activeTab === 'day' ? 'Daily' : 'Monthly'}</Text>
@@ -1130,7 +1130,7 @@ export default function TakeAttendanceScreen({ navigation }: TakeAttendanceScree
                                 />
                             ) : (
         <View className="w-16 h-16 rounded-[20px] items-center justify-center border-4 border-white dark:border-gray-800 bg-[#EEF2FF] shadow-sm">
-                                    <Image source={require('../../assets/icons/student.png')} style={{ width: 30, height: 30 }} resizeMode="contain" />
+                                    <Image source={require('../../assets/icons/student.webp')} style={{ width: 30, height: 30 }} resizeMode="contain" />
                                 </View>
                             )}
                             <View className="ml-4 flex-1">
@@ -1352,7 +1352,7 @@ export default function TakeAttendanceScreen({ navigation }: TakeAttendanceScree
                                         <Image source={{ uri: markingStudent.avatar }} className="w-full h-full" resizeMode="cover" />
                                     ) : (
                                         <View className="w-full h-full items-center justify-center bg-gray-100 dark:bg-gray-800">
-                                            <Image source={require('../../assets/icons/student.png')} style={{ width: 44, height: 44 }} resizeMode="contain" />
+                                            <Image source={require('../../assets/icons/student.webp')} style={{ width: 44, height: 44 }} resizeMode="contain" />
                                         </View>
                                     )}
                                 </View>
@@ -1402,8 +1402,8 @@ export default function TakeAttendanceScreen({ navigation }: TakeAttendanceScree
                     {/* Father + Mother same row */}
                     <View className="flex-row mb-3" style={{ columnGap: 10 }}>
                         {[
-                            { label: 'Father', sticker: require('../../assets/icons/customer.png'), tint: '#DBEAFE', color: '#1E3A8A', desc: 'Primary Guardian' },
-                            { label: 'Mother', sticker: require('../../assets/icons/family.png'), tint: '#FEF3C7', color: '#1E3A8A', desc: 'Primary Guardian' },
+                            { label: 'Father', sticker: require('../../assets/icons/customer.webp'), tint: '#DBEAFE', color: '#1E3A8A', desc: 'Primary Guardian' },
+                            { label: 'Mother', sticker: require('../../assets/icons/family.webp'), tint: '#FEF3C7', color: '#1E3A8A', desc: 'Primary Guardian' },
                         ].map((item, idx) => (
                             <TouchableOpacity
                             key={idx}
@@ -1432,7 +1432,7 @@ export default function TakeAttendanceScreen({ navigation }: TakeAttendanceScree
                     >
                         <View className={`${appTheme === 'dark' ? 'bg-[#1E293B] border-white/5' : 'bg-white border-[#E5E7EB]'} p-4 rounded-[20px] flex-row items-center border`} style={{ elevation: 3 }}>
                             <View style={{ backgroundColor: '#DCFCE7' }} className="w-12 h-12 rounded-[15px] items-center justify-center mr-3">
-                                <Image source={require('../../assets/icons/team.png')} style={{ width: 26, height: 26 }} resizeMode="contain" />
+                                <Image source={require('../../assets/icons/team.webp')} style={{ width: 26, height: 26 }} resizeMode="contain" />
                             </View>
                             <View className="flex-1">
                                 <Text className={`text-[14px] font-black ${colors.text}`}>Guardian</Text>

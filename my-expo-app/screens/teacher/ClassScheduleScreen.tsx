@@ -20,8 +20,8 @@ interface ClassScheduleScreenProps {
   navigation: NavigationProps;
 }
 
-const CALENDAR = require('../../assets/icons/calendar.png');
-const NOTE_BOOK = require('../../assets/icons/note-book.png');
+const CALENDAR = require('../../assets/icons/calendar.webp');
+const NOTE_BOOK = require('../../assets/icons/note-book.webp');
 
 export default function ClassScheduleScreen({ navigation }: ClassScheduleScreenProps) {
   const { colors, theme } = useTheme();

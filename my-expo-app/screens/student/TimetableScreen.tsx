@@ -13,15 +13,15 @@ const NAVY = '#1E3A8A';
 
 // ── Sticker PNG icons (assets/icons) ──
 const PNG_ICONS: Record<string, any> = {
-  calendar: require('../../assets/icons/calendar.png'),
-  noteBook: require('../../assets/icons/note-book.png'),
-  painting: require('../../assets/icons/painting.png'),
-  education: require('../../assets/icons/education.png'),
-  maths: require('../../assets/icons/maths.png'),
-  kindergarten: require('../../assets/icons/kindergarten.png'),
-  player: require('../../assets/icons/player.png'),
-  team: require('../../assets/icons/team.png'),
-  family: require('../../assets/icons/family.png'),
+  calendar: require('../../assets/icons/calendar.webp'),
+  noteBook: require('../../assets/icons/note-book.webp'),
+  painting: require('../../assets/icons/painting.webp'),
+  education: require('../../assets/icons/education.webp'),
+  maths: require('../../assets/icons/maths.webp'),
+  kindergarten: require('../../assets/icons/kindergarten.webp'),
+  player: require('../../assets/icons/player.webp'),
+  team: require('../../assets/icons/team.webp'),
+  family: require('../../assets/icons/family.webp'),
 };
 
 // Render sticker PNG when available, else vector icon

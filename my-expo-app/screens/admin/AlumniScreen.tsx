@@ -11,7 +11,7 @@ import { SortPillsBar, PaginationBar, SortOption, paginateItems, sortUserRecords
 
 const NAVY = '#1E3A8A';
 const AMBER = '#B45309';
-const STUDENT_FALLBACK = require('../../assets/icons/student.png');
+const STUDENT_FALLBACK = require('../../assets/icons/student.webp');
 
 type DurationFilter = 'all' | 'lt1' | '1to2' | '2to3' | '3plus';
 

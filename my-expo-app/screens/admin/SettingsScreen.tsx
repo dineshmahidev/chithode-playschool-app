@@ -21,11 +21,11 @@ interface SettingsScreenProps {
   navigation: NavigationProps;
 }
 
-const BELL = require('../../assets/icons/bell (1).png');
-const DATABASE = require('../../assets/icons/database.png');
-const INFO = require('../../assets/icons/info.png');
-const DISCUSSION = require('../../assets/icons/discussion (1).png');
-const LOCK = require('../../assets/icons/lock.png');
+const BELL = require('../../assets/icons/bell (1).webp');
+const DATABASE = require('../../assets/icons/database.webp');
+const INFO = require('../../assets/icons/info.webp');
+const DISCUSSION = require('../../assets/icons/discussion (1).webp');
+const LOCK = require('../../assets/icons/lock.webp');
 
 export default function SettingsScreen({ navigation }: SettingsScreenProps) {
   const { user, updateNotificationSettings } = useAuth() as any;

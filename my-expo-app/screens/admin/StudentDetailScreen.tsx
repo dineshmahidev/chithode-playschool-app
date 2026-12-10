@@ -266,7 +266,7 @@ export default function StudentDetailScreen({ navigation, route }: StudentDetail
                 {student.avatar ? (
                   <Image source={{ uri: student.avatar }} style={{ width: '100%', height: '100%' }} resizeMode="cover" />
                 ) : (
-                  <Image source={require('../../assets/icons/student.png')} style={{ width: 60, height: 60 }} resizeMode="contain" />
+                  <Image source={require('../../assets/icons/student.webp')} style={{ width: 60, height: 60 }} resizeMode="contain" />
                 )}
               </View>
               

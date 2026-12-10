@@ -253,7 +253,7 @@ const UserForm = memo(({ theme, onSubmit, isSubmitting, initialData, isEdit }: {
               <Text style={{ fontWeight: '700', fontSize: 13, color: formData.dateOfBirth ? (theme === 'dark' ? '#fff' : '#111') : '#9CA3AF' }}>
                 {formData.dateOfBirth || 'Select Birthday'}
               </Text>
-              <Image source={require('../../assets/icons/calendar.png')} style={{ width: 18, height: 18 }} resizeMode="contain" />
+              <Image source={require('../../assets/icons/calendar.webp')} style={{ width: 18, height: 18 }} resizeMode="contain" />
             </TouchableOpacity>
             {showDobPicker && (
               <DateTimePicker
@@ -480,7 +480,7 @@ const UserFormModal = memo(({ visible, onClose, onSubmit, isSubmitting, theme, i
               </Text>
             </View>
             <View className={`w-16 h-16 rounded-[22px] items-center justify-center border ${theme === 'dark' ? 'bg-[#1E293B] border-gray-800' : 'bg-white border-[#E5E7EB]'}`}>
-                <Image source={require('../../assets/icons/customer.png')} style={{ width: 34, height: 34 }} resizeMode="contain" />
+                <Image source={require('../../assets/icons/customer.webp')} style={{ width: 34, height: 34 }} resizeMode="contain" />
             </View>
           </View>
 
@@ -518,9 +518,9 @@ const UserItem = memo(({ user, colors, theme, isMenuOpen, onMenuToggle, getRoleI
             ) : (
                 <Image
                   source={
-                    user.role === 'teacher' ? require('../../assets/icons/teacher.png') :
-                    user.role === 'admin' ? require('../../assets/icons/team.png') :
-                    require('../../assets/icons/student.png')
+                    user.role === 'teacher' ? require('../../assets/icons/teacher.webp') :
+                    user.role === 'admin' ? require('../../assets/icons/team.webp') :
+                    require('../../assets/icons/student.webp')
                   }
                   style={{ width: 28, height: 28 }}
                   resizeMode="contain"
@@ -948,7 +948,7 @@ export default function UserManagementScreen({ navigation }: UserManagementScree
             <Text className="text-[11px] font-bold uppercase tracking-[2px] mt-1" style={{ color: '#9CA3AF' }}>Directory</Text>
           </View>
           <View className={`w-16 h-16 rounded-[22px] items-center justify-center border ${theme === 'dark' ? 'bg-[#1E293B] border-gray-800' : 'bg-white border-[#E5E7EB]'}`}>
-             <Image source={require('../../assets/icons/customer.png')} style={{ width: 34, height: 34 }} resizeMode="contain" />
+             <Image source={require('../../assets/icons/customer.webp')} style={{ width: 34, height: 34 }} resizeMode="contain" />
           </View>
         </View>
       </View>
@@ -979,7 +979,7 @@ export default function UserManagementScreen({ navigation }: UserManagementScree
             >
               <View className="flex-row items-center">
                 <Image
-                  source={require('../../assets/icons/student.png')}
+                  source={require('../../assets/icons/student.webp')}
                   style={{ width: 34, height: 34 }}
                   resizeMode="contain"
                 />
@@ -1002,7 +1002,7 @@ export default function UserManagementScreen({ navigation }: UserManagementScree
             >
               <View className="flex-row items-center">
                 <Image
-                  source={require('../../assets/icons/teacher.png')}
+                  source={require('../../assets/icons/teacher.webp')}
                   style={{ width: 34, height: 34 }}
                   resizeMode="contain"
                 />

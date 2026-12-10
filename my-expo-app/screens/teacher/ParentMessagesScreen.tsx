@@ -20,9 +20,9 @@ interface ParentMessagesScreenProps {
   navigation: NavigationProps;
 }
 
-const DISCUSSION = require('../../assets/icons/discussion (1).png');
-const FAMILY = require('../../assets/icons/family.png');
-const CUSTOMER = require('../../assets/icons/customer.png');
+const DISCUSSION = require('../../assets/icons/discussion (1).webp');
+const FAMILY = require('../../assets/icons/family.webp');
+const CUSTOMER = require('../../assets/icons/customer.webp');
 
 export default function ParentMessagesScreen({ navigation }: ParentMessagesScreenProps) {
   const { colors, theme } = useTheme();

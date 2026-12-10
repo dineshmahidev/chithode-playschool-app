@@ -70,7 +70,9 @@ const ReceiptPreviewModal = memo(
       !isPaid && !!dueDate && !isNaN(dueDate.getTime()) && dueDate < startOfToday();
 
     const statusLabel = isPaid ? 'Paid' : isOverdue ? 'Overdue' : 'Due';
-    const amountValue = Number(payment.paid_amount ?? payment.amount ?? 0);
+    const amountValue = Number(
+      payment.paid_amount && Number(payment.paid_amount) > 0 ? payment.paid_amount : (payment.amount ?? 0)
+    );
 
     const invoiceNo = `HK-${new Date(payment.paid_at || payment.date || Date.now()).getFullYear()}${String(
       payment.id ?? '0'
@@ -105,7 +107,7 @@ const ReceiptPreviewModal = memo(
                 <View className="flex-row items-center flex-1 mr-2">
                   <View className="bg-white w-11 h-11 rounded-[13px] items-center justify-center mr-3 overflow-hidden p-1">
                     <Image
-                      source={require('../assets/images/chk_logo_3.png')}
+                      source={require('../assets/images/chk_logo_3.webp')}
                       style={{ width: 34, height: 34 }}
                       resizeMode="contain"
                     />

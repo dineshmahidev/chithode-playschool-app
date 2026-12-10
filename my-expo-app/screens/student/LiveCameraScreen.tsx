@@ -667,7 +667,7 @@ export default function LiveCameraScreen({ navigation, route }: any) {
           </View>
           <View className={`w-16 h-16 rounded-[22px] items-center justify-center overflow-hidden border ${colors.border}`} style={{ backgroundColor: '#FFFFFF' }}>
             <Image
-              source={require('../../assets/icons/cctv-camera.png')}
+              source={require('../../assets/icons/cctv-camera.webp')}
               style={{ width: 34, height: 34 }}
               resizeMode="contain"
             />

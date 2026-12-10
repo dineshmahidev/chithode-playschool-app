@@ -30,35 +30,35 @@ export default function AdminAccountScreen({ navigation }: AdminAccountScreenPro
       id: 'profile',
       title: 'Profile Settings',
       subtitle: 'Update your profile information',
-      icon: require('../../assets/icons/customer.png'),
+      icon: require('../../assets/icons/customer.webp'),
       tint: '#EEF2FF',
     },
     {
       id: 'notifications',
       title: 'Notifications',
       subtitle: 'Manage notification settings',
-      icon: require('../../assets/icons/bell (1).png'),
+      icon: require('../../assets/icons/bell (1).webp'),
       tint: '#FEF3C7',
     },
     {
       id: 'settings',
       title: 'App Settings',
       subtitle: 'Configure app preferences',
-      icon: require('../../assets/icons/lock.png'),
+      icon: require('../../assets/icons/lock.webp'),
       tint: '#EDE9FE',
     },
     {
       id: 'support',
       title: 'Support & Help',
       subtitle: 'Get help and contact support',
-      icon: require('../../assets/icons/discussion (1).png'),
+      icon: require('../../assets/icons/discussion (1).webp'),
       tint: '#DCFCE7',
     },
     {
       id: 'about',
       title: 'About',
       subtitle: 'App version and information',
-      icon: require('../../assets/icons/info.png'),
+      icon: require('../../assets/icons/info.webp'),
       tint: '#DBEAFE',
     },
   ];
@@ -134,7 +134,7 @@ export default function AdminAccountScreen({ navigation }: AdminAccountScreenPro
                 <Image source={{ uri: user.avatar }} style={{ width: '100%', height: '100%' }} />
               ) : (
                 <Image
-                  source={require('../../assets/icons/customer.png')}
+                  source={require('../../assets/icons/customer.webp')}
                   style={{ width: 44, height: 44 }}
                   resizeMode="contain"
                 />

@@ -223,7 +223,7 @@ export default function AdmissionsEnquiriesScreen({ navigation }: { navigation: 
                 Admissions & Enquiries
               </Text>
               <View className="self-start flex-row items-center px-2.5 py-1 rounded-full mt-2" style={{ backgroundColor: '#FEF3C7' }}>
-                <Image source={require('../../assets/icons/discussion (1).png')} style={{ width: 11, height: 11 }} resizeMode="contain" />
+                <Image source={require('../../assets/icons/discussion (1).webp')} style={{ width: 11, height: 11 }} resizeMode="contain" />
                 <Text className="text-[9px] font-bold uppercase tracking-widest ml-1.5" style={{ color: '#92400E' }}>
                   {counts.newCount} New · {counts.total} Total
                 </Text>
@@ -231,7 +231,7 @@ export default function AdmissionsEnquiriesScreen({ navigation }: { navigation: 
             </View>
 
             <View className={`w-14 h-14 rounded-[20px] items-center justify-center border ${cardSurface}`}>
-              <Image source={require('../../assets/icons/student.png')} style={{ width: 30, height: 30 }} resizeMode="contain" />
+              <Image source={require('../../assets/icons/student.webp')} style={{ width: 30, height: 30 }} resizeMode="contain" />
             </View>
           </View>
 
@@ -358,7 +358,7 @@ export default function AdmissionsEnquiriesScreen({ navigation }: { navigation: 
             }}
             ListEmptyComponent={
               <View className="items-center justify-center py-16">
-                <Image source={require('../../assets/icons/info.png')} style={{ width: 48, height: 48, opacity: 0.6 }} resizeMode="contain" />
+                <Image source={require('../../assets/icons/info.webp')} style={{ width: 48, height: 48, opacity: 0.6 }} resizeMode="contain" />
                 <Text className="font-black uppercase tracking-widest mt-4 text-[11px]" style={{ color: '#9CA3AF' }}>
                   No Website Submissions Found
                 </Text>

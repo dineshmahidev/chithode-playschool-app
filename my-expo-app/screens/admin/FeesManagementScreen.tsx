@@ -78,13 +78,13 @@ const MONTH_DATA = [
 // ─── MEMOIZED SUB-COMPONENTS ───
 
 const FEE_ICONS = {
-  wallet: require('../../assets/icons/wallet.png'),
-  student: require('../../assets/icons/student.png'),
-  calendar: require('../../assets/icons/calendar.png'),
-  examResults: require('../../assets/icons/exam-results.png'),
-  error: require('../../assets/icons/error.png'),
-  bell: require('../../assets/icons/bell (1).png'),
-  notebook: require('../../assets/icons/note-book.png'),
+  wallet: require('../../assets/icons/wallet.webp'),
+  student: require('../../assets/icons/student.webp'),
+  calendar: require('../../assets/icons/calendar.webp'),
+  examResults: require('../../assets/icons/exam-results.webp'),
+  error: require('../../assets/icons/error.webp'),
+  bell: require('../../assets/icons/bell (1).webp'),
+  notebook: require('../../assets/icons/note-book.webp'),
 };
 
 const MonthDropdown = memo(({ activeMonth, activeYear, onSelectMonth, onSelectYear, colors, theme }: any) => {
@@ -248,7 +248,7 @@ const FeeEditorModal = memo(({ visible, onClose, item, onSave, colors, theme, st
                     className="absolute inset-0"
                 />
                 <Image 
-                    source={require('../../assets/images/playschool_3d.png')} 
+                    source={require('../../assets/images/playschool_3d.webp')} 
                     style={{ width: '100%', height: '100%', opacity: theme === 'dark' ? 0.15 : 0.25, transform: [{ scale: 1.3 }, { translateY: -30 }] }}
                     resizeMode="cover"
                 />
@@ -416,58 +416,248 @@ const FeeEditorModal = memo(({ visible, onClose, item, onSave, colors, theme, st
   );
 });
 
-const StatusToggleModal = memo(({ visible, onClose, item, onConfirm, colors, theme }: any) => {
+const StatusToggleModal = memo(({ visible, onClose, item, student, onConfirm, colors, theme }: any) => {
+  const [amountText, setAmountText] = useState('');
+  const [paymentMode, setPaymentMode] = useState<'UPI' | 'Cash'>('Cash');
+  const [payerRole, setPayerRole] = useState<'Mother' | 'Father' | 'Guardian'>('Mother');
+  const [showPayerDropdown, setShowPayerDropdown] = useState(false);
+  const [payDate, setPayDate] = useState(() => new Date().toISOString().split('T')[0]);
+  const [showDatePicker, setShowDatePicker] = useState(false);
+
+  useEffect(() => {
+    if (visible && item) {
+      setAmountText(String(item.amount ?? '0'));
+      const rawMode = String(item.payment_mode || '').toLowerCase();
+      setPaymentMode(rawMode.includes('upi') ? 'UPI' : 'Cash');
+      const rawPayer = String(item.payer_name || '').toLowerCase();
+      if (rawPayer.includes('father')) setPayerRole('Father');
+      else if (rawPayer.includes('guardian')) setPayerRole('Guardian');
+      else setPayerRole('Mother');
+      setShowPayerDropdown(false);
+      setPayDate(new Date().toISOString().split('T')[0]);
+    }
+  }, [visible, item]);
+
   if (!item) return null;
   const targetStatus = item.status === 'paid' ? 'unpaid' : 'paid';
-  const color = targetStatus === 'paid' ? '#10B981' : '#EF4444';
-  
+  const isMarkingPaid = targetStatus === 'paid';
+  const color = isMarkingPaid ? '#10B981' : '#EF4444';
+  const isDark = theme === 'dark';
+
+  const getPayerLabel = (role: 'Mother' | 'Father' | 'Guardian') => {
+    if (role === 'Mother' && student?.motherName) return `Mother (${student.motherName})`;
+    if (role === 'Father' && student?.fatherName) return `Father (${student.fatherName})`;
+    if (role === 'Guardian' && student?.parentName) return `Guardian (${student.parentName})`;
+    return role;
+  };
+
+  const handleConfirmPress = () => {
+    if (!isMarkingPaid) {
+      onConfirm(item, null);
+      return;
+    }
+    const parsedAmt = parseFloat(amountText);
+    if (isNaN(parsedAmt) || parsedAmt <= 0) {
+      Alert.alert('Invalid Amount', 'Please enter a valid positive amount.');
+      return;
+    }
+    onConfirm(item, {
+      amount: parsedAmt,
+      paymentMode,
+      payerName: getPayerLabel(payerRole),
+      date: payDate,
+    });
+  };
+
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-      <TouchableOpacity 
-        activeOpacity={1} 
-        onPress={onClose} 
-        className="flex-1 bg-black/60 items-center justify-center px-6"
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        className="flex-1 bg-black/60 items-center justify-center px-5"
       >
-        <View className={`${theme === 'dark' ? 'bg-[#1a1a1a]' : 'bg-white'} w-full rounded-[45px] p-8 shadow-2xl items-center`}>
-          {/* Visual Indicator */}
-          <View 
-            style={{ backgroundColor: color + '15', borderColor: color + '30' }} 
-            className="w-24 h-24 rounded-[36px] items-center justify-center mb-6 border-2"
-          >
-            <MaterialCommunityIcons 
-              name={targetStatus === 'paid' ? 'check-decagram' : 'alert-circle-outline'} 
-              size={56} 
-              color={color} 
-            />
-          </View>
+        <View className={`${isDark ? 'bg-[#1a1a1a]' : 'bg-white'} w-full rounded-[32px] p-6 shadow-2xl max-h-[90%]`}>
+          <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+            <View className="items-center mb-4">
+              <View
+                style={{ backgroundColor: color + '15', borderColor: color + '30' }}
+                className="w-16 h-16 rounded-[24px] items-center justify-center mb-3 border-2"
+              >
+                <MaterialCommunityIcons
+                  name={isMarkingPaid ? 'check-decagram' : 'alert-circle-outline'}
+                  size={36}
+                  color={color}
+                />
+              </View>
+              <Text className={`text-xl font-black ${colors.text} text-center tracking-tight`}>
+                {isMarkingPaid ? 'Confirm Fee Payment' : 'Mark as Unpaid'}
+              </Text>
+              <Text className={`${colors.textTertiary} text-center font-bold text-xs mt-1`}>
+                {item.student_name} · {item.type || 'Monthly Fee'}
+              </Text>
+            </View>
 
-          <Text className={`text-2xl font-black ${colors.text} text-center tracking-tighter mb-2`}>
-            Update Payment Status
-          </Text>
-          <Text className={`${colors.textTertiary} text-center font-bold px-4 mb-8 leading-5`}>
-            Are you sure you want to mark this ₹{item.amount.toLocaleString()} record as <Text style={{ color }}>{targetStatus.toUpperCase()}</Text>?
-          </Text>
+            {isMarkingPaid ? (
+              <View className="mb-4">
+                {/* Editable Amount */}
+                <Text className="text-[10px] font-black uppercase tracking-widest mb-1.5" style={{ color: '#64748B' }}>
+                  Amount (₹)
+                </Text>
+                <View className={`flex-row items-center px-4 py-3 rounded-[16px] border mb-3 ${isDark ? 'bg-white/5 border-gray-700' : 'bg-[#F8FAFC] border-[#E2E8F0]'}`}>
+                  <Text className="text-base font-black mr-2" style={{ color: '#1E3A8A' }}>₹</Text>
+                  <TextInput
+                    value={amountText}
+                    onChangeText={setAmountText}
+                    keyboardType="numeric"
+                    placeholder="Enter amount"
+                    placeholderTextColor="#94A3B8"
+                    className={`flex-1 font-black text-base p-0 ${colors.text}`}
+                  />
+                </View>
 
-          {/* Action Buttons */}
-          <View className="w-full gap-4">
-            <TouchableOpacity 
-              onPress={() => onConfirm(item)}
-              style={{ backgroundColor: color }}
-              className="py-6 rounded-[28px] items-center justify-center shadow-xl flex-row"
-            >
-              <MaterialCommunityIcons name="shield-check-outline" size={24} color="white" />
-              <Text className="text-white font-black uppercase tracking-[3px] ml-3">Yes, Update Now</Text>
-            </TouchableOpacity>
+                {/* Changeable Payment Date */}
+                <Text className="text-[10px] font-black uppercase tracking-widest mb-1.5" style={{ color: '#64748B' }}>
+                  Payment Date
+                </Text>
+                <TouchableOpacity
+                  onPress={() => setShowDatePicker(true)}
+                  activeOpacity={0.8}
+                  className={`flex-row items-center justify-between px-4 py-3 rounded-[16px] border mb-3 ${isDark ? 'bg-white/5 border-gray-700' : 'bg-[#F8FAFC] border-[#E2E8F0]'}`}
+                >
+                  <View className="flex-row items-center">
+                    <MaterialCommunityIcons name="calendar-edit" size={18} color="#1E3A8A" />
+                    <Text className={`ml-2.5 font-bold text-[13px] ${colors.text}`}>
+                      {formatDate(payDate)}
+                    </Text>
+                  </View>
+                  <Text className="text-[10px] font-black uppercase tracking-wider" style={{ color: '#1E3A8A' }}>
+                    Change
+                  </Text>
+                </TouchableOpacity>
+                {showDatePicker && (
+                  <DateTimePicker
+                    value={(() => { const d = new Date(payDate); return isNaN(d.getTime()) ? new Date() : d; })()}
+                    mode="date"
+                    display="default"
+                    onChange={(event: DateTimePickerEvent, selected?: Date) => {
+                      setShowDatePicker(false);
+                      if (event.type === 'dismissed' || !selected) return;
+                      const y = selected.getFullYear();
+                      const m = String(selected.getMonth() + 1).padStart(2, '0');
+                      const d = String(selected.getDate()).padStart(2, '0');
+                      setPayDate(`${y}-${m}-${d}`);
+                    }}
+                  />
+                )}
 
-            <TouchableOpacity 
-              onPress={onClose}
-              className="py-5 rounded-[28px] bg-gray-100 dark:bg-gray-800 items-center justify-center"
-            >
-              <Text className="font-black text-gray-400 uppercase tracking-widest text-[10px]">Cancel Transaction</Text>
-            </TouchableOpacity>
-          </View>
+                {/* Payment Mode: UPI or Cash ONLY */}
+                <Text className="text-[10px] font-black uppercase tracking-widest mb-1.5" style={{ color: '#64748B' }}>
+                  Payment Mode
+                </Text>
+                <View className="flex-row gap-2.5 mb-3">
+                  {(['UPI', 'Cash'] as const).map((mode) => {
+                    const active = paymentMode === mode;
+                    return (
+                      <TouchableOpacity
+                        key={mode}
+                        onPress={() => setPaymentMode(mode)}
+                        activeOpacity={0.85}
+                        className="flex-1 py-3 rounded-[16px] border flex-row items-center justify-center"
+                        style={
+                          active
+                            ? { backgroundColor: '#1E3A8A', borderColor: '#1E3A8A' }
+                            : { backgroundColor: isDark ? '#1E293B' : '#FFFFFF', borderColor: '#E2E8F0' }
+                        }
+                      >
+                        <MaterialCommunityIcons
+                          name={mode === 'UPI' ? 'qrcode-scan' : 'cash'}
+                          size={16}
+                          color={active ? '#FFFFFF' : '#64748B'}
+                        />
+                        <Text
+                          className="ml-2 text-xs font-black uppercase tracking-widest"
+                          style={{ color: active ? '#FFFFFF' : '#475569' }}
+                        >
+                          {mode}
+                        </Text>
+                      </TouchableOpacity>
+                    );
+                  })}
+                </View>
+
+                {/* Payer Dropdown: Mother / Father / Guardian */}
+                <Text className="text-[10px] font-black uppercase tracking-widest mb-1.5" style={{ color: '#64748B' }}>
+                  Payer
+                </Text>
+                <TouchableOpacity
+                  onPress={() => setShowPayerDropdown((v) => !v)}
+                  activeOpacity={0.85}
+                  className={`flex-row items-center justify-between px-4 py-3 rounded-[16px] border ${isDark ? 'bg-white/5 border-gray-700' : 'bg-[#F8FAFC] border-[#E2E8F0]'}`}
+                >
+                  <View className="flex-row items-center flex-1 mr-2">
+                    <MaterialCommunityIcons name="account-check-outline" size={18} color="#1E3A8A" />
+                    <Text className={`ml-2.5 font-bold text-[13px] ${colors.text}`} numberOfLines={1}>
+                      {getPayerLabel(payerRole)}
+                    </Text>
+                  </View>
+                  <MaterialCommunityIcons
+                    name={showPayerDropdown ? 'chevron-up' : 'chevron-down'}
+                    size={20}
+                    color="#64748B"
+                  />
+                </TouchableOpacity>
+                {showPayerDropdown && (
+                  <View className={`mt-1.5 rounded-[16px] border overflow-hidden ${isDark ? 'bg-[#1E293B] border-gray-700' : 'bg-white border-[#E2E8F0]'}`}>
+                    {(['Mother', 'Father', 'Guardian'] as const).map((role) => {
+                      const selected = payerRole === role;
+                      return (
+                        <TouchableOpacity
+                          key={role}
+                          onPress={() => {
+                            setPayerRole(role);
+                            setShowPayerDropdown(false);
+                          }}
+                          className="px-4 py-3 flex-row items-center justify-between border-b border-gray-100"
+                          style={selected ? { backgroundColor: '#EEF2FF' } : undefined}
+                        >
+                          <Text className="text-[13px] font-bold" style={{ color: selected ? '#1E3A8A' : '#334155' }}>
+                            {getPayerLabel(role)}
+                          </Text>
+                          {selected && <MaterialCommunityIcons name="check" size={16} color="#1E3A8A" />}
+                        </TouchableOpacity>
+                      );
+                    })}
+                  </View>
+                )}
+              </View>
+            ) : (
+              <Text className={`${colors.textTertiary} text-center font-bold px-2 mb-6 leading-5`}>
+                Are you sure you want to mark this ₹{Number(item.amount || 0).toLocaleString()} record as <Text style={{ color }}>UNPAID</Text>?
+              </Text>
+            )}
+
+            {/* Action Buttons */}
+            <View className="w-full gap-3 mt-1">
+              <TouchableOpacity
+                onPress={handleConfirmPress}
+                style={{ backgroundColor: color }}
+                className="py-4 rounded-[22px] items-center justify-center shadow-xl flex-row"
+              >
+                <MaterialCommunityIcons name="shield-check-outline" size={20} color="white" />
+                <Text className="text-white font-black uppercase tracking-[2px] ml-2 text-xs">
+                  {isMarkingPaid ? 'Confirm & Mark Paid' : 'Yes, Mark Unpaid'}
+                </Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                onPress={onClose}
+                className="py-3.5 rounded-[22px] bg-gray-100 dark:bg-gray-800 items-center justify-center"
+              >
+                <Text className="font-black text-gray-500 uppercase tracking-widest text-[10px]">Cancel</Text>
+              </TouchableOpacity>
+            </View>
+          </ScrollView>
         </View>
-      </TouchableOpacity>
+      </KeyboardAvoidingView>
     </Modal>
   );
 });
@@ -504,7 +694,9 @@ const InvoicePopupModal = memo(({ visible, onClose, payment, colors, theme, stud
 
   const invoiceNo = `HK-${new Date(payment.paid_at || payment.date || Date.now()).getFullYear()}${String(payment.id ?? '0').replace(/[^0-9]/g, '').slice(-4).padStart(4, '0')}`;
   const studentIdValue = student?.studentId || payment.student_id || 'N/A';
-  const paidAmount = Number(payment.paid_amount ?? payment.amount ?? 0);
+  const paidAmount = Number(
+    payment.paid_amount && Number(payment.paid_amount) > 0 ? payment.paid_amount : (payment.amount ?? 0)
+  );
 
   const formatDateLocal = (dateString: string | undefined) => {
     if (!dateString) return 'N/A';
@@ -538,7 +730,7 @@ const InvoicePopupModal = memo(({ visible, onClose, payment, colors, theme, stud
             <View className="flex-row items-center justify-between">
               <View className="flex-row items-center flex-1 mr-2">
                 <View className="bg-white w-11 h-11 rounded-[13px] items-center justify-center mr-3 overflow-hidden p-1">
-                  <Image source={require('../../assets/images/chk_logo_3.png')} style={{ width: 34, height: 34 }} resizeMode="contain" />
+                  <Image source={require('../../assets/images/chk_logo_3.webp')} style={{ width: 34, height: 34 }} resizeMode="contain" />
                 </View>
                 <View className="flex-1">
                   <Text className="text-white text-[15px] font-black tracking-tight" numberOfLines={1}>
@@ -832,6 +1024,44 @@ export default function FeesManagementScreen({ navigation }: any) {
     };
   }, [filteredFees]);
 
+  const syncStudentMonthlyAmount = async (studentId: any, newAmount: number, feeType?: string, skipFeeId?: any) => {
+    if ((feeType || '').toLowerCase().includes('admission')) return;
+    if (!newAmount || isNaN(newAmount) || newAmount <= 0) return;
+
+    const student = users.find(
+      (u) => u.id?.toString() === studentId?.toString() || u.studentId?.toString() === studentId?.toString()
+    );
+    if (!student) return;
+
+    const dbId = student.id?.toString();
+    const schoolId = student.studentId?.toString();
+
+    // Update student's monthly fee so all upcoming virtual months use the edited amount
+    if (Number(student.fees || 0) !== newAmount) {
+      try {
+        await updateUser(student.id, { fees: String(newAmount) });
+      } catch (err) {
+        console.error('Failed to sync student monthly fee:', err);
+      }
+    }
+
+    // Update all existing unpaid / overdue non-admission fee records for this student
+    const unpaidMatches = fees.filter(
+      (f) =>
+        f.status === 'unpaid' &&
+        !(f.type || '').toLowerCase().includes('admission') &&
+        f.id?.toString() !== skipFeeId?.toString() &&
+        ((dbId && f.student_id?.toString() === dbId) || (schoolId && f.student_id?.toString() === schoolId)) &&
+        Number(f.amount) !== newAmount
+    );
+
+    if (unpaidMatches.length > 0) {
+      await Promise.all(
+        unpaidMatches.map((f) => api.put(`/fees/${f.id}`, { amount: newAmount }).catch(() => null))
+      );
+    }
+  };
+
   const handleUpdateFee = async (updatedItem: any) => {
     try {
       setIsLocalLoading(true);
@@ -851,8 +1081,9 @@ export default function FeesManagementScreen({ navigation }: any) {
       }
       
       const student = users.find(u => u.id?.toString() === updatedItem.student_id?.toString() || u.studentId === updatedItem.student_id);
-      
-      await refreshFees();
+
+      await syncStudentMonthlyAmount(updatedItem.student_id, Number(updatedItem.amount), updatedItem.type, updatedItem.id);
+      await Promise.all([refreshFees(), fetchData()]);
       
       // SYNC: Update the student's profile fee_due_day if the due date was changed in this record
       if (updatedItem.due_date && student) {
@@ -940,32 +1171,54 @@ export default function FeesManagementScreen({ navigation }: any) {
     setStatusModal({ visible: true, item: item as any });
   };
 
-  const handleConfirmStatus = async (item: any) => {
+  const handleConfirmStatus = async (item: any, details?: { amount: number; paymentMode: 'UPI' | 'Cash'; payerName: string; date: string } | null) => {
     try {
       // Close modal first for snappier UI
       setStatusModal({ visible: false, item: null });
       setIsLocalLoading(true);
       const targetStatus = item.status === 'paid' ? 'unpaid' : 'paid';
-      
+      const finalAmount = targetStatus === 'paid' && details?.amount ? details.amount : Number(item.amount || 0);
+      const payDate = targetStatus === 'paid' && details?.date ? details.date : new Date().toISOString().split('T')[0];
+      const timePart = new Date().toTimeString().slice(0, 8);
+      const paidAt = targetStatus === 'paid' ? `${payDate} ${timePart}` : null;
+      const paymentMode = details?.paymentMode || 'Cash';
+      const payerName = details?.payerName || '';
+
       if (item.id.toString().startsWith('VIRTUAL_')) {
         // Correct logic for virtual items: create new record
         const payload = {
           student_id: item.student_id,
           student_name: item.student_name,
           type: item.type,
-          amount: item.amount,
+          amount: finalAmount,
           status: targetStatus,
-          date: new Date().toISOString().split('T')[0], // Use today's date for new record
+          date: payDate,
           due_date: item.due_date,
-          paid_at: targetStatus === 'paid' ? new Date().toISOString().replace('T', ' ').substring(0, 19) : null
+          paid_at: paidAt,
+          payment_mode: paymentMode,
+          payer_name: payerName,
         };
         await api.post('/fees', payload);
       } else {
-        await api.post(`/fees/${item.id}/toggle-status`);
+        await api.post(
+          `/fees/${item.id}/toggle-status`,
+          targetStatus === 'paid'
+            ? {
+                amount: finalAmount,
+                payment_mode: paymentMode,
+                payer_name: payerName,
+                date: payDate,
+                paid_at: paidAt,
+              }
+            : {}
+        );
+      }
+
+      if (targetStatus === 'paid') {
+        await syncStudentMonthlyAmount(item.student_id, finalAmount, item.type, item.id);
       }
 
       // Automatically post to income ledger if marked as paid
-      const today = new Date().toISOString().split('T')[0];
       const isAdmission = (item.type || '').toLowerCase().includes('admission');
       const txName = isAdmission 
         ? `Admission: ${item.student_name}` 
@@ -973,28 +1226,28 @@ export default function FeesManagementScreen({ navigation }: any) {
 
       if (targetStatus === 'paid') {
           try {
-            // Check for existing transaction for this student and fee type today to prevent duplicates
+            // Check for existing transaction for this student and fee type on payDate to prevent duplicates
             const existingTx = (transactions || []).find(t => 
               t.category === 'Fees' && 
               t.type === 'income' &&
               t.name === txName &&
-              t.date === today
+              t.date === payDate
             );
 
             if (existingTx) {
               await updateTransaction(existingTx.id, {
-                amount: item.amount,
+                amount: finalAmount,
                 name: txName,
-                date: today
+                date: payDate
               });
             } else {
               await addTransaction({
                 id: Date.now().toString(),
                 name: txName,
-                amount: item.amount,
+                amount: finalAmount,
                 category: 'Fees',
                 type: 'income',
-                date: today,
+                date: payDate,
                 student_id: item.student_id?.toString()
               });
             }
@@ -1141,7 +1394,7 @@ export default function FeesManagementScreen({ navigation }: any) {
               className="absolute inset-0"
           />
           <Image 
-              source={require('../../assets/images/playschool_3d.png')} 
+              source={require('../../assets/images/playschool_3d.webp')} 
               style={{ width: '100%', height: '100%', opacity: theme === 'dark' ? 0.1 : 0.2, transform: [{ scale: 1.5 }, { translateY: -40 }] }}
               resizeMode="cover"
           />
@@ -1350,6 +1603,7 @@ export default function FeesManagementScreen({ navigation }: any) {
         visible={statusModal.visible}
         onClose={() => setStatusModal({ visible: false, item: null })}
         item={statusModal.item}
+        student={users.find(u => u.id?.toString() === statusModal.item?.student_id?.toString() || u.studentId === statusModal.item?.student_id)}
         colors={colors}
         theme={theme}
         onConfirm={handleConfirmStatus}

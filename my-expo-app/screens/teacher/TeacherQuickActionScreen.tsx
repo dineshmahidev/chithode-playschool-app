@@ -37,7 +37,7 @@ export default function TeacherQuickActionScreen({ navigation }: TeacherQuickAct
       id: 'studentList',
       title: 'Student Info',
       subtitle: 'Global directory',
-      icon: require('../../assets/icons/student.png'),
+      icon: require('../../assets/icons/student.webp'),
       tint: '#EEF2FF',
       screen: 'studentList',
     },
@@ -45,7 +45,7 @@ export default function TeacherQuickActionScreen({ navigation }: TeacherQuickAct
       id: 'myAttendance',
       title: 'Duty Log',
       subtitle: 'Work history',
-      icon: require('../../assets/icons/note-book.png'),
+      icon: require('../../assets/icons/note-book.webp'),
       tint: '#DCFCE7',
       screen: 'myAttendance',
     },
@@ -53,7 +53,7 @@ export default function TeacherQuickActionScreen({ navigation }: TeacherQuickAct
       id: 'takeAttendance',
       title: 'Roll Call',
       subtitle: 'Mark presence',
-      icon: require('../../assets/icons/note-book.png'),
+      icon: require('../../assets/icons/note-book.webp'),
       tint: '#FEF3C7',
       screen: 'takeAttendance',
     },
@@ -61,7 +61,7 @@ export default function TeacherQuickActionScreen({ navigation }: TeacherQuickAct
       id: 'studentAttendanceReport',
       title: 'Analytics',
       subtitle: 'Student stats',
-      icon: require('../../assets/icons/exam-results.png'),
+      icon: require('../../assets/icons/exam-results.webp'),
       tint: '#DCFCE7',
       screen: 'studentAttendanceReport',
     },
@@ -69,7 +69,7 @@ export default function TeacherQuickActionScreen({ navigation }: TeacherQuickAct
       id: 'admissionsEnquiries',
       title: 'Admissions',
       subtitle: 'Enquiries & remarks',
-      icon: require('../../assets/icons/discussion (1).png'),
+      icon: require('../../assets/icons/discussion (1).webp'),
       tint: '#FEF3C7',
       screen: 'admissionsEnquiries',
     },
@@ -77,7 +77,7 @@ export default function TeacherQuickActionScreen({ navigation }: TeacherQuickAct
       id: 'postActivity',
       title: 'Social Feed',
       subtitle: 'Share moments',
-      icon: require('../../assets/icons/family.png'),
+      icon: require('../../assets/icons/family.webp'),
       tint: '#FCE7F3',
       screen: 'postActivity',
     },
@@ -85,7 +85,7 @@ export default function TeacherQuickActionScreen({ navigation }: TeacherQuickAct
       id: 'timetable',
       title: 'Timetable',
       subtitle: 'Daily schedule',
-      icon: require('../../assets/icons/calendar.png'),
+      icon: require('../../assets/icons/calendar.webp'),
       tint: '#DBEAFE',
       screen: 'timetable',
     },
@@ -183,7 +183,7 @@ export default function TeacherQuickActionScreen({ navigation }: TeacherQuickAct
                   ))
                 ) : (
                   <View className="items-center py-12">
-                    <StickerIcon source={require('../../assets/icons/error.png')} box={56} size={38} tint="#FEE2E2" />
+                    <StickerIcon source={require('../../assets/icons/error.webp')} box={56} size={38} tint="#FEE2E2" />
                     <Text className="font-bold mt-3" style={{ fontSize: fontSize.body, color: palette.muted }}>
                       No tools found
                     </Text>

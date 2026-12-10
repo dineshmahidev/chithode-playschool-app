@@ -19,7 +19,7 @@ interface HomeworkScreenProps {
   navigation: NavigationProps;
 }
 
-const NOTE_BOOK = require('../../assets/icons/note-book.png');
+const NOTE_BOOK = require('../../assets/icons/note-book.webp');
 
 export default function HomeworkScreen({ navigation }: HomeworkScreenProps) {
   const { colors, theme } = useTheme();
@@ -108,7 +108,7 @@ export default function HomeworkScreen({ navigation }: HomeworkScreenProps) {
                   <Text className="font-black tracking-tight mt-1" style={{ color: palette.ink, fontSize: fontSize.body }}>{homework.title}</Text>
                   <Text className="mt-1" style={{ color: colors.textSecondary, fontSize: fontSize.small }}>{homework.description}</Text>
                   <View className="flex-row items-center mt-2">
-                    <StickerIcon source={require('../../assets/icons/calendar.png')} box={22} size={14} tint="#FEF3C7" />
+                    <StickerIcon source={require('../../assets/icons/calendar.webp')} box={22} size={14} tint="#FEF3C7" />
                     <Text className="ml-1.5" style={{ color: colors.textTertiary, fontSize: fontSize.tiny }}>Due: {homework.dueDate}</Text>
                   </View>
                 </View>

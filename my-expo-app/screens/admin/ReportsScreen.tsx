@@ -11,15 +11,15 @@ import api from '../../services/api';
 const NAVY = '#1E3A8A';
 
 const ICON_ASSETS = {
-  education: require('../../assets/icons/education.png'),
-  student: require('../../assets/icons/student.png'),
-  wallet: require('../../assets/icons/wallet.png'),
-  maths: require('../../assets/icons/maths.png'),
-  teacher: require('../../assets/icons/teacher.png'),
-  calendar: require('../../assets/icons/calendar.png'),
-  family: require('../../assets/icons/family.png'),
-  info: require('../../assets/icons/info.png'),
-  bell: require('../../assets/icons/bell (1).png'),
+  education: require('../../assets/icons/education.webp'),
+  student: require('../../assets/icons/student.webp'),
+  wallet: require('../../assets/icons/wallet.webp'),
+  maths: require('../../assets/icons/maths.webp'),
+  teacher: require('../../assets/icons/teacher.webp'),
+  calendar: require('../../assets/icons/calendar.webp'),
+  family: require('../../assets/icons/family.webp'),
+  info: require('../../assets/icons/info.webp'),
+  bell: require('../../assets/icons/bell (1).webp'),
 };
 
 const MONTHS = [

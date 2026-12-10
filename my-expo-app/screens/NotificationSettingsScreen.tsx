@@ -12,10 +12,10 @@ import StickerIcon from '../components/ui/StickerIcon';
 import AuroraBackground from '../components/ui/AuroraBackground';
 import { palette, fontSize } from '../components/ui/tokens';
 
-const BELL = require('../assets/icons/bell (1).png');
-const WALLET = require('../assets/icons/wallet.png');
-const NOTE_BOOK = require('../assets/icons/note-book.png');
-const FAMILY = require('../assets/icons/family.png');
+const BELL = require('../assets/icons/bell (1).webp');
+const WALLET = require('../assets/icons/wallet.webp');
+const NOTE_BOOK = require('../assets/icons/note-book.webp');
+const FAMILY = require('../assets/icons/family.webp');
 
 const { width } = Dimensions.get('window');
 

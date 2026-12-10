@@ -22,14 +22,14 @@ interface RewardsScreenProps {
 }
 
 const STICKER = {
-  star: require('../../assets/icons/exam-results.png'),
-  book: require('../../assets/icons/note-book.png'),
-  calendar: require('../../assets/icons/calendar.png'),
-  team: require('../../assets/icons/team.png'),
-  art: require('../../assets/icons/painting.png'),
-  sport: require('../../assets/icons/player.png'),
-  good: require('../../assets/icons/family.png'),
-  lunch: require('../../assets/icons/kindergarten.png'),
+  star: require('../../assets/icons/exam-results.webp'),
+  book: require('../../assets/icons/note-book.webp'),
+  calendar: require('../../assets/icons/calendar.webp'),
+  team: require('../../assets/icons/team.webp'),
+  art: require('../../assets/icons/painting.webp'),
+  sport: require('../../assets/icons/player.webp'),
+  good: require('../../assets/icons/family.webp'),
+  lunch: require('../../assets/icons/kindergarten.webp'),
 };
 
 export default function RewardsScreen({ navigation }: RewardsScreenProps) {

@@ -168,7 +168,7 @@ export default function StudentListScreen({ navigation }: StudentListScreenProps
               <Text className="text-[26px] font-black tracking-tight mt-1" style={{ color: colors.text }} numberOfLines={1}>Students</Text>
             </View>
             <View className={`w-16 h-16 rounded-[22px] items-center justify-center overflow-hidden border ${isDark ? 'bg-white/5 border-white/10' : 'bg-white border-[#E5E7EB]'}`}>
-              <Image source={require('../../assets/icons/student.png')} style={{ width: 34, height: 34 }} resizeMode="contain" />
+              <Image source={require('../../assets/icons/student.webp')} style={{ width: 34, height: 34 }} resizeMode="contain" />
             </View>
           </View>
 

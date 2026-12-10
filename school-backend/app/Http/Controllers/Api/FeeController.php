@@ -12,13 +12,7 @@ class FeeController extends Controller
 {
     public function index(Request $request)
     {
-        // Opportunistically dispatch overdue reminders (once per day) so they
-        // still arrive even if the scheduler is not running on this host.
-        try {
-            app(OverdueFeeNotifier::class)->notify(true);
-        } catch (\Throwable $e) {
-            Log::warning('Overdue fee scan failed: ' . $e->getMessage());
-        }
+        // Overdue push notifications disabled per admin preference.
 
         $query = Fee::query();
 
@@ -98,11 +92,13 @@ class FeeController extends Controller
 
     public function toggleStatus(Request $request, $id)
     {
-        // The payment popup lets the office correct the amount that was received
+        // The payment popup lets the office correct the amount, date, payer, and mode
         $validated = $request->validate([
             'amount' => 'nullable|numeric|min:0.01',
             'payer_name' => 'nullable|string',
             'payment_mode' => 'nullable|string',
+            'date' => 'nullable|string',
+            'paid_at' => 'nullable|string',
         ]);
 
         $fee = Fee::findOrFail($id);
@@ -118,13 +114,18 @@ class FeeController extends Controller
         if (isset($validated['payment_mode'])) {
             $fee->payment_mode = $validated['payment_mode'];
         }
+        if (!empty($validated['date'])) {
+            $fee->date = $validated['date'];
+        }
 
         if ($fee->status === 'paid') {
             $fee->status = 'unpaid';
             $fee->paid_at = null;
         } else {
             $fee->status = 'paid';
-            $fee->paid_at = now()->format('Y-m-d H:i:s');
+            $fee->paid_at = !empty($validated['paid_at'])
+                ? $validated['paid_at']
+                : (!empty($validated['date']) ? $validated['date'] . ' ' . now()->format('H:i:s') : now()->format('Y-m-d H:i:s'));
         }
         $fee->save();
 
